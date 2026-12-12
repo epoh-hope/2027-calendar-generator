@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>JKR 月曆產生器 | A6 · A5 · A4 專屬寫真年曆</title>
+  <title>2027 年 JKR 月曆產生器 | A6 · A5 · A4 專屬寫真年曆</title>
   <!-- Google Fonts: 免費字型選擇 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -612,15 +612,23 @@
       position: absolute;
       top: 14px;
       right: 14px;
-      background: rgba(0, 0, 0, 0.45);
+      background: rgba(0, 0, 0, 0.55);
       backdrop-filter: blur(4px);
       color: white;
-      padding: 4px 10px;
+      padding: 5px 12px;
       border-radius: 20px;
       font-size: 11px;
       font-weight: 600;
       letter-spacing: 0.05em;
-      text-transform: uppercase;
+      cursor: pointer;
+      z-index: 10;
+      transition: all 0.15s ease;
+      border: 1px solid rgba(255,255,255,0.15);
+      user-select: none;
+    }
+    .photo-overlay-badge:hover {
+      background: rgba(0, 0, 0, 0.75);
+      transform: scale(1.05);
     }
 
     /* Inside the Calendar Sheet: Bottom Calendar Content (50%) */
@@ -718,7 +726,7 @@
       opacity: 0.9;
     }
     .cal-day-cell {
-      height: 34px;
+      height: 28px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -727,11 +735,11 @@
       position: relative;
     }
     .size-a4 .cal-day-cell {
-      height: 38px;
+      height: 32px;
     }
     .size-a6 .cal-day-cell,
     .size-4x6 .cal-day-cell {
-      height: 28px;
+      height: 24px;
     }
 
     .cal-day-num {
@@ -746,7 +754,6 @@
       opacity: 0.2;
     }
     .cal-day-cell.is-sunday .cal-day-num,
-    .cal-day-cell.is-saturday .cal-day-num,
     .cal-day-cell.is-holiday .cal-day-num {
       color: var(--theme-holiday);
       font-weight: 700;
@@ -756,29 +763,27 @@
       font-weight: 600;
     }
     .holiday-tag {
-      font-size: 8px;
+      font-size: 8.5px;
       color: var(--theme-holiday);
-      display: inline-block !important;
-      white-space: nowrap !important;
-      word-break: keep-all !important;
+      white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 95%;
-      line-height: 1.1;
-      margin-top: 2px;
+      max-width: 90%;
+      line-height: 1;
+      margin-top: 1px;
+      transform: scale(0.9);
     }
     .memorial-tag {
-      font-size: 8px;
+      font-size: 8.5px;
       color: var(--theme-text);
       opacity: 0.8;
-      display: inline-block !important;
-      white-space: nowrap !important;
-      word-break: keep-all !important;
+      white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 95%;
-      line-height: 1.1;
-      margin-top: 2px;
+      max-width: 90%;
+      line-height: 1;
+      margin-top: 1px;
+      transform: scale(0.9);
     }
 
     /* COVER PAGE LAYOUT (12-Photo Collage Grid) */
@@ -1045,7 +1050,8 @@
       .app-header,
       .app-sidebar,
       .preview-toolbar,
-      .modal-backdrop {
+      .modal-backdrop,
+      .photo-overlay-badge {
         display: none !important;
       }
       .app-workspace {
@@ -1189,14 +1195,14 @@
     <div class="header-brand">
       <div class="brand-icon">27</div>
       <div class="brand-titles">
-        <h1>JKR 月曆產生器</h1>
+        <h1>2027 年 JKR 月曆產生器</h1>
       </div>
     </div>
     <div class="header-actions">
       <!-- Batch Photo Upload Quick Button -->
-      <label class="btn btn-outline btn-sm" title="一次選取 12 張相片自動依序填入 1~12 月">
+      <label class="btn btn-outline btn-sm" title="一次選取 12 張圖片自動依序填入 1~12 月">
         <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-        <span>批次上傳照片</span>
+        <span>批次上傳圖片</span>
         <input type="file" id="batchUploadInput" multiple accept="image/*" style="display: none;">
       </label>
 
@@ -1232,7 +1238,7 @@
               <span class="form-hint" id="editingTargetHint">當前：封面合集</span>
             </label>
             <div class="month-pills-grid">
-              <button class="month-pill cover-pill active" data-month-target="cover">★ 封面 (12個月相片精選合集)</button>
+              <button class="month-pill cover-pill active" data-month-target="cover">★ 封面 (12個月圖片精選合集)</button>
               <button class="month-pill" data-month-target="1">1 月</button>
               <button class="month-pill" data-month-target="2">2 月</button>
               <button class="month-pill" data-month-target="3">3 月</button>
@@ -1252,13 +1258,13 @@
           <div id="monthEditFields" style="display: none;">
             <div class="form-group">
               <label class="form-label">
-                <span>月份主相片</span>
+                <span>月份主圖片</span>
                 <button class="btn btn-sm btn-outline" id="resetCurrentPhotoBtn">重設預設圖</button>
               </label>
               <div class="upload-box" id="monthUploadBox">
                 <input type="file" id="singlePhotoInput" accept="image/*">
                 <div class="upload-box-icon">📷</div>
-                <div class="upload-box-title">點擊或拖曳更換此月份相片</div>
+                <div class="upload-box-title">點擊或拖曳更換此月份圖片</div>
                 <div class="upload-box-hint">支援 JPG, PNG, WEBP (建議直式或 4:3)</div>
               </div>
             </div>
@@ -1266,7 +1272,7 @@
             <!-- Section A.2: Photo Position Tuning -->
             <div class="form-group" style="margin-top: 12px; background: #f8fafc; padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border);">
               <label class="form-label" style="font-size: 12px; margin-bottom: 6px; font-weight: 600;">
-                <span>↕️/↔️ 調整主相片顯示位置 (裁切對焦)</span>
+                <span>↕️/↔️ 調整主圖片顯示位置 (裁切對焦)</span>
               </label>
               
               <div style="margin-bottom: 8px;">
@@ -1408,10 +1414,10 @@
             </div>
             <div class="form-group">
               <label class="form-label">
-                <span>封面相片合集說明</span>
+                <span>封面圖片合集說明</span>
               </label>
               <div style="padding: 10px; background: #f1f5f9; border-radius: var(--radius-sm); font-size: 12px; color: var(--ink-muted); line-height: 1.5;">
-                💡 <strong>封面自動合集機制</strong>：封面相片是由您為 1~12 個月份選定的 12 張相片動態拼貼而成！只要您更換任何月份的相片，封面格陣便會即時同步更新。
+                💡 <strong>封面自動合集機制</strong>：封面圖片是由您為 1~12 個月份選定的 12 張圖片動態拼貼而成！只要您更換任何月份的圖片，封面格陣便會即時同步更新。
               </div>
             </div>
           </div>
@@ -1745,7 +1751,7 @@
               </label>
             </div>
             <p style="font-size: 11px; color: var(--ink-muted); margin-top: 6px; line-height: 1.4;">
-              💡 啟用後會在內頁外側疊加紅虛線裁切導引。上傳照片時可透過對焦滑桿將重要部位（如人物五官、LOGO）挪入虛線內側，防止合版裁切後被刀口切除！
+              💡 啟用後會在內頁外側疊加紅虛線裁切導引。上傳圖片時可透過對焦滑桿將重要部位（如人物五官、LOGO）挪入虛線內側，防止合版裁切後被刀口切除！
             </p>
           </div>
         </div>
@@ -1805,13 +1811,13 @@
         <span>預設存成 PDF 說明</span>
       </div>
       <div class="modal-body">
-        <p>系統已為您產生包含<strong>「封面照片合集」</strong>與<strong>「1~12 個月自訂月曆」</strong>共 13 頁的完整排版。</p>
+        <p>系統已為您產生包含<strong>「封面圖片合集」</strong>與<strong>「1~12 個月自訂月曆」</strong>共 13 頁的完整排版。</p>
         <div style="margin: 12px 0; padding: 10px 12px; background: #f8fafc; border-left: 3px solid #2563eb; border-radius: 4px; font-size: 12.5px;">
           <strong>建議最佳列印設定：</strong><br>
           • 目的地：選擇<strong>「另存為 PDF (Save as PDF)」</strong><br>
           • 紙張大小：選擇對應的 <strong>A4 / A5 / A6</strong><br>
           • 邊界：選擇<strong>「無 (None)」</strong><br>
-          • 選項：勾選<strong>「背景圖形 (Background graphics)」</strong>以保證相片完整呈現
+          • 選項：勾選<strong>「背景圖形 (Background graphics)」</strong>以保證圖片完整呈現
         </div>
         <p style="font-size: 12px;">點擊下方按鈕即可立即開啟瀏覽器原生列印 / 存為 PDF 視窗，亦提供單擊直接下載 PDF 檔案。</p>
       </div>
@@ -2004,21 +2010,18 @@
         const dateObj = new Date(year, monthZeroIndexed, d);
         const dayOfWeek = dateObj.getDay();
         const isSun = (dayOfWeek === 0);
-        const isSat = (dayOfWeek === 6);
         const holidayKey = `${monthZeroIndexed + 1}-${d}`;
         let holidayName = HOLIDAYS_2027[holidayKey] || null;
 
         let isNationalHoliday = false;
         let isPersonalMemorial = false;
 
-        // Statutory Taiwan holidays with actual day-off (to be marked in red)
-        const STATUTORY_HOLIDAYS_2027 = ['1-1', '2-5', '2-6', '2-7', '2-8', '2-28', '4-4', '4-5', '5-1', '6-9', '9-15', '10-10'];
-
+        // Determine holiday type
         if (holidayName) {
-          if (STATUTORY_HOLIDAYS_2027.includes(holidayKey)) {
-            isNationalHoliday = true;
+          if (holidayKey === '2-25' || holidayKey === '5-11' || holidayKey === '5-27') {
+            isPersonalMemorial = true;
           } else {
-            isPersonalMemorial = true; // non-statutory commemorative day (non-red)
+            isNationalHoliday = true;
           }
         }
 
@@ -2040,7 +2043,6 @@
           day: d,
           currentMonth: true,
           isSunday: isSun,
-          isSaturday: isSat,
           holiday: holidayName,
           isNationalHoliday: isNationalHoliday,
           isPersonalMemorial: isPersonalMemorial
@@ -2158,7 +2160,6 @@
         }
         const holidayClass = cell.isNationalHoliday ? 'is-holiday' : '';
         const sundayClass = cell.isSunday ? 'is-sunday' : '';
-        const saturdayClass = cell.isSaturday ? 'is-saturday' : '';
         const memorialClass = (cell.isPersonalMemorial && !cell.isNationalHoliday) ? 'is-memorial' : '';
         
         let tagClass = 'holiday-tag';
@@ -2169,7 +2170,7 @@
         const holidayHtml = cell.holiday ? `<span class="${tagClass}" title="${cell.holiday}">${cell.holiday}</span>` : '';
 
         return `
-          <div class="cal-day-cell ${sundayClass} ${saturdayClass} ${holidayClass} ${memorialClass}">
+          <div class="cal-day-cell ${sundayClass} ${holidayClass} ${memorialClass}">
             <span class="cal-day-num">${cell.day}</span>
             ${holidayHtml}
           </div>
@@ -2180,6 +2181,7 @@
         <div class="cal-sheet month-sheet ${state.hasBleed ? 'has-bleed' : ''}" id="sheet-month-${monthNum}" data-layout="${state.layout}">
           <!-- Photo Area (Top 50%) -->
           <div class="sheet-photo-section" style="background-image: url('${data.photo}'); background-size: cover; background-position: ${data.objectPositionX}% ${data.objectPositionY}%; background-repeat: no-repeat;">
+            <div class="photo-overlay-badge">📷 更換圖片</div>
           </div>
 
           <!-- Calendar Area (Bottom 50%) -->
@@ -3066,7 +3068,7 @@
       }
     });
 
-    // Drag & Resize mouse events for stickers and direct photo dragging/clicking
+    // 4. Drag & Resize mouse events for stickers on screen
     let isDraggingSticker = false;
     let dragStickerId = null;
     let dragStartRect = null;
@@ -3080,87 +3082,7 @@
     let rotateStickerId = null;
     let stickerCenterPoint = null;
 
-    // Dedicated Drag-to-Pan and Click-to-Upload state variables for monthly photos
-    let isDraggingPhoto = false;
-    let photoDragStartX = 0;
-    let photoDragStartY = 0;
-    let photoStartOffsetX = 50;
-    let photoStartOffsetY = 50;
-    let photoDragMoved = false;
-    let activePhotoSection = null;
-
-    function handlePhotoMouseMove(e) {
-      if (isDraggingPhoto && activePhotoSection) {
-        const deltaX = e.clientX - photoDragStartX;
-        const deltaY = e.clientY - photoDragStartY;
-        
-        if (Math.abs(deltaX) > 4 || Math.abs(deltaY) > 4) {
-          photoDragMoved = true;
-        }
-
-        const rect = activePhotoSection.getBoundingClientRect();
-        const pctX = (deltaX / rect.width) * 100;
-        const pctY = (deltaY / rect.height) * 100;
-
-        let newX = photoStartOffsetX - pctX;
-        let newY = photoStartOffsetY - pctY;
-
-        newX = Math.max(0, Math.min(100, Math.round(newX)));
-        newY = Math.max(0, Math.min(100, Math.round(newY)));
-
-        const monthData = state.months[state.currentPageIndex - 1];
-        monthData.objectPositionX = newX;
-        monthData.objectPositionY = newY;
-
-        activePhotoSection.style.backgroundPosition = `${newX}% ${newY}%`;
-
-        // Synchronize sidebar sliders
-        document.getElementById('vOffsetSlider').value = newY;
-        document.getElementById('vOffsetValue').textContent = newY + '%';
-        document.getElementById('hOffsetSlider').value = newX;
-        document.getElementById('hOffsetValue').textContent = newX + '%';
-      }
-    }
-
-    function handlePhotoMouseUp(e) {
-      if (isDraggingPhoto) {
-        isDraggingPhoto = false;
-        document.removeEventListener('mousemove', handlePhotoMouseMove);
-        document.removeEventListener('mouseup', handlePhotoMouseUp);
-
-        if (!photoDragMoved) {
-          // It was a clean click! Trigger file upload picker
-          document.getElementById('singlePhotoInput').click();
-        } else {
-          renderApp(); // refresh collage and other views
-        }
-        activePhotoSection = null;
-      }
-    }
-
     stageEl.addEventListener('mousedown', (e) => {
-      // Check if clicking/dragging on a main photo section
-      const photoSection = e.target.closest('.sheet-photo-section');
-      if (photoSection && state.viewMode === 'single' && state.currentPageIndex > 0) {
-        // Only drag/click if not clicking on active sticker elements on top
-        if (!e.target.closest('.sticker-container')) {
-          e.preventDefault();
-          activePhotoSection = photoSection;
-          isDraggingPhoto = true;
-          photoDragMoved = false;
-          photoDragStartX = e.clientX;
-          photoDragStartY = e.clientY;
-          
-          const monthData = state.months[state.currentPageIndex - 1];
-          photoStartOffsetX = monthData.objectPositionX;
-          photoStartOffsetY = monthData.objectPositionY;
-
-          document.addEventListener('mousemove', handlePhotoMouseMove);
-          document.addEventListener('mouseup', handlePhotoMouseUp);
-          return;
-        }
-      }
-
       const deleteHandle = e.target.closest('.sticker-delete-handle');
       const resizeHandle = e.target.closest('.sticker-resize-handle');
       const rotateHandle = e.target.closest('.sticker-rotate-handle');
@@ -3351,74 +3273,6 @@
 
     // 5. Touch Drag & Drop support for mobile/tablets
     stageEl.addEventListener('touchstart', (e) => {
-      const photoSection = e.target.closest('.sheet-photo-section');
-      if (photoSection && state.viewMode === 'single' && state.currentPageIndex > 0 && e.touches.length === 1) {
-        if (!e.target.closest('.sticker-container')) {
-          activePhotoSection = photoSection;
-          isDraggingPhoto = true;
-          photoDragMoved = false;
-          const touch = e.touches[0];
-          photoDragStartX = touch.clientX;
-          photoDragStartY = touch.clientY;
-
-          const monthData = state.months[state.currentPageIndex - 1];
-          photoStartOffsetX = monthData.objectPositionX;
-          photoStartOffsetY = monthData.objectPositionY;
-
-          const handlePhotoTouchMove = (evt) => {
-            if (isDraggingPhoto && activePhotoSection && evt.touches.length === 1) {
-              const t = evt.touches[0];
-              const deltaX = t.clientX - photoDragStartX;
-              const deltaY = t.clientY - photoDragStartY;
-
-              if (Math.abs(deltaX) > 4 || Math.abs(deltaY) > 4) {
-                photoDragMoved = true;
-              }
-
-              const rect = activePhotoSection.getBoundingClientRect();
-              const pctX = (deltaX / rect.width) * 100;
-              const pctY = (deltaY / rect.height) * 100;
-
-              let newX = photoStartOffsetX - pctX;
-              let newY = photoStartOffsetY - pctY;
-
-              newX = Math.max(0, Math.min(100, Math.round(newX)));
-              newY = Math.max(0, Math.min(100, Math.round(newY)));
-
-              const mData = state.months[state.currentPageIndex - 1];
-              mData.objectPositionX = newX;
-              mData.objectPositionY = newY;
-
-              activePhotoSection.style.backgroundPosition = `${newX}% ${newY}%`;
-
-              document.getElementById('vOffsetSlider').value = newY;
-              document.getElementById('vOffsetValue').textContent = newY + '%';
-              document.getElementById('hOffsetSlider').value = newX;
-              document.getElementById('hOffsetValue').textContent = newX + '%';
-            }
-          };
-
-          const handlePhotoTouchEnd = () => {
-            if (isDraggingPhoto) {
-              isDraggingPhoto = false;
-              document.removeEventListener('touchmove', handlePhotoTouchMove);
-              document.removeEventListener('touchend', handlePhotoTouchEnd);
-
-              if (!photoDragMoved) {
-                document.getElementById('singlePhotoInput').click();
-              } else {
-                renderApp();
-              }
-              activePhotoSection = null;
-            }
-          };
-
-          document.addEventListener('touchmove', handlePhotoTouchMove, { passive: false });
-          document.addEventListener('touchend', handlePhotoTouchEnd);
-          return;
-        }
-      }
-
       const container = e.target.closest('.sticker-container');
       if (container) {
         const touch = e.touches[0];
@@ -3470,6 +3324,16 @@
 
         document.addEventListener('touchmove', handleTouchMove, { passive: false });
         document.addEventListener('touchend', handleTouchEnd);
+      }
+    });
+
+    // Delegated click handler for photo overlay badge to trigger file picker
+    stageEl.addEventListener('click', (e) => {
+      const badge = e.target.closest('.photo-overlay-badge');
+      if (badge && state.viewMode === 'single' && state.currentPageIndex > 0) {
+        e.stopPropagation();
+        e.preventDefault();
+        document.getElementById('singlePhotoInput').click();
       }
     });
 
