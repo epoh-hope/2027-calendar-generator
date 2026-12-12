@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>2027 年 JKR 月曆產生器 | A6 · A5 · A4 專屬寫真年曆</title>
+  <title>JKR 月曆產生器 | A6 · A5 · A4 專屬寫真年曆</title>
   <!-- Google Fonts: 免費字型選擇 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -760,10 +760,14 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 90%;
+      max-width: 95% !important;
+      width: 100% !important;
+      display: inline-block !important;
+      text-align: center !important;
       line-height: 1;
       margin-top: 1px;
       transform: scale(0.9);
+      transform-origin: center top;
     }
     .memorial-tag {
       font-size: 8.5px;
@@ -772,10 +776,14 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 90%;
+      max-width: 95% !important;
+      width: 100% !important;
+      display: inline-block !important;
+      text-align: center !important;
       line-height: 1;
       margin-top: 1px;
       transform: scale(0.9);
+      transform-origin: center top;
     }
 
     /* COVER PAGE LAYOUT (12-Photo Collage Grid) */
@@ -1100,19 +1108,6 @@
       border: 1.5px dashed rgba(37, 99, 235, 0.6);
       pointer-events: none;
     }
-    /* Increase touch target areas on mobile handles for easy fat-finger tapping */
-    .sticker-container .sticker-delete-handle::after,
-    .sticker-container .sticker-resize-handle::after,
-    .sticker-container .sticker-rotate-handle::after {
-      content: "";
-      position: absolute;
-      width: 24px;
-      height: 24px;
-      left: 50%;
-      top: 50%;
-      transform: translate(-50%, -50%);
-      cursor: pointer;
-    }
 
     /* Bleed Margin Indicator CSS (Inspired by Gainhow / JD Printing Specs) */
     .cal-sheet.has-bleed {
@@ -1199,14 +1194,14 @@
     <div class="header-brand">
       <div class="brand-icon">27</div>
       <div class="brand-titles">
-        <h1>2027 年 JKR 月曆產生器</h1>
+        <h1>JKR 月曆產生器</h1>
       </div>
     </div>
     <div class="header-actions">
       <!-- Batch Photo Upload Quick Button -->
       <label class="btn btn-outline btn-sm" title="一次選取 12 張相片自動依序填入 1~12 月">
         <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-        <span>一次選取 12 張照片</span>
+        <span>批次上傳照片</span>
         <input type="file" id="batchUploadInput" multiple accept="image/*" style="display: none;">
       </label>
 
@@ -3274,132 +3269,11 @@
       }
     }
 
-    // 5. Unified Touch Events support for mobile/tablets
+    // 5. Touch Drag & Drop support for mobile/tablets
     stageEl.addEventListener('touchstart', (e) => {
-      const deleteHandle = e.target.closest('.sticker-delete-handle');
-      const resizeHandle = e.target.closest('.sticker-resize-handle');
-      const rotateHandle = e.target.closest('.sticker-rotate-handle');
       const container = e.target.closest('.sticker-container');
-
-      if (deleteHandle && container) {
-        e.preventDefault();
-        e.stopPropagation();
-        const id = parseFloat(container.getAttribute('data-sticker-id'));
-        const idx = state.stickers.findIndex(st => st.id === id);
-        if (idx !== -1) {
-          state.stickers.splice(idx, 1);
-          state.selectedStickerId = null;
-          renderApp();
-          showToast('已刪除選定的貼圖！');
-        }
-        return;
-      }
-
-      if (rotateHandle && container) {
-        e.preventDefault();
-        e.stopPropagation();
-        const id = parseFloat(container.getAttribute('data-sticker-id'));
-        state.selectedStickerId = id;
-        isRotatingSticker = true;
-        rotateStickerId = id;
-
-        const rect = container.getBoundingClientRect();
-        stickerCenterPoint = {
-          x: rect.left + rect.width / 2,
-          y: rect.top + rect.height / 2
-        };
-
-        updateControlsState();
-        
-        const handleTouchRotateMove = (evt) => {
-          if (isRotatingSticker && rotateStickerId !== null && stickerCenterPoint) {
-            const t = evt.touches[0];
-            const dy = t.clientY - stickerCenterPoint.y;
-            const dx = t.clientX - stickerCenterPoint.x;
-            let angle = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
-            if (angle > 180) angle -= 360;
-            if (angle < -180) angle += 360;
-
-            const sticker = state.stickers.find(s => s.id === rotateStickerId);
-            if (sticker) {
-              sticker.rotation = Math.round(angle);
-              const el = document.querySelector(`.sticker-container[data-sticker-id="${rotateStickerId}"]`);
-              if (el) {
-                el.style.transform = `translate(-50%, -50%) rotate(${sticker.rotation}deg)`;
-              }
-              document.getElementById('stickerRotateSlider').value = sticker.rotation;
-              document.getElementById('stickerRotateValue').textContent = sticker.rotation + '°';
-            }
-          }
-        };
-
-        const handleTouchRotateEnd = () => {
-          isRotatingSticker = false;
-          rotateStickerId = null;
-          stickerCenterPoint = null;
-          document.removeEventListener('touchmove', handleTouchRotateMove);
-          document.removeEventListener('touchend', handleTouchRotateEnd);
-          renderApp();
-        };
-
-        document.addEventListener('touchmove', handleTouchRotateMove, { passive: false });
-        document.addEventListener('touchend', handleTouchRotateEnd);
-        return;
-      }
-
-      if (resizeHandle && container) {
-        e.preventDefault();
-        e.stopPropagation();
-        const id = parseFloat(container.getAttribute('data-sticker-id'));
-        state.selectedStickerId = id;
-        isResizingSticker = true;
-        resizeStickerId = id;
-
-        const sticker = state.stickers.find(s => s.id === id);
-        if (sticker) {
-          initialStickerWidth = sticker.width;
-          initialMouseX = e.touches[0].clientX;
-        }
-
-        updateControlsState();
-
-        const handleTouchResizeMove = (evt) => {
-          if (isResizingSticker && resizeStickerId !== null) {
-            const t = evt.touches[0];
-            const deltaX = t.clientX - initialMouseX;
-            // Compensate for CSS transform scale on mobile if any!
-            const scaleComp = parseFloat(window.getComputedStyle(stageEl).transform.split(',')[0].replace('matrix(', '')) || 1.0;
-            let newWidth = initialStickerWidth + (deltaX / scaleComp) * 2;
-            newWidth = Math.max(30, Math.min(300, newWidth));
-
-            const sticker = state.stickers.find(s => s.id === resizeStickerId);
-            if (sticker) {
-              sticker.width = Math.round(newWidth);
-              const el = document.querySelector(`.sticker-container[data-sticker-id="${resizeStickerId}"]`);
-              if (el) {
-                el.style.width = sticker.width + 'px';
-              }
-              document.getElementById('stickerSizeSlider').value = sticker.width;
-              document.getElementById('stickerSizeValue').textContent = sticker.width + 'px';
-            }
-          }
-        };
-
-        const handleTouchResizeEnd = () => {
-          isResizingSticker = false;
-          resizeStickerId = null;
-          document.removeEventListener('touchmove', handleTouchResizeMove);
-          document.removeEventListener('touchend', handleTouchResizeEnd);
-          renderApp();
-        };
-
-        document.addEventListener('touchmove', handleTouchResizeMove, { passive: false });
-        document.addEventListener('touchend', handleTouchResizeEnd);
-        return;
-      }
-
       if (container) {
-        e.preventDefault();
+        const touch = e.touches[0];
         const id = parseFloat(container.getAttribute('data-sticker-id'));
         state.selectedStickerId = id;
         isDraggingSticker = true;
@@ -3409,8 +3283,8 @@
         dragStartRect = sheet.getBoundingClientRect();
         
         updateControlsState();
-
-        const handleTouchDragMove = (evt) => {
+        
+        const handleTouchMove = (evt) => {
           if (isDraggingSticker && dragStickerId !== null && dragStartRect) {
             const t = evt.touches[0];
             let xPercent = ((t.clientX - dragStartRect.left) / dragStartRect.width) * 100;
@@ -3419,35 +3293,35 @@
             xPercent = Math.max(0, Math.min(100, xPercent));
             yPercent = Math.max(0, Math.min(100, yPercent));
 
-            const sticker = state.stickers.find(s => s.id === dragStickerId);
-            if (sticker) {
-              sticker.x = Math.round(xPercent);
-              sticker.y = Math.round(yPercent);
+            const s = state.stickers.find(st => st.id === dragStickerId);
+            if (s) {
+              s.x = Math.round(xPercent);
+              s.y = Math.round(yPercent);
               
               const el = document.querySelector(`.sticker-container[data-sticker-id="${dragStickerId}"]`);
               if (el) {
-                el.style.left = sticker.x + '%';
-                el.style.top = sticker.y + '%';
+                el.style.left = s.x + '%';
+                el.style.top = s.y + '%';
               }
-              document.getElementById('stickerXSlider').value = sticker.x;
-              document.getElementById('stickerXValue').textContent = sticker.x + '%';
-              document.getElementById('stickerYSlider').value = sticker.y;
-              document.getElementById('stickerYValue').textContent = sticker.y + '%';
+              document.getElementById('stickerXSlider').value = s.x;
+              document.getElementById('stickerXValue').textContent = s.x + '%';
+              document.getElementById('stickerYSlider').value = s.y;
+              document.getElementById('stickerYValue').textContent = s.y + '%';
             }
           }
         };
 
-        const handleTouchDragEnd = () => {
+        const handleTouchEnd = () => {
           isDraggingSticker = false;
           dragStickerId = null;
           dragStartRect = null;
-          document.removeEventListener('touchmove', handleTouchDragMove);
-          document.removeEventListener('touchend', handleTouchDragEnd);
+          document.removeEventListener('touchmove', handleTouchMove);
+          document.removeEventListener('touchend', handleTouchEnd);
           renderApp();
         };
 
-        document.addEventListener('touchmove', handleTouchDragMove, { passive: false });
-        document.addEventListener('touchend', handleTouchDragEnd);
+        document.addEventListener('touchmove', handleTouchMove, { passive: false });
+        document.addEventListener('touchend', handleTouchEnd);
       }
     });
 
@@ -3530,6 +3404,146 @@
         showToast(`已刪除紀念日：${deleted.month}月${deleted.day}日「${deleted.label}」`);
       }
     };
+
+    // =====================================================================
+    // Photo Direct Drag-to-Pan (Mouse & Touch) Event Handlers
+    // =====================================================================
+    let isDraggingPhoto = false;
+    let dragPhotoMonthIndex = null;
+    let photoStartX = 0;
+    let photoStartY = 0;
+    let photoStartPercentX = 50;
+    let photoStartPercentY = 50;
+
+    // Mouse Drag support
+    stageEl.addEventListener('mousedown', (e) => {
+      const photoSection = e.target.closest('.sheet-photo-section');
+      // Ensure we only drag inside Single Page mode, and we are editing a month page (PageIndex > 0)
+      if (photoSection && state.viewMode === 'single' && state.currentPageIndex > 0) {
+        e.preventDefault();
+        
+        isDraggingPhoto = true;
+        dragPhotoMonthIndex = state.currentPageIndex - 1;
+        
+        const mData = state.months[dragPhotoMonthIndex];
+        photoStartPercentX = mData.objectPositionX;
+        photoStartPercentY = mData.objectPositionY;
+        
+        photoStartX = e.clientX;
+        photoStartY = e.clientY;
+
+        document.addEventListener('mousemove', handlePhotoDragMouseMove);
+        document.addEventListener('mouseup', handlePhotoDragMouseUp);
+      }
+    });
+
+    function handlePhotoDragMouseMove(e) {
+      if (isDraggingPhoto && dragPhotoMonthIndex !== null) {
+        const deltaX = e.clientX - photoStartX;
+        const deltaY = e.clientY - photoStartY;
+
+        const photoSection = document.querySelector(`#sheet-month-${state.currentPageIndex} .sheet-photo-section`);
+        if (!photoSection) return;
+
+        const rect = photoSection.getBoundingClientRect();
+        
+        // Panning: moving mouse right reveals more of the LEFT (decreases background percentage)
+        // moving mouse left reveals more of the RIGHT (increases background percentage)
+        const pctChangeX = (deltaX / rect.width) * 100;
+        const pctChangeY = (deltaY / rect.height) * 100;
+
+        let newX = Math.max(0, Math.min(100, Math.round(photoStartPercentX - pctChangeX)));
+        let newY = Math.max(0, Math.min(100, Math.round(photoStartPercentY - pctChangeY)));
+
+        const mData = state.months[dragPhotoMonthIndex];
+        mData.objectPositionX = newX;
+        mData.objectPositionY = newY;
+
+        // Instant DOM update for lag-free performance
+        photoSection.style.backgroundPosition = `${newX}% ${newY}%`;
+
+        // Sync sidebar inputs
+        const hSlider = document.getElementById('hOffsetSlider');
+        const vSlider = document.getElementById('vOffsetSlider');
+        if (hSlider && vSlider) {
+          hSlider.value = newX;
+          vSlider.value = newY;
+          document.getElementById('hOffsetValue').textContent = newX + '%';
+          document.getElementById('vOffsetValue').textContent = newY + '%';
+        }
+      }
+    }
+
+    function handlePhotoDragMouseUp() {
+      if (isDraggingPhoto) {
+        isDraggingPhoto = false;
+        dragPhotoMonthIndex = null;
+        document.removeEventListener('mousemove', handlePhotoDragMouseMove);
+        document.removeEventListener('mouseup', handlePhotoDragMouseUp);
+        renderApp();
+      }
+    }
+
+    // Touch Drag support for Mobile / Tablets
+    stageEl.addEventListener('touchstart', (e) => {
+      const photoSection = e.target.closest('.sheet-photo-section');
+      if (photoSection && state.viewMode === 'single' && state.currentPageIndex > 0) {
+        const touch = e.touches[0];
+        isDraggingPhoto = true;
+        dragPhotoMonthIndex = state.currentPageIndex - 1;
+        
+        const mData = state.months[dragPhotoMonthIndex];
+        photoStartPercentX = mData.objectPositionX;
+        photoStartPercentY = mData.objectPositionY;
+        
+        photoStartX = touch.clientX;
+        photoStartY = touch.clientY;
+
+        const handlePhotoTouchMove = (evt) => {
+          if (isDraggingPhoto && dragPhotoMonthIndex !== null) {
+            const t = evt.touches[0];
+            const deltaX = t.clientX - photoStartX;
+            const deltaY = t.clientY - photoStartY;
+
+            const activeSection = document.querySelector(`#sheet-month-${state.currentPageIndex} .sheet-photo-section`);
+            if (!activeSection) return;
+
+            const rect = activeSection.getBoundingClientRect();
+            const pctChangeX = (deltaX / rect.width) * 100;
+            const pctChangeY = (deltaY / rect.height) * 100;
+
+            let newX = Math.max(0, Math.min(100, Math.round(photoStartPercentX - pctChangeX)));
+            let newY = Math.max(0, Math.min(100, Math.round(photoStartPercentY - pctChangeY)));
+
+            const m = state.months[dragPhotoMonthIndex];
+            m.objectPositionX = newX;
+            m.objectPositionY = newY;
+
+            activeSection.style.backgroundPosition = `${newX}% ${newY}%`;
+
+            const hSlider = document.getElementById('hOffsetSlider');
+            const vSlider = document.getElementById('vOffsetSlider');
+            if (hSlider && vSlider) {
+              hSlider.value = newX;
+              vSlider.value = newY;
+              document.getElementById('hOffsetValue').textContent = newX + '%';
+              document.getElementById('vOffsetValue').textContent = newY + '%';
+            }
+          }
+        };
+
+        const handlePhotoTouchEnd = () => {
+          isDraggingPhoto = false;
+          dragPhotoMonthIndex = null;
+          document.removeEventListener('touchmove', handlePhotoTouchMove);
+          document.removeEventListener('touchend', handlePhotoTouchEnd);
+          renderApp();
+        };
+
+        document.addEventListener('touchmove', handlePhotoTouchMove, { passive: true });
+        document.addEventListener('touchend', handlePhotoTouchEnd);
+      }
+    });
 
     // Checked: This file contains no private personal data, confidential keys, or non-public links.
     // Initial load
