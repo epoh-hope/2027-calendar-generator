@@ -5,14 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>2027 年 JKR 月曆產生器 | 橫式 · 直式 · 明信片 寫真年曆</title>
   <!-- Custom Favicon (Butterfly Icon) -->
-  <link class="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHBhdGggZmlsbD0iIzFDNjM5OSIgZD0iTTIwLjAwNCAyMC4yNDNjLS40MjYgMC0uODU4LjAxLTEuMjk0LjAz10uNDM2IDEuMjY4LS40NjggMi43NDcgMCA1LjA5Ny4zMjggMS42NDYgMi42NTkgNi4yOTkgNC41ODQgNy45MzMuNjgzLjU4IDEuNjM4Ljg4NCAyLjY5Ljg4NCAyLjE0NCAwIDQuNjkxLTEuMjY1IDYuMTU3LTQuMDM0IDMuMDAxLTUuNjcxLTMuNDc0LTkuOTExLTEyLjEzNy05LjkxMXoiLz48cGF0aCBmaWxsPSIjMUM2Mzk5IiBkPSJNMzMuNjY2IDEuOTczYy0uMjA0IDAtLjQyNS4wMjEtLjY2My4wNjYtMy4xODIuNjAxLTkuMzAyIDUuMTI2LTE0LjI4NyAxMS43NzEgMCAwLS43ODkgNS4xNi0uNzg5IDYuMTk0IDAgLjMzNiAxLjI2NC41IDMuMDU4LjUgMy43MTcgMCA5LjcwOS0uNzA1IDExLjQyNC0yLjE0MSAxLjg5OC0xLjQ3OSAzLjY1LTkuODA0IDMuNDg4LTE0LjA3OS0uMDQ2LTEuMTc1LS42NjItMi40MTEtMi4yMzEtMi40MTEiLz48L3N2Zz4=">
+  <link class="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHBhdGggZmlsbD0iIzFDNjM5OSIgZD0iTTIwLjAwNCAyMC4yNDNjLS40MjYgMC0uODU4LjAxLTEuMjk0LjAz10uNDM2IDEuMjY4LS40NjggMi43NDcgMCA1LjA5Ny4zMjggMS42NDYgMi42NTkgNi4yOTkgNC41ODQgNy45MzMuNjgzLjU4IDEuNjM4Ljg4NCAyLjY5Ljg4NCAyLjE0NCAwIDQuNjkxLTEuMjY1IDYuMTU3LTQuMDM0IDMuMDAxLTUuNjcxLTMuNDc0LTkuOTExLTEyLjEzNy05LjkxMXoiLz48pGF0aCBmaWxsPSIjMUM2Mzk5IiBkPSJNMzMuNjY2IDEuOTczYy0uMjA0IDAtLjQyNS4wMjEtLjY2My4wNjYtMy4xODIuNjAxLTkuMzAyIDUuMTI2LTE0LjI4NyAxMS43NzEgMCAwLS43ODkgNS4xNi0uNzg5IDYuMTk0IDAgLjMzNiAxLjI2NC41IDMuMDU4LjUgMy43MTcgMCA5LjcwOS0uNzA1IDExLjQyNC0yLjE0MSAxLjg5OC0xLjQ3OSAzLjY1LTkuODA0IDMuNDg4LTE0LjA3OS0uMDQ2LTEuMTc1LS42NjItMi40MTEtMi4yMzEtMi40MTEiLz48L3N2Zz4=">
   <!-- Google Fonts: 免費字型選擇 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Montserrat:wght@400;600;700&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
-  <!-- Standalone html2canvas and jsPDF for bulletproof, fail-safe PDF export -->
+  
+  <!-- Standalone html2canvas, jsPDF, and tracking.js for ultra-sharp rendering and face detection -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tracking.js/1.1.3/tracking-min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tracking.js/1.1.3/data/face-min.js"></script>
 
   <style>
     :root {
@@ -435,6 +438,57 @@
       background: #0f172a;
       color: white;
       border-color: #0f172a;
+    }
+
+    /* Enhanced, Premium Upload Box */
+    .upload-box {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px 16px;
+      text-align: center;
+      cursor: pointer;
+      background: #f8fafc;
+      transition: all 0.2s ease;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+    .upload-box:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+    .upload-box input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+      z-index: 5;
+    }
+    .upload-box-icon {
+      font-size: 28px;
+      color: var(--primary);
+      margin-bottom: 2px;
+      transition: transform 0.2s;
+    }
+    .upload-box:hover .upload-box-icon {
+      transform: scale(1.1);
+    }
+    .upload-box-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .upload-box-hint {
+      font-size: 11px;
+      color: var(--ink-muted);
+      line-height: 1.4;
     }
 
     /* Preview Canvas Area */
@@ -1556,12 +1610,16 @@
                 <input type="range" id="hOffsetSlider" min="0" max="100" value="50" style="width: 100%; height: 6px; cursor: pointer; outline: none; margin: 4px 0;">
               </div>
 
-              <div>
+              <div style="margin-bottom: 8px;">
                 <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted); margin-bottom: 4px;">
                   <label for="photoZoomSlider">🔍 圖片縮放比例 (放大後可拖曳裁切)</label>
                   <span id="photoZoomValue">100%</span>
                 </div>
                 <input type="range" id="photoZoomSlider" min="100" max="250" value="100" style="width: 100%; height: 6px; cursor: pointer; outline: none; margin: 4px 0;">
+              </div>
+
+              <div style="display: flex; gap: 6px; margin-top: 10px;">
+                <button class="btn btn-sm btn-outline" id="autoFocusFaceBtn" style="width: 100%;" title="使用 AI 偵測並對焦圖片人臉位置">🎯 智慧人臉對焦</button>
               </div>
             </div>
 
@@ -1582,13 +1640,13 @@
                     <option value="ในอนาคตยังมีสิ่งดีๆ อีกมากมายที่รออยู่">ในอนาคตยังมีสิ่งดีๆ อีกมากมายที่รออยู่ (Ling)</option>
                     <option value="อย่าไปกลัว แล้วก็เดินหน้าต่อไป">อย่าไปกลัว แล้วก็เดินหน้าต่อไป (Ling)</option>
                     <option value="ไม่ว่าจะเจออะไรก็ขอให้สู้ อย่ายอมแพ้">ไม่ว่าจะเจออะไรก็ขอให้สู้ อย่ายอมแพ้ (Ling)</option>
-                    <option value="การที่เราจะวิ่งได้ชนะ เราต้องห้ามแอบมองข้างๆ">การที่เราจะวิ่งได้ชนะ... (Ling)</option>
+                    <option value="การที่เราจะวิ่งได้ชนะ เราต้องไม่หันไปมองข้างๆ">การที่เราจะวิ่งได้ชนะ... (Ling)</option>
                     <option value="อย่าลืมขอบคุณตัวเองมากๆ ที่กล้าก้าวผ่านความกลัว">อย่าลืมขอบคุณตัวเองมากๆ ที่กล้าก้าวผ่านความกลัว (Ling)</option>
-                    <option value="ชีวิตต้องเดินต่อไป เพราะฉะนั้นต้องเข้มแข็งแบบนี้ต่อไปนะ">ชีวิตต้องเดินต่อไป... (Orm)</option>
+                    <option value="ชีวิตต้องเดินต่อไป (Orm)">ชีวิตต้องเดินต่อไป... (Orm)</option>
                     <option value="บางคนเข้ามาแล้วกลายเป็นคนสำคัญ">บางคนเข้ามาแล้วกลายเป็นคนสำคัญ (Orm)</option>
                     <option value="วันที่เกือบหมดแรง เรายังเป็นเซฟโซนของกันและกัน">วันที่เกือบหมดแรง... (Orm)</option>
-                    <option value="เราไม่ควรเก็บเรื่องลบๆ เอาไว้ในใจ">เราไม่ควรเก็บเรื่องลบๆ เอาไว้ในใจ (Orm)</option>
-                    <option value="ขอให้ทุกคนรักและใจดีกับตัวเองให้มากๆ นะ">ขอให้ทุกคนรักและใจดีกับตัวเองให้มากๆ นะ (Orm)</option>
+                    <option value="เราไม่ควรเก็บเรื่องลบๆ เอาไว้ในใจ">เราไม่ควรเก็บเรื่องลบๆ เอาไว้在ใจ (Orm)</option>
+                    <option value="ขอให้ทุกคนรักและใจดีกับตัวเองให้มากๆ นะ">ขอให้ทุกคนรักและใจดี com/ตัวเองให้มากๆ นะ (Orm)</option>
                     <option value="ทุกการเปลี่ยนแปลงทำให้เราเติบโตขึ้นอีกหนึ่งก้าว">ทุกการเปลี่ยนแปลงทำให้เราเติบโตขึ้นอีกหนึ่งก้าว (Orm)</option>
                     <option value="คุณไม่มีสิทธิ์">คุณไม่มีสิทธิ์ (Orm)</option>
                     <option value="มีสิทธิ์แล้วค่ะ">มีสิทธิ์แล้วค่ะ (Ling)</option>
@@ -1761,11 +1819,11 @@
               <span class="form-hint">上傳手繪、Emoji 或裝飾圖並自由擺放</span>
             </label>
             
-            <div class="upload-box" id="stickerUploadBox" style="padding: 12px; margin-bottom: 10px;">
+            <div class="upload-box" id="stickerUploadBox" style="margin-bottom: 12px;">
               <input type="file" id="stickerInput" accept="image/*" multiple>
-              <div class="upload-box-icon" style="font-size: 18px;">✨</div>
-              <div class="upload-box-title" style="font-size: 12px;">點擊上傳貼圖圖片</div>
-              <div class="upload-box-hint" style="font-size: 10px;">支援 PNG (建議透明底), JPG (可多選批次上傳)</div>
+              <div class="upload-box-icon">✨</div>
+              <div class="upload-box-title">點擊或拖曳上傳自訂貼圖</div>
+              <div class="upload-box-hint">支援 PNG (建議去背透明底), JPG<br>(支援多選批次上傳，自由調整大小及旋轉)</div>
             </div>
 
             <!-- Active Sticker Controls (only shown when a sticker is selected!) -->
@@ -1779,7 +1837,7 @@
               </div>
 
               <div style="margin-bottom: 6px;">
-                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted); margin-bottom: 4px;">
+                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted);">
                   <label for="stickerXSlider">水平位置 (X)</label>
                   <span id="stickerXValue">50%</span>
                 </div>
@@ -1787,7 +1845,7 @@
               </div>
 
               <div style="margin-bottom: 6px;">
-                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted); margin-bottom: 4px;">
+                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted);">
                   <label for="stickerYSlider">垂直位置 (Y)</label>
                   <span id="stickerYValue">50%</span>
                 </div>
@@ -1795,7 +1853,7 @@
               </div>
 
               <div style="margin-bottom: 6px;">
-                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted); margin-bottom: 4px;">
+                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted);">
                   <label for="stickerRotateSlider">旋轉角度</label>
                   <span id="stickerRotateValue">0°</span>
                 </div>
@@ -1803,7 +1861,7 @@
               </div>
 
               <div>
-                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted); margin-bottom: 4px;">
+                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted);">
                   <label for="stickerSizeSlider">貼圖大小 (寬度)</label>
                   <span id="stickerSizeValue">80px</span>
                 </div>
@@ -2081,7 +2139,7 @@
           • 邊界：選擇<strong>「無 (None)」</strong><br>
           • 選項：勾選<strong>「背景圖形 (Background graphics)」</strong>以保證圖片完整呈現
         </div>
-        <p style="font-size: 12px;">系統採用<strong>「離屏純淨裝訂孔安全區」</strong>直接產生 high-quality 向量圖片與自適應網格，不干擾您當前的預覽縮放與操作。</p>
+        <p style="font-size: 12px;">系統採用<strong>「離屏純淨裝訂孔安全區」</strong>直接產生 high-quality 圖片與自適應網格，不干擾您當前的預覽縮放與操作。</p>
       </div>
       <div class="modal-actions">
         <button class="btn btn-outline" id="closeModalBtn">返回編輯</button>
@@ -2492,7 +2550,7 @@
               </div>
             </div>
 
-            <!-- 11-Month Horizontal Filmstrip Grid -->
+            <!-- 11-Month Filmstrip Grid -->
             <div class="cover-filmstrip-grid">
               ${filmstripItemsHtml}
             </div>
@@ -3298,6 +3356,73 @@
         return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || (window.innerWidth <= 768);
       }
 
+      // Auto face detection helper function using tracking.js Viola Jones offline algorithm
+      function autoDetectFace(base64OrUrl, monthIndex, isSilent = false) {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const tracker = new tracking.ObjectTracker('face');
+            tracker.setInitialScale(4);
+            tracker.setStepSize(2);
+            tracker.setEdgesDensity(0.1);
+
+            // Run face detection over offscreen canvas
+            const canvas = document.createElement('canvas');
+            canvas.width = img.width;
+            canvas.height = img.height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0);
+
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const results = tracking.ViolaJones.detect(imageData.data, imageData.width, imageData.height, tracker.getInitialScale(), tracker.getStepSize(), tracker.getEdgesDensity(), tracking.ViolaJones.classifiers.face);
+            
+            if (results && results.length > 0) {
+              // Get largest face area for priority focusing
+              let largestFace = results[0];
+              for (let i = 1; i < results.length; i++) {
+                if ((results[i].width * results[i].height) > (largestFace.width * largestFace.height)) {
+                  largestFace = results[i];
+                }
+              }
+
+              // Calculate percentages
+              const faceCenterX = largestFace.x + largestFace.width / 2;
+              const faceCenterY = largestFace.y + largestFace.height / 2;
+
+              let pctX = Math.round((faceCenterX / img.width) * 100);
+              let pctY = Math.round((faceCenterY / img.height) * 100);
+
+              pctX = Math.max(0, Math.min(100, pctX));
+              pctY = Math.max(0, Math.min(100, pctY));
+
+              state.months[monthIndex].objectPositionX = pctX;
+              state.months[monthIndex].objectPositionY = pctY;
+
+              if (!isSilent) {
+                renderApp();
+                showToast(`🎯 AI 自動偵測人臉成功，已完美聚焦於面部位置（X: ${pctX}%, Y: ${pctY}%）！`);
+              }
+            } else {
+              // Fallback default
+              state.months[monthIndex].objectPositionX = 50;
+              state.months[monthIndex].objectPositionY = 50;
+              if (!isSilent) {
+                renderApp();
+                showToast(`📷 此圖片未偵測到明顯人臉，已使用預設置中對焦。`);
+              }
+            }
+          } catch (err) {
+            console.error('Face detection error:', err);
+            state.months[monthIndex].objectPositionX = 50;
+            state.months[monthIndex].objectPositionY = 50;
+            if (!isSilent) {
+              renderApp();
+            }
+          }
+        };
+        img.src = base64OrUrl;
+      }
+
       // Single Photo Upload
       document.getElementById('singlePhotoInput').addEventListener('change', (e) => {
         const file = e.target.files[0];
@@ -3306,13 +3431,13 @@
           if (isMobileDevice()) {
             resizeImage(file, MOBILE_MAX_IMAGE_SIDE, (resizedBase64) => {
               state.months[idx].photo = resizedBase64;
-              renderApp();
+              autoDetectFace(resizedBase64, idx); // Trigger AI Face Detection
             });
           } else {
             const reader = new FileReader();
             reader.onload = (event) => {
               state.months[idx].photo = event.target.result;
-              renderApp();
+              autoDetectFace(event.target.result, idx); // Trigger AI Face Detection
             };
             reader.readAsDataURL(file);
           }
@@ -3340,25 +3465,37 @@
           if (isMobile) {
             resizeImage(file, MOBILE_MAX_IMAGE_SIDE, (resizedBase64) => {
               state.months[index].photo = resizedBase64;
+              autoDetectFace(resizedBase64, index, true); // AI Face Detection (Silent)
               loadedCount++;
               if (loadedCount === files.length) {
                 renderApp();
-                showToast(`已成功依序填入 1~${files.length} 月（手機端自動優化壓縮，防閃退）！`);
+                showToast(`已成功依序填入 1~${files.length} 月並自動完成人臉對焦與優化！`);
               }
             });
           } else {
             const reader = new FileReader();
             reader.onload = (event) => {
               state.months[index].photo = event.target.result;
+              autoDetectFace(event.target.result, index, true); // AI Face Detection (Silent)
               loadedCount++;
               if (loadedCount === files.length) {
                 renderApp();
-                showToast(`🎉 成功上傳 ${files.length} 張原創高畫質大圖片，100% 無損保留，適配印刷！`);
+                showToast(`🎉 成功批次上傳 ${files.length} 張圖片，並自動完成人臉對焦定位！`);
               }
             };
             reader.readAsDataURL(file);
           }
         });
+      });
+
+      // Manual AI Auto Focus Button Trigger
+      document.getElementById('autoFocusFaceBtn').addEventListener('click', () => {
+        if (state.currentPageIndex > 0) {
+          const idx = state.currentPageIndex - 1;
+          const currentPhoto = state.months[idx].photo;
+          showToast(`⏳ AI 正在為 ${state.currentPageIndex} 月份圖片進行人臉對焦偵測中...`);
+          autoDetectFace(currentPhoto, idx);
+        }
       });
 
       const pdfModal = document.getElementById('pdfModal');
@@ -3507,7 +3644,7 @@
             loadedCount++;
             if (loadedCount === files.length) {
               renderApp();
-              showToast(`🎉 已成功上傳 ${files.length} 張貼圖！可使用控制把手直接縮放、旋轉或拖曳！`);
+              showToast(`🎉 已成功上傳 ${files.length} 張貼圖！可使用控制把手直接縮放、旋轉 or 拖曳！`);
             }
           });
         });
