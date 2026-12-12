@@ -1100,6 +1100,19 @@
       border: 1.5px dashed rgba(37, 99, 235, 0.6);
       pointer-events: none;
     }
+    /* Increase touch target areas on mobile handles for easy fat-finger tapping */
+    .sticker-container .sticker-delete-handle::after,
+    .sticker-container .sticker-resize-handle::after,
+    .sticker-container .sticker-rotate-handle::after {
+      content: "";
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+    }
 
     /* Bleed Margin Indicator CSS (Inspired by Gainhow / JD Printing Specs) */
     .cal-sheet.has-bleed {
@@ -3261,11 +3274,132 @@
       }
     }
 
-    // 5. Touch Drag & Drop support for mobile/tablets
+    // 5. Unified Touch Events support for mobile/tablets
     stageEl.addEventListener('touchstart', (e) => {
+      const deleteHandle = e.target.closest('.sticker-delete-handle');
+      const resizeHandle = e.target.closest('.sticker-resize-handle');
+      const rotateHandle = e.target.closest('.sticker-rotate-handle');
       const container = e.target.closest('.sticker-container');
+
+      if (deleteHandle && container) {
+        e.preventDefault();
+        e.stopPropagation();
+        const id = parseFloat(container.getAttribute('data-sticker-id'));
+        const idx = state.stickers.findIndex(st => st.id === id);
+        if (idx !== -1) {
+          state.stickers.splice(idx, 1);
+          state.selectedStickerId = null;
+          renderApp();
+          showToast('已刪除選定的貼圖！');
+        }
+        return;
+      }
+
+      if (rotateHandle && container) {
+        e.preventDefault();
+        e.stopPropagation();
+        const id = parseFloat(container.getAttribute('data-sticker-id'));
+        state.selectedStickerId = id;
+        isRotatingSticker = true;
+        rotateStickerId = id;
+
+        const rect = container.getBoundingClientRect();
+        stickerCenterPoint = {
+          x: rect.left + rect.width / 2,
+          y: rect.top + rect.height / 2
+        };
+
+        updateControlsState();
+        
+        const handleTouchRotateMove = (evt) => {
+          if (isRotatingSticker && rotateStickerId !== null && stickerCenterPoint) {
+            const t = evt.touches[0];
+            const dy = t.clientY - stickerCenterPoint.y;
+            const dx = t.clientX - stickerCenterPoint.x;
+            let angle = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
+            if (angle > 180) angle -= 360;
+            if (angle < -180) angle += 360;
+
+            const sticker = state.stickers.find(s => s.id === rotateStickerId);
+            if (sticker) {
+              sticker.rotation = Math.round(angle);
+              const el = document.querySelector(`.sticker-container[data-sticker-id="${rotateStickerId}"]`);
+              if (el) {
+                el.style.transform = `translate(-50%, -50%) rotate(${sticker.rotation}deg)`;
+              }
+              document.getElementById('stickerRotateSlider').value = sticker.rotation;
+              document.getElementById('stickerRotateValue').textContent = sticker.rotation + '°';
+            }
+          }
+        };
+
+        const handleTouchRotateEnd = () => {
+          isRotatingSticker = false;
+          rotateStickerId = null;
+          stickerCenterPoint = null;
+          document.removeEventListener('touchmove', handleTouchRotateMove);
+          document.removeEventListener('touchend', handleTouchRotateEnd);
+          renderApp();
+        };
+
+        document.addEventListener('touchmove', handleTouchRotateMove, { passive: false });
+        document.addEventListener('touchend', handleTouchRotateEnd);
+        return;
+      }
+
+      if (resizeHandle && container) {
+        e.preventDefault();
+        e.stopPropagation();
+        const id = parseFloat(container.getAttribute('data-sticker-id'));
+        state.selectedStickerId = id;
+        isResizingSticker = true;
+        resizeStickerId = id;
+
+        const sticker = state.stickers.find(s => s.id === id);
+        if (sticker) {
+          initialStickerWidth = sticker.width;
+          initialMouseX = e.touches[0].clientX;
+        }
+
+        updateControlsState();
+
+        const handleTouchResizeMove = (evt) => {
+          if (isResizingSticker && resizeStickerId !== null) {
+            const t = evt.touches[0];
+            const deltaX = t.clientX - initialMouseX;
+            // Compensate for CSS transform scale on mobile if any!
+            const scaleComp = parseFloat(window.getComputedStyle(stageEl).transform.split(',')[0].replace('matrix(', '')) || 1.0;
+            let newWidth = initialStickerWidth + (deltaX / scaleComp) * 2;
+            newWidth = Math.max(30, Math.min(300, newWidth));
+
+            const sticker = state.stickers.find(s => s.id === resizeStickerId);
+            if (sticker) {
+              sticker.width = Math.round(newWidth);
+              const el = document.querySelector(`.sticker-container[data-sticker-id="${resizeStickerId}"]`);
+              if (el) {
+                el.style.width = sticker.width + 'px';
+              }
+              document.getElementById('stickerSizeSlider').value = sticker.width;
+              document.getElementById('stickerSizeValue').textContent = sticker.width + 'px';
+            }
+          }
+        };
+
+        const handleTouchResizeEnd = () => {
+          isResizingSticker = false;
+          resizeStickerId = null;
+          document.removeEventListener('touchmove', handleTouchResizeMove);
+          document.removeEventListener('touchend', handleTouchResizeEnd);
+          renderApp();
+        };
+
+        document.addEventListener('touchmove', handleTouchResizeMove, { passive: false });
+        document.addEventListener('touchend', handleTouchResizeEnd);
+        return;
+      }
+
       if (container) {
-        const touch = e.touches[0];
+        e.preventDefault();
         const id = parseFloat(container.getAttribute('data-sticker-id'));
         state.selectedStickerId = id;
         isDraggingSticker = true;
@@ -3275,8 +3409,8 @@
         dragStartRect = sheet.getBoundingClientRect();
         
         updateControlsState();
-        
-        const handleTouchMove = (evt) => {
+
+        const handleTouchDragMove = (evt) => {
           if (isDraggingSticker && dragStickerId !== null && dragStartRect) {
             const t = evt.touches[0];
             let xPercent = ((t.clientX - dragStartRect.left) / dragStartRect.width) * 100;
@@ -3285,35 +3419,35 @@
             xPercent = Math.max(0, Math.min(100, xPercent));
             yPercent = Math.max(0, Math.min(100, yPercent));
 
-            const s = state.stickers.find(st => st.id === dragStickerId);
-            if (s) {
-              s.x = Math.round(xPercent);
-              s.y = Math.round(yPercent);
+            const sticker = state.stickers.find(s => s.id === dragStickerId);
+            if (sticker) {
+              sticker.x = Math.round(xPercent);
+              sticker.y = Math.round(yPercent);
               
               const el = document.querySelector(`.sticker-container[data-sticker-id="${dragStickerId}"]`);
               if (el) {
-                el.style.left = s.x + '%';
-                el.style.top = s.y + '%';
+                el.style.left = sticker.x + '%';
+                el.style.top = sticker.y + '%';
               }
-              document.getElementById('stickerXSlider').value = s.x;
-              document.getElementById('stickerXValue').textContent = s.x + '%';
-              document.getElementById('stickerYSlider').value = s.y;
-              document.getElementById('stickerYValue').textContent = s.y + '%';
+              document.getElementById('stickerXSlider').value = sticker.x;
+              document.getElementById('stickerXValue').textContent = sticker.x + '%';
+              document.getElementById('stickerYSlider').value = sticker.y;
+              document.getElementById('stickerYValue').textContent = sticker.y + '%';
             }
           }
         };
 
-        const handleTouchEnd = () => {
+        const handleTouchDragEnd = () => {
           isDraggingSticker = false;
           dragStickerId = null;
           dragStartRect = null;
-          document.removeEventListener('touchmove', handleTouchMove);
-          document.removeEventListener('touchend', handleTouchEnd);
+          document.removeEventListener('touchmove', handleTouchDragMove);
+          document.removeEventListener('touchend', handleTouchDragEnd);
           renderApp();
         };
 
-        document.addEventListener('touchmove', handleTouchMove, { passive: false });
-        document.addEventListener('touchend', handleTouchEnd);
+        document.addEventListener('touchmove', handleTouchDragMove, { passive: false });
+        document.addEventListener('touchend', handleTouchDragEnd);
       }
     });
 
