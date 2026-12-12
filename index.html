@@ -1777,7 +1777,7 @@
 
         collageItemsHtml += `
           <div class="collage-item ${spanClass}">
-            <img class="collage-img" src="${m.photo}" alt="${i+1}月相片" style="object-position: ${m.objectPositionX}% ${m.objectPositionY}%" loading="lazy">
+            <img class="collage-img" crossorigin="anonymous" src="${m.photo}" alt="${i+1}月相片" style="object-position: ${m.objectPositionX}% ${m.objectPositionY}%" loading="lazy">
             <span class="collage-month-badge">${i+1}月</span>
           </div>
         `;
@@ -1850,7 +1850,7 @@
         <div class="cal-sheet month-sheet" id="sheet-month-${monthNum}">
           <!-- Photo Area (Top 50%) -->
           <div class="sheet-photo-section">
-            <img class="sheet-photo-img" src="${data.photo}" alt="${monthNum}月照片" style="object-position: ${data.objectPositionX}% ${data.objectPositionY}%">
+            <img class="sheet-photo-img" crossorigin="anonymous" src="${data.photo}" alt="${monthNum}月照片" style="object-position: ${data.objectPositionX}% ${data.objectPositionY}%">
           </div>
 
           <!-- Calendar Area (Bottom 50%) -->
@@ -2366,7 +2366,7 @@
         filename: `2027_Calendar_${state.size.toUpperCase()}.pdf`,
         image: { type: 'jpeg', quality: 1.0 },
         html2canvas: { 
-          scale: 3.5, 
+          scale: 2, 
           useCORS: true, 
           logging: false,
           scrollY: 0,
