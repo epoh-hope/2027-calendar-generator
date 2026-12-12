@@ -2907,31 +2907,35 @@
           }
           isExporting = true;
 
-          // Target physical page dimensions in PostScript points (72 pt / inch)
-          // Landscape: 190 x 130 mm -> 538.58 x 368.50 pt
-          // Portrait:  110 x 150 mm -> 311.81 x 425.20 pt
-          // Postcard:  100 x 148 mm -> 283.46 x 419.53 pt
+          // Target physical page dimensions in PostScript points (72 pt / inch) and screen CSS pixels
+          // Landscape: 190 x 130 mm -> 538.58 x 368.50 pt (Proportional preview: 570 x 390 px)
+          // Portrait:  110 x 150 mm -> 311.81 x 425.20 pt (Proportional preview: 420 x 573 px)
+          // Postcard:  100 x 148 mm -> 283.46 x 419.53 pt (Proportional preview: 400 x 592 px)
           const printSpecs = {
-            landscape: { widthPt: 538.58, heightPt: 368.50 },
-            portrait:  { widthPt: 311.81, heightPt: 425.20 },
-            postcard:  { widthPt: 283.46, heightPt: 419.53 }
+            landscape: { widthPt: 538.58, heightPt: 368.50, sheetWidthPx: 570, sheetHeightPx: 390 },
+            portrait:  { widthPt: 311.81, heightPt: 425.20, sheetWidthPx: 420, sheetHeightPx: 573 },
+            postcard:  { widthPt: 283.46, heightPt: 419.53, sheetWidthPx: 400, sheetHeightPx: 592 }
           };
           const currentSpec = printSpecs[state.size] || printSpecs.portrait;
 
-          // Create an offscreen isolated container for high-res clean rendering
+          // Create an offscreen isolated container that has the exact size class (e.g. size-portrait / size-landscape)
           const exportContainer = document.createElement('div');
           exportContainer.id = 'pureExportHost';
+          exportContainer.className = `size-${state.size}`;
           exportContainer.style.cssText = `
             position: fixed;
             top: 0;
             left: -9999px;
-            width: 1400px;
+            width: ${currentSpec.sheetWidthPx + 60}px;
             height: auto;
-            background: white;
+            background: #ffffff;
             z-index: -999;
             opacity: 1;
             pointer-events: none;
             box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
           `;
           
           exportContainer.setAttribute('data-theme', state.theme);
@@ -2948,6 +2952,22 @@
           }
 
           exportContainer.innerHTML = this.renderAllSheetsPure();
+
+          // Force explicit pixel width and height on each sheet to guarantee flawless proportions
+          const sheets = Array.from(exportContainer.querySelectorAll('.cal-sheet'));
+          sheets.forEach(sheet => {
+            sheet.style.width = currentSpec.sheetWidthPx + 'px';
+            sheet.style.height = currentSpec.sheetHeightPx + 'px';
+            sheet.style.minWidth = currentSpec.sheetWidthPx + 'px';
+            sheet.style.minHeight = currentSpec.sheetHeightPx + 'px';
+            sheet.style.maxWidth = currentSpec.sheetWidthPx + 'px';
+            sheet.style.maxHeight = currentSpec.sheetHeightPx + 'px';
+            sheet.style.boxShadow = 'none';
+            sheet.style.borderRadius = '0';
+            sheet.style.margin = '0 0 30px 0';
+            sheet.style.transform = 'none';
+          });
+
           document.body.appendChild(exportContainer);
 
           // Allow DOM and background images to layout cleanly
@@ -2974,7 +2994,6 @@
 
             const pdfWidth = pdf.internal.pageSize.getWidth();
             const pdfHeight = pdf.internal.pageSize.getHeight();
-            const sheets = Array.from(exportContainer.querySelectorAll('.cal-sheet'));
             const totalPages = sheets.length;
 
             for (let i = 0; i < totalPages; i++) {
@@ -2986,6 +3005,8 @@
               // html2canvas rendering at 5.0x pixel ratio guarantees ultra-crisp 450-600 DPI commercial print quality
               const canvas = await html2canvas(sheet, {
                 scale: 5.0,
+                width: currentSpec.sheetWidthPx,
+                height: currentSpec.sheetHeightPx,
                 useCORS: true,
                 allowTaint: true,
                 logging: false,
@@ -3424,7 +3445,7 @@
               console.warn('tracking.js face classifier is not loaded yet.');
               const isVertical = img.height > img.width;
               state.months[monthIndex].objectPositionX = 50;
-              state.months[monthIndex].objectPositionY = isVertical ? 18 : 50;
+              state.months[monthIndex].objectPositionY = isVertical ? 15 : 50;
               if (!isSilent) renderApp();
               if (callback) callback();
               return;
@@ -3485,7 +3506,7 @@
                 // Smart Aspect Ratio Fallback composition!
                 const isVertical = img.height > img.width;
                 const fallbackX = 50;
-                const fallbackY = isVertical ? 18 : 50; // Use 18% for vertical portrait images to center the head!
+                const fallbackY = isVertical ? 15 : 50; // Use 15% for vertical portrait images to center the head!
 
                 state.months[monthIndex].objectPositionX = fallbackX;
                 state.months[monthIndex].objectPositionY = fallbackY;
@@ -3507,7 +3528,7 @@
             console.error('Face detection error:', err);
             const isVertical = img.height > img.width;
             state.months[monthIndex].objectPositionX = 50;
-            state.months[monthIndex].objectPositionY = isVertical ? 18 : 50;
+            state.months[monthIndex].objectPositionY = isVertical ? 15 : 50;
             if (!isSilent) {
               renderApp();
             }
