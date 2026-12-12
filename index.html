@@ -2636,7 +2636,7 @@
             orientation: 'portrait',
             unit: 'pt',
             format: format,
-            compress: true
+            compress: false // 禁用 PDF 容器壓縮，保證印刷級無損輸出
           });
 
           const pdfWidth = pdf.internal.pageSize.getWidth();
@@ -2653,20 +2653,20 @@
             }
 
             const canvas = await html2canvas(sheet, {
-              scale: 2.5,
+              scale: 3.0, // 提升至 3x 超高解析度像素，適配 300 DPI 印刷規格
               useCORS: true,
               logging: false,
               scrollY: 0,
               scrollX: 0
             });
 
-            const imgData = canvas.toDataURL('image/jpeg', 0.95);
+            const imgData = canvas.toDataURL('image/png'); // 改用 PNG 無損格式，絕無 JPEG 壓縮雜訊或網格黑邊
 
             if (i > 0) {
               pdf.addPage(format, 'portrait');
             }
 
-            pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
+            pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
           }
 
           pdf.save(`2027_Calendar_${state.size.toUpperCase()}.pdf`);
