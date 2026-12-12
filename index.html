@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>2027 年 JKR 月曆產生器 | 橫式 · 直式 · 明信片 寫真年曆</title>
   <!-- Custom Favicon (Butterfly Icon) -->
-  <link class="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHBhdGggZmlsbD0iIzFDNjM5OSIgZD0iTTIwLjAwNCAyMC4yNDNjLS40MjYgMC0uODU4LjAxLTEuMjk0LjAz10uNDM2IDEuMjY4LS40NjggMi43NDcgMCA1LjA5Ny4zMjggMS42NDYgMi42NTkgNi4yOTkgNC41ODQgNy45MzMuNjgzLjU4IDEuNjM4Ljg4NCAyLjY5Ljg4NCAyLjE0NCAwIDQuNjkxLTEuMjY1IDYuMTU3LTQuMDM0IDMuMDAxLTUuNjcxLTMuNDc0LTkuOTExLTEyLjEzNy05LjkxMXoiLz48pGF0aCBmaWxsPSIjMUM2Mzk5IiBkPSJNMzMuNjY2IDEuOTczYy0uMjA0IDAtLjQyNS4wMjEtLjY2My4wNjYtMy4xODIuNjAxLTkuMzAyIDUuMTI2LTE0LjI4NyAxMS43NzEgMCAwLS43ODkgNS4xNi0uNzg5IDYuMTk0IDAgLjMzNiAxLjI2NC41IDMuMDU4LjUgMy43MTcgMCA5LjcwOS0uNzA1IDExLjQyNC0yLjE0MSAxLjg5OC0xLjQ3OSAzLjY1LTkuODA0IDMuNDg4LTE0LjA3OS0uMDQ2LTEuMTc1LS42NjItMi40MTEtMi4yMzEtMi40MTEiLz48L3N2Zz4=">
+  <link class="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHBhdGggZmlsbD0iIzFDNjM5OSIgZD0iTTIwLjAwNCAyMC4yNDNjLS40MjYgMC0uODU4LjAxLWuMjk0LjAz10uNDM2IDEuMjY4LS40NjggMi43NDcgMCA1LjA5Ny4zMjggMS42NDYgMi42NTkgNi4yOTkgNC41ODQgNy45MzMuNjgzLjU4IDEuNjM4Ljg4NCAyLjY5Ljg4NCAyLjE0NCAwIDQuNjkxLTEuMjY1IDYuMTU3LTQuMDM0IDMuMDAxLTUuNjcxLTMuNDc0LTkuOTExLTEyLjEzNy05LjkxMXoiLz48pGF0aCBmaWxsPSIjMUM2Mzk5IiBkPSJNMzMuNjY2IDEuOTczYy0uMjA0IDAtLjQyNS4wMjEtLjY2My4wNjYtMy4xODIuNjAxLTkuMzAyIDUuMTI2LTE0LjI4NyAxMS43NzEgMCAwLS43ODkgNS4xNi0uNzg5IDYuMTk0IDAgLjMzNiAxLjI2NC41IDMuMDU4LjUgMy43MTcgMCA5LjcwOS0uNzA1IDExLjQyNC0yLjE0MSAxLjg5OC0xLjQ3OSAzLjY1LTkuODA0IDMuNDg4LTE0LjA3OS0uMDQ2LTEuMTc1LS42NjItMi40MTEtMi4yMzEtMi40MTEiLz48L3N2Zz4=">
   <!-- Google Fonts: 免費字型選擇 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3366,7 +3366,7 @@
       }
 
       // Auto face detection helper function using tracking.js Viola Jones offline algorithm
-      function autoDetectFace(base64OrUrl, monthIndex, isSilent = false, callback = null) {
+      function autoDetectFace(photoUrl, monthIndex, isSilent = false, callback = null) {
         const img = new Image();
         img.onload = () => {
           try {
@@ -3464,33 +3464,35 @@
             if (callback) callback();
           }
         };
-        img.src = base64OrUrl;
+        img.src = photoUrl;
       }
 
-      // Single Photo Upload
+      // Helper to safely revoke old object URLs and release memory
+      function releaseObjectUrl(url) {
+        if (url && typeof url === 'string' && url.startsWith('blob:')) {
+          try { URL.revokeObjectURL(url); } catch (e) { /* ignore */ }
+        }
+      }
+
+      // Single Photo Upload (Zero Base64: Uses fast, lightweight Blob Object URLs)
       document.getElementById('singlePhotoInput').addEventListener('change', (e) => {
         const file = e.target.files[0];
         if (file && state.currentPageIndex > 0) {
           const idx = state.currentPageIndex - 1;
-          if (isMobileDevice()) {
-            resizeImage(file, MOBILE_MAX_IMAGE_SIDE, (resizedBase64) => {
-              state.months[idx].photo = resizedBase64;
-              autoDetectFace(resizedBase64, idx); // Trigger AI Face Detection and Sliders sync!
-            });
-          } else {
-            const reader = new FileReader();
-            reader.onload = (event) => {
-              state.months[idx].photo = event.target.result;
-              autoDetectFace(event.target.result, idx); // Trigger AI Face Detection and Sliders sync!
-            };
-            reader.readAsDataURL(file);
-          }
+          const maxSide = isMobileDevice() ? MOBILE_MAX_IMAGE_SIDE : 2400;
+          resizeImage(file, maxSide, (blobUrl) => {
+            releaseObjectUrl(state.months[idx].photo);
+            state.months[idx].photo = blobUrl;
+            autoDetectFace(blobUrl, idx); // Trigger AI Face Detection and Sliders sync!
+          });
         }
+        e.target.value = ''; // Reset input to allow selecting the same file again
       });
 
       document.getElementById('resetCurrentPhotoBtn').addEventListener('click', () => {
         if (state.currentPageIndex > 0) {
           const idx = state.currentPageIndex - 1;
+          releaseObjectUrl(state.months[idx].photo);
           state.months[idx].photo = PRESET_PHOTOS[idx];
           state.months[idx].objectPositionX = 50;
           state.months[idx].objectPositionY = 50;
@@ -3499,40 +3501,28 @@
         }
       });
 
+      // Batch Photo Upload (Zero Base64: Uses fast, lightweight Blob Object URLs)
       document.getElementById('batchUploadInput').addEventListener('change', (e) => {
         const files = Array.from(e.target.files).slice(0, TOTAL_MONTH_PAGES);
         if (files.length === 0) return;
 
-        const isMobile = isMobileDevice();
+        const maxSide = isMobileDevice() ? MOBILE_MAX_IMAGE_SIDE : 2400;
         let processedCount = 0;
 
         files.forEach((file, index) => {
           if (index >= TOTAL_MONTH_PAGES) return;
-          
-          if (isMobile) {
-            resizeImage(file, MOBILE_MAX_IMAGE_SIDE, (resizedBase64) => {
-              state.months[index].photo = resizedBase64;
-              autoDetectFace(resizedBase64, index, true, () => {
-                processedCount++;
-                if (processedCount === files.length) {
-                  renderApp();
-                }
-              });
+          resizeImage(file, maxSide, (blobUrl) => {
+            releaseObjectUrl(state.months[index].photo);
+            state.months[index].photo = blobUrl;
+            autoDetectFace(blobUrl, index, true, () => {
+              processedCount++;
+              if (processedCount === files.length) {
+                renderApp();
+              }
             });
-          } else {
-            const reader = new FileReader();
-            reader.onload = (event) => {
-              state.months[index].photo = event.target.result;
-              autoDetectFace(event.target.result, index, true, () => {
-                processedCount++;
-                if (processedCount === files.length) {
-                  renderApp();
-                }
-              });
-            };
-            reader.readAsDataURL(file);
-          }
+          });
         });
+        e.target.value = ''; // Reset input
       });
 
       const pdfModal = document.getElementById('pdfModal');
@@ -3597,9 +3587,10 @@
         });
       });
 
+      // Lightweight Blob Image Resizer (Zero Base64: outputs high-performance Blob URLs)
       function resizeImage(file, maxSide, callback) {
         const img = new Image();
-        const blobUrl = URL.createObjectURL(file);
+        const initialBlobUrl = URL.createObjectURL(file);
         
         img.onload = function() {
           let width = img.width;
@@ -3621,21 +3612,31 @@
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, width, height);
           
-          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
-          URL.revokeObjectURL(blobUrl);
-          callback(dataUrl);
+          // Export directly as Blob to completely avoid Base64 string expansion!
+          if (canvas.toBlob) {
+            const mimeType = (file.type === 'image/png') ? 'image/png' : 'image/jpeg';
+            const quality = (mimeType === 'image/png') ? undefined : 0.88;
+            canvas.toBlob((blob) => {
+              URL.revokeObjectURL(initialBlobUrl);
+              const resultBlobUrl = URL.createObjectURL(blob);
+              canvas.width = 0;
+              canvas.height = 0;
+              callback(resultBlobUrl);
+            }, mimeType, quality);
+          } else {
+            // Extreme fallback if toBlob not supported
+            URL.revokeObjectURL(initialBlobUrl);
+            callback(URL.createObjectURL(file));
+          }
         };
 
         img.onerror = function() {
-          console.error("Failed to load image via ObjectURL, falling back to FileReader");
-          const reader = new FileReader();
-          reader.onload = function(event) {
-            callback(event.target.result);
-          };
-          reader.readAsDataURL(file);
+          console.error("Failed to load image via ObjectURL, falling back to direct File Blob URL");
+          URL.revokeObjectURL(initialBlobUrl);
+          callback(URL.createObjectURL(file));
         };
 
-        img.src = blobUrl;
+        img.src = initialBlobUrl;
       }
 
       function updateMemorialDayDropdown() {
@@ -3660,16 +3661,17 @@
         }
       }
 
+      // Custom Sticker Upload (Zero Base64: Uses fast, lightweight Blob Object URLs)
       document.getElementById('stickerInput').addEventListener('change', (e) => {
         const files = Array.from(e.target.files);
         if (files.length === 0) return;
 
         let loadedCount = 0;
         files.forEach((file, index) => {
-          resizeImage(file, 400, (resizedBase64) => {
+          resizeImage(file, 500, (stickerBlobUrl) => {
             const newSticker = {
               id: Math.floor(Date.now() + index + Math.random() * 10000),
-              src: resizedBase64,
+              src: stickerBlobUrl,
               x: 50 + (index * 4),
               y: 50 + (index * 4),
               width: 80,
@@ -3685,6 +3687,7 @@
             }
           });
         });
+        e.target.value = ''; // Reset input
       });
 
       DOM.stickerXSlider.addEventListener('input', (e) => {
@@ -3743,7 +3746,8 @@
         if (state.selectedStickerId !== null) {
           const idx = state.stickers.findIndex(st => st.id === state.selectedStickerId);
           if (idx !== -1) {
-            state.stickers.splice(idx, 1);
+            const removed = state.stickers.splice(idx, 1)[0];
+            releaseObjectUrl(removed.src);
             state.selectedStickerId = null;
             renderApp();
             showToast('已刪除選定的貼圖！');
@@ -3805,7 +3809,8 @@
           const id = parseFloat(container.getAttribute('data-sticker-id'));
           const idx = state.stickers.findIndex(st => st.id === id);
           if (idx !== -1) {
-            state.stickers.splice(idx, 1);
+            const removed = state.stickers.splice(idx, 1)[0];
+            releaseObjectUrl(removed.src);
             state.selectedStickerId = null;
             renderApp();
             showToast('已刪除選定的貼圖！');
