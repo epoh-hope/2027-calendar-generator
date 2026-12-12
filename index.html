@@ -1100,26 +1100,59 @@
     }
 
     /* Bleed Margin Indicator CSS (Inspired by Gainhow / JD Printing Specs) */
-    .cal-sheet.has-bleed {
-      outline: 1.5px dashed rgba(239, 68, 68, 0.45) !important;
-      outline-offset: -8px !important; /* Visual guide showing where the cutting knife will fall! */
+    .cal-sheet.has-bleed::before {
+      content: "" !important;
+      position: absolute !important;
+      top: 8px !important; /* 2mm safe bleed cut line position! */
+      left: 8px !important;
+      right: 8px !important;
+      bottom: 8px !important;
+      border: 1.5px dashed #ef4444 !important; /* Red cutting guide line */
+      pointer-events: none !important;
+      z-index: 99999 !important; /* Force to absolute highest layer, above any photos, grids, or stickers! */
     }
     .cal-sheet.has-bleed::after {
       content: "✂️ 2mm 裁切線安全導引";
       position: absolute;
-      top: 10px;
-      left: 10px;
+      top: 12px;
+      left: 12px;
       font-size: 8px;
       font-weight: 600;
       color: #ef4444;
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.95);
       border: 1px dashed rgba(239, 68, 68, 0.5);
-      padding: 1px 4px;
+      padding: 2px 6px;
       border-radius: 3px;
       font-family: sans-serif;
-      z-index: 50;
+      z-index: 100000; /* Place even higher than the dashed cutting line! */
       pointer-events: none;
       letter-spacing: 0.05em;
+    }
+
+    /* Expand sheet dimensions when has-bleed is active to reserve the bleed outer space */
+    .size-a4 .cal-sheet.has-bleed {
+      width: 556px !important; /* 540px + 16px (8px / 2mm bleed on each side) */
+      height: 780px !important; /* 764px + 16px */
+    }
+    .size-a5 .cal-sheet.has-bleed {
+      width: 496px !important;
+      height: 695px !important;
+    }
+    .size-a6 .cal-sheet.has-bleed {
+      width: 436px !important;
+      height: 610px !important;
+    }
+    .size-4x6 .cal-sheet.has-bleed {
+      width: 416px !important;
+      height: 608px !important;
+    }
+    
+    /* Ensure content inside has-bleed doesn't get sliced by margin cuts */
+    .cal-sheet.has-bleed {
+      padding: 8px !important; /* Reserve 2mm (8px) bleed border around the content */
+    }
+    .cal-sheet[data-layout="full"].has-bleed .sheet-photo-section {
+      inset: 0 !important; /* Full layout background image expands completely to bleed edges */
     }
 
     /* PDF Export styles to prevent page drift, gaps, & layout shifting */
@@ -1698,7 +1731,7 @@
           <!-- 5. Professional Print Settings (Inspired by Gainhow / JD Specs) -->
           <div class="form-group" style="margin-top: 20px; border-top: 1px solid var(--border); padding-top: 16px;">
             <label class="form-label">
-              <span>🖨️ 專業合版印刷設定</span>
+              <span>🖨️ 印刷合版確認</span>
             </label>
             <div style="display: flex; align-items: center; gap: 8px; background: #f8fafc; padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border);">
               <input type="checkbox" id="bleedCheckbox" style="width: 16px; height: 16px; cursor: pointer;">
