@@ -718,7 +718,7 @@
       opacity: 0.9;
     }
     .cal-day-cell {
-      height: 28px;
+      height: 34px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -727,11 +727,11 @@
       position: relative;
     }
     .size-a4 .cal-day-cell {
-      height: 32px;
+      height: 38px;
     }
     .size-a6 .cal-day-cell,
     .size-4x6 .cal-day-cell {
-      height: 24px;
+      height: 28px;
     }
 
     .cal-day-num {
@@ -746,6 +746,7 @@
       opacity: 0.2;
     }
     .cal-day-cell.is-sunday .cal-day-num,
+    .cal-day-cell.is-saturday .cal-day-num,
     .cal-day-cell.is-holiday .cal-day-num {
       color: var(--theme-holiday);
       font-weight: 700;
@@ -755,35 +756,29 @@
       font-weight: 600;
     }
     .holiday-tag {
-      font-size: 8.5px;
+      font-size: 8px;
       color: var(--theme-holiday);
-      white-space: nowrap;
+      display: inline-block !important;
+      white-space: nowrap !important;
+      word-break: keep-all !important;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 95% !important;
-      width: 100% !important;
-      display: inline-block !important;
-      text-align: center !important;
-      line-height: 1;
-      margin-top: 1px;
-      transform: scale(0.9);
-      transform-origin: center top;
+      max-width: 95%;
+      line-height: 1.1;
+      margin-top: 2px;
     }
     .memorial-tag {
-      font-size: 8.5px;
+      font-size: 8px;
       color: var(--theme-text);
       opacity: 0.8;
-      white-space: nowrap;
+      display: inline-block !important;
+      white-space: nowrap !important;
+      word-break: keep-all !important;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 95% !important;
-      width: 100% !important;
-      display: inline-block !important;
-      text-align: center !important;
-      line-height: 1;
-      margin-top: 1px;
-      transform: scale(0.9);
-      transform-origin: center top;
+      max-width: 95%;
+      line-height: 1.1;
+      margin-top: 2px;
     }
 
     /* COVER PAGE LAYOUT (12-Photo Collage Grid) */
@@ -2009,18 +2004,21 @@
         const dateObj = new Date(year, monthZeroIndexed, d);
         const dayOfWeek = dateObj.getDay();
         const isSun = (dayOfWeek === 0);
+        const isSat = (dayOfWeek === 6);
         const holidayKey = `${monthZeroIndexed + 1}-${d}`;
         let holidayName = HOLIDAYS_2027[holidayKey] || null;
 
         let isNationalHoliday = false;
         let isPersonalMemorial = false;
 
-        // Determine holiday type
+        // Statutory Taiwan holidays with actual day-off (to be marked in red)
+        const STATUTORY_HOLIDAYS_2027 = ['1-1', '2-5', '2-6', '2-7', '2-8', '2-28', '4-4', '4-5', '5-1', '6-9', '9-15', '10-10'];
+
         if (holidayName) {
-          if (holidayKey === '2-25' || holidayKey === '5-11' || holidayKey === '5-27') {
-            isPersonalMemorial = true;
-          } else {
+          if (STATUTORY_HOLIDAYS_2027.includes(holidayKey)) {
             isNationalHoliday = true;
+          } else {
+            isPersonalMemorial = true; // non-statutory commemorative day (non-red)
           }
         }
 
@@ -2042,6 +2040,7 @@
           day: d,
           currentMonth: true,
           isSunday: isSun,
+          isSaturday: isSat,
           holiday: holidayName,
           isNationalHoliday: isNationalHoliday,
           isPersonalMemorial: isPersonalMemorial
@@ -2159,6 +2158,7 @@
         }
         const holidayClass = cell.isNationalHoliday ? 'is-holiday' : '';
         const sundayClass = cell.isSunday ? 'is-sunday' : '';
+        const saturdayClass = cell.isSaturday ? 'is-saturday' : '';
         const memorialClass = (cell.isPersonalMemorial && !cell.isNationalHoliday) ? 'is-memorial' : '';
         
         let tagClass = 'holiday-tag';
@@ -2169,7 +2169,7 @@
         const holidayHtml = cell.holiday ? `<span class="${tagClass}" title="${cell.holiday}">${cell.holiday}</span>` : '';
 
         return `
-          <div class="cal-day-cell ${sundayClass} ${holidayClass} ${memorialClass}">
+          <div class="cal-day-cell ${sundayClass} ${saturdayClass} ${holidayClass} ${memorialClass}">
             <span class="cal-day-num">${cell.day}</span>
             ${holidayHtml}
           </div>
@@ -3066,7 +3066,7 @@
       }
     });
 
-    // 4. Drag & Resize mouse events for stickers on screen
+    // Drag & Resize mouse events for stickers and direct photo dragging/clicking
     let isDraggingSticker = false;
     let dragStickerId = null;
     let dragStartRect = null;
@@ -3080,7 +3080,87 @@
     let rotateStickerId = null;
     let stickerCenterPoint = null;
 
+    // Dedicated Drag-to-Pan and Click-to-Upload state variables for monthly photos
+    let isDraggingPhoto = false;
+    let photoDragStartX = 0;
+    let photoDragStartY = 0;
+    let photoStartOffsetX = 50;
+    let photoStartOffsetY = 50;
+    let photoDragMoved = false;
+    let activePhotoSection = null;
+
+    function handlePhotoMouseMove(e) {
+      if (isDraggingPhoto && activePhotoSection) {
+        const deltaX = e.clientX - photoDragStartX;
+        const deltaY = e.clientY - photoDragStartY;
+        
+        if (Math.abs(deltaX) > 4 || Math.abs(deltaY) > 4) {
+          photoDragMoved = true;
+        }
+
+        const rect = activePhotoSection.getBoundingClientRect();
+        const pctX = (deltaX / rect.width) * 100;
+        const pctY = (deltaY / rect.height) * 100;
+
+        let newX = photoStartOffsetX - pctX;
+        let newY = photoStartOffsetY - pctY;
+
+        newX = Math.max(0, Math.min(100, Math.round(newX)));
+        newY = Math.max(0, Math.min(100, Math.round(newY)));
+
+        const monthData = state.months[state.currentPageIndex - 1];
+        monthData.objectPositionX = newX;
+        monthData.objectPositionY = newY;
+
+        activePhotoSection.style.backgroundPosition = `${newX}% ${newY}%`;
+
+        // Synchronize sidebar sliders
+        document.getElementById('vOffsetSlider').value = newY;
+        document.getElementById('vOffsetValue').textContent = newY + '%';
+        document.getElementById('hOffsetSlider').value = newX;
+        document.getElementById('hOffsetValue').textContent = newX + '%';
+      }
+    }
+
+    function handlePhotoMouseUp(e) {
+      if (isDraggingPhoto) {
+        isDraggingPhoto = false;
+        document.removeEventListener('mousemove', handlePhotoMouseMove);
+        document.removeEventListener('mouseup', handlePhotoMouseUp);
+
+        if (!photoDragMoved) {
+          // It was a clean click! Trigger file upload picker
+          document.getElementById('singlePhotoInput').click();
+        } else {
+          renderApp(); // refresh collage and other views
+        }
+        activePhotoSection = null;
+      }
+    }
+
     stageEl.addEventListener('mousedown', (e) => {
+      // Check if clicking/dragging on a main photo section
+      const photoSection = e.target.closest('.sheet-photo-section');
+      if (photoSection && state.viewMode === 'single' && state.currentPageIndex > 0) {
+        // Only drag/click if not clicking on active sticker elements on top
+        if (!e.target.closest('.sticker-container')) {
+          e.preventDefault();
+          activePhotoSection = photoSection;
+          isDraggingPhoto = true;
+          photoDragMoved = false;
+          photoDragStartX = e.clientX;
+          photoDragStartY = e.clientY;
+          
+          const monthData = state.months[state.currentPageIndex - 1];
+          photoStartOffsetX = monthData.objectPositionX;
+          photoStartOffsetY = monthData.objectPositionY;
+
+          document.addEventListener('mousemove', handlePhotoMouseMove);
+          document.addEventListener('mouseup', handlePhotoMouseUp);
+          return;
+        }
+      }
+
       const deleteHandle = e.target.closest('.sticker-delete-handle');
       const resizeHandle = e.target.closest('.sticker-resize-handle');
       const rotateHandle = e.target.closest('.sticker-rotate-handle');
@@ -3271,6 +3351,74 @@
 
     // 5. Touch Drag & Drop support for mobile/tablets
     stageEl.addEventListener('touchstart', (e) => {
+      const photoSection = e.target.closest('.sheet-photo-section');
+      if (photoSection && state.viewMode === 'single' && state.currentPageIndex > 0 && e.touches.length === 1) {
+        if (!e.target.closest('.sticker-container')) {
+          activePhotoSection = photoSection;
+          isDraggingPhoto = true;
+          photoDragMoved = false;
+          const touch = e.touches[0];
+          photoDragStartX = touch.clientX;
+          photoDragStartY = touch.clientY;
+
+          const monthData = state.months[state.currentPageIndex - 1];
+          photoStartOffsetX = monthData.objectPositionX;
+          photoStartOffsetY = monthData.objectPositionY;
+
+          const handlePhotoTouchMove = (evt) => {
+            if (isDraggingPhoto && activePhotoSection && evt.touches.length === 1) {
+              const t = evt.touches[0];
+              const deltaX = t.clientX - photoDragStartX;
+              const deltaY = t.clientY - photoDragStartY;
+
+              if (Math.abs(deltaX) > 4 || Math.abs(deltaY) > 4) {
+                photoDragMoved = true;
+              }
+
+              const rect = activePhotoSection.getBoundingClientRect();
+              const pctX = (deltaX / rect.width) * 100;
+              const pctY = (deltaY / rect.height) * 100;
+
+              let newX = photoStartOffsetX - pctX;
+              let newY = photoStartOffsetY - pctY;
+
+              newX = Math.max(0, Math.min(100, Math.round(newX)));
+              newY = Math.max(0, Math.min(100, Math.round(newY)));
+
+              const mData = state.months[state.currentPageIndex - 1];
+              mData.objectPositionX = newX;
+              mData.objectPositionY = newY;
+
+              activePhotoSection.style.backgroundPosition = `${newX}% ${newY}%`;
+
+              document.getElementById('vOffsetSlider').value = newY;
+              document.getElementById('vOffsetValue').textContent = newY + '%';
+              document.getElementById('hOffsetSlider').value = newX;
+              document.getElementById('hOffsetValue').textContent = newX + '%';
+            }
+          };
+
+          const handlePhotoTouchEnd = () => {
+            if (isDraggingPhoto) {
+              isDraggingPhoto = false;
+              document.removeEventListener('touchmove', handlePhotoTouchMove);
+              document.removeEventListener('touchend', handlePhotoTouchEnd);
+
+              if (!photoDragMoved) {
+                document.getElementById('singlePhotoInput').click();
+              } else {
+                renderApp();
+              }
+              activePhotoSection = null;
+            }
+          };
+
+          document.addEventListener('touchmove', handlePhotoTouchMove, { passive: false });
+          document.addEventListener('touchend', handlePhotoTouchEnd);
+          return;
+        }
+      }
+
       const container = e.target.closest('.sticker-container');
       if (container) {
         const touch = e.touches[0];
@@ -3404,146 +3552,6 @@
         showToast(`已刪除紀念日：${deleted.month}月${deleted.day}日「${deleted.label}」`);
       }
     };
-
-    // =====================================================================
-    // Photo Direct Drag-to-Pan (Mouse & Touch) Event Handlers
-    // =====================================================================
-    let isDraggingPhoto = false;
-    let dragPhotoMonthIndex = null;
-    let photoStartX = 0;
-    let photoStartY = 0;
-    let photoStartPercentX = 50;
-    let photoStartPercentY = 50;
-
-    // Mouse Drag support
-    stageEl.addEventListener('mousedown', (e) => {
-      const photoSection = e.target.closest('.sheet-photo-section');
-      // Ensure we only drag inside Single Page mode, and we are editing a month page (PageIndex > 0)
-      if (photoSection && state.viewMode === 'single' && state.currentPageIndex > 0) {
-        e.preventDefault();
-        
-        isDraggingPhoto = true;
-        dragPhotoMonthIndex = state.currentPageIndex - 1;
-        
-        const mData = state.months[dragPhotoMonthIndex];
-        photoStartPercentX = mData.objectPositionX;
-        photoStartPercentY = mData.objectPositionY;
-        
-        photoStartX = e.clientX;
-        photoStartY = e.clientY;
-
-        document.addEventListener('mousemove', handlePhotoDragMouseMove);
-        document.addEventListener('mouseup', handlePhotoDragMouseUp);
-      }
-    });
-
-    function handlePhotoDragMouseMove(e) {
-      if (isDraggingPhoto && dragPhotoMonthIndex !== null) {
-        const deltaX = e.clientX - photoStartX;
-        const deltaY = e.clientY - photoStartY;
-
-        const photoSection = document.querySelector(`#sheet-month-${state.currentPageIndex} .sheet-photo-section`);
-        if (!photoSection) return;
-
-        const rect = photoSection.getBoundingClientRect();
-        
-        // Panning: moving mouse right reveals more of the LEFT (decreases background percentage)
-        // moving mouse left reveals more of the RIGHT (increases background percentage)
-        const pctChangeX = (deltaX / rect.width) * 100;
-        const pctChangeY = (deltaY / rect.height) * 100;
-
-        let newX = Math.max(0, Math.min(100, Math.round(photoStartPercentX - pctChangeX)));
-        let newY = Math.max(0, Math.min(100, Math.round(photoStartPercentY - pctChangeY)));
-
-        const mData = state.months[dragPhotoMonthIndex];
-        mData.objectPositionX = newX;
-        mData.objectPositionY = newY;
-
-        // Instant DOM update for lag-free performance
-        photoSection.style.backgroundPosition = `${newX}% ${newY}%`;
-
-        // Sync sidebar inputs
-        const hSlider = document.getElementById('hOffsetSlider');
-        const vSlider = document.getElementById('vOffsetSlider');
-        if (hSlider && vSlider) {
-          hSlider.value = newX;
-          vSlider.value = newY;
-          document.getElementById('hOffsetValue').textContent = newX + '%';
-          document.getElementById('vOffsetValue').textContent = newY + '%';
-        }
-      }
-    }
-
-    function handlePhotoDragMouseUp() {
-      if (isDraggingPhoto) {
-        isDraggingPhoto = false;
-        dragPhotoMonthIndex = null;
-        document.removeEventListener('mousemove', handlePhotoDragMouseMove);
-        document.removeEventListener('mouseup', handlePhotoDragMouseUp);
-        renderApp();
-      }
-    }
-
-    // Touch Drag support for Mobile / Tablets
-    stageEl.addEventListener('touchstart', (e) => {
-      const photoSection = e.target.closest('.sheet-photo-section');
-      if (photoSection && state.viewMode === 'single' && state.currentPageIndex > 0) {
-        const touch = e.touches[0];
-        isDraggingPhoto = true;
-        dragPhotoMonthIndex = state.currentPageIndex - 1;
-        
-        const mData = state.months[dragPhotoMonthIndex];
-        photoStartPercentX = mData.objectPositionX;
-        photoStartPercentY = mData.objectPositionY;
-        
-        photoStartX = touch.clientX;
-        photoStartY = touch.clientY;
-
-        const handlePhotoTouchMove = (evt) => {
-          if (isDraggingPhoto && dragPhotoMonthIndex !== null) {
-            const t = evt.touches[0];
-            const deltaX = t.clientX - photoStartX;
-            const deltaY = t.clientY - photoStartY;
-
-            const activeSection = document.querySelector(`#sheet-month-${state.currentPageIndex} .sheet-photo-section`);
-            if (!activeSection) return;
-
-            const rect = activeSection.getBoundingClientRect();
-            const pctChangeX = (deltaX / rect.width) * 100;
-            const pctChangeY = (deltaY / rect.height) * 100;
-
-            let newX = Math.max(0, Math.min(100, Math.round(photoStartPercentX - pctChangeX)));
-            let newY = Math.max(0, Math.min(100, Math.round(photoStartPercentY - pctChangeY)));
-
-            const m = state.months[dragPhotoMonthIndex];
-            m.objectPositionX = newX;
-            m.objectPositionY = newY;
-
-            activeSection.style.backgroundPosition = `${newX}% ${newY}%`;
-
-            const hSlider = document.getElementById('hOffsetSlider');
-            const vSlider = document.getElementById('vOffsetSlider');
-            if (hSlider && vSlider) {
-              hSlider.value = newX;
-              vSlider.value = newY;
-              document.getElementById('hOffsetValue').textContent = newX + '%';
-              document.getElementById('vOffsetValue').textContent = newY + '%';
-            }
-          }
-        };
-
-        const handlePhotoTouchEnd = () => {
-          isDraggingPhoto = false;
-          dragPhotoMonthIndex = null;
-          document.removeEventListener('touchmove', handlePhotoTouchMove);
-          document.removeEventListener('touchend', handlePhotoTouchEnd);
-          renderApp();
-        };
-
-        document.addEventListener('touchmove', handlePhotoTouchMove, { passive: true });
-        document.addEventListener('touchend', handlePhotoTouchEnd);
-      }
-    });
 
     // Checked: This file contains no private personal data, confidential keys, or non-public links.
     // Initial load
