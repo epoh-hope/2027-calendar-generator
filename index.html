@@ -1099,6 +1099,29 @@
               </div>
             </div>
 
+            <!-- Section A.2: Photo Position Tuning -->
+            <div class="form-group" style="margin-top: 12px; background: #f8fafc; padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border);">
+              <label class="form-label" style="font-size: 12px; margin-bottom: 6px; font-weight: 600;">
+                <span>↕️/↔️ 調整相片顯示位置 (裁切對焦)</span>
+              </label>
+              
+              <div style="margin-bottom: 8px;">
+                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted); margin-bottom: 4px;">
+                  <span>上下垂直位移</span>
+                  <span id="vOffsetValue">50%</span>
+                </div>
+                <input type="range" id="vOffsetSlider" min="0" max="100" value="50" style="width: 100%; height: 6px; cursor: pointer; outline: none; margin: 4px 0;">
+              </div>
+
+              <div>
+                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted); margin-bottom: 4px;">
+                  <span>左右水平位移</span>
+                  <span id="hOffsetValue">50%</span>
+                </div>
+                <input type="range" id="hOffsetSlider" min="0" max="100" value="50" style="width: 100%; height: 6px; cursor: pointer; outline: none; margin: 4px 0;">
+              </div>
+            </div>
+
             <!-- Section B: Monthly Personal Quote -->
             <div class="form-group">
               <label class="form-label">
@@ -1643,7 +1666,9 @@
         month: i + 1,
         photo: PRESET_PHOTOS[i],
         quote: DEFAULT_QUOTES[i],
-        subtitle: DEFAULT_SUBTITLES[i]
+        subtitle: DEFAULT_SUBTITLES[i],
+        objectPositionX: 50,
+        objectPositionY: 50
       });
     }
 
@@ -1752,7 +1777,7 @@
 
         collageItemsHtml += `
           <div class="collage-item ${spanClass}">
-            <img class="collage-img" src="${m.photo}" alt="${i+1}月相片" loading="lazy">
+            <img class="collage-img" src="${m.photo}" alt="${i+1}月相片" style="object-position: ${m.objectPositionX}% ${m.objectPositionY}%" loading="lazy">
             <span class="collage-month-badge">${i+1}月</span>
           </div>
         `;
@@ -1825,7 +1850,7 @@
         <div class="cal-sheet month-sheet" id="sheet-month-${monthNum}">
           <!-- Photo Area (Top 50%) -->
           <div class="sheet-photo-section">
-            <img class="sheet-photo-img" src="${data.photo}" alt="${monthNum}月照片">
+            <img class="sheet-photo-img" src="${data.photo}" alt="${monthNum}月照片" style="object-position: ${data.objectPositionX}% ${data.objectPositionY}%">
           </div>
 
           <!-- Calendar Area (Bottom 50%) -->
@@ -1913,6 +1938,12 @@
         const currMonthData = state.months[state.currentPageIndex - 1];
         editingTargetHint.textContent = `當前：${state.currentPageIndex} 月份`;
         document.getElementById('monthlyQuoteInput').value = currMonthData.quote;
+        
+        // Synchronize sliders
+        document.getElementById('vOffsetSlider').value = currMonthData.objectPositionY;
+        document.getElementById('vOffsetValue').textContent = currMonthData.objectPositionY + '%';
+        document.getElementById('hOffsetSlider').value = currMonthData.objectPositionX;
+        document.getElementById('hOffsetValue').textContent = currMonthData.objectPositionX + '%';
       }
 
       // Size badge in toolbar
@@ -2150,6 +2181,35 @@
       if (state.currentPageIndex > 0) {
         state.months[state.currentPageIndex - 1].quote = e.target.value;
         renderApp();
+      }
+    });
+
+    // 10.2. Photo Alignment Sliders (Live update)
+    document.getElementById('vOffsetSlider').addEventListener('input', (e) => {
+      if (state.currentPageIndex > 0) {
+        const val = parseInt(e.target.value);
+        state.months[state.currentPageIndex - 1].objectPositionY = val;
+        document.getElementById('vOffsetValue').textContent = val + '%';
+        
+        // Direct DOM manipulation for lag-free sliding preview
+        const img = document.querySelector(`#sheet-month-${state.currentPageIndex} .sheet-photo-img`);
+        if (img) {
+          img.style.objectPosition = `${state.months[state.currentPageIndex - 1].objectPositionX}% ${val}%`;
+        }
+      }
+    });
+
+    document.getElementById('hOffsetSlider').addEventListener('input', (e) => {
+      if (state.currentPageIndex > 0) {
+        const val = parseInt(e.target.value);
+        state.months[state.currentPageIndex - 1].objectPositionX = val;
+        document.getElementById('hOffsetValue').textContent = val + '%';
+        
+        // Direct DOM manipulation for lag-free sliding preview
+        const img = document.querySelector(`#sheet-month-${state.currentPageIndex} .sheet-photo-img`);
+        if (img) {
+          img.style.objectPosition = `${val}% ${state.months[state.currentPageIndex - 1].objectPositionY}%`;
+        }
       }
     });
 
