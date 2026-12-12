@@ -1015,6 +1015,23 @@
     @page {
       margin: 0;
     }
+
+    /* PDF Export styles to prevent page drift, gaps, & layout shifting */
+    .calendar-stage.is-exporting-pdf {
+      display: block !important;
+      gap: 0 !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      background: white !important;
+    }
+    .calendar-stage.is-exporting-pdf .cal-sheet {
+      margin: 0 auto !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      page-break-after: always !important;
+      break-after: page !important;
+      transition: none !important;
+    }
   </style>
 </head>
 <body data-theme="warm">
@@ -2263,12 +2280,10 @@
     document.getElementById('singlePhotoInput').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (file && state.currentPageIndex > 0) {
-        const reader = new FileReader();
-        reader.onload = (event) => {
-          state.months[state.currentPageIndex - 1].photo = event.target.result;
+        resizeImage(file, 1600, (resizedBase64) => {
+          state.months[state.currentPageIndex - 1].photo = resizedBase64;
           renderApp();
-        };
-        reader.readAsDataURL(file);
+        });
       }
     });
 
@@ -2288,18 +2303,16 @@
 
       let loadedCount = 0;
       files.forEach((file, index) => {
-        const reader = new FileReader();
-        reader.onload = (event) => {
+        resizeImage(file, 1600, (resizedBase64) => {
           if (index < 12) {
-            state.months[index].photo = event.target.result;
+            state.months[index].photo = resizedBase64;
           }
           loadedCount++;
           if (loadedCount === files.length) {
             renderApp();
             showToast(`已成功將 ${files.length} 張相片依序填入 1~${files.length} 月，封面相片合集已即時更新！`);
           }
-        };
-        reader.readAsDataURL(file);
+        });
       });
     });
 
@@ -2359,6 +2372,9 @@
     document.getElementById('downloadPdfDirectBtn').addEventListener('click', () => {
       pdfModal.classList.remove('open');
       prepareDomForPrint();
+      
+      // Force flat PDF-optimized container styles to prevent page drift or spacing gaps
+      stageEl.classList.add('is-exporting-pdf');
 
       const element = document.getElementById('calendarStage');
       const opt = {
@@ -2383,6 +2399,7 @@
         btn.disabled = true;
 
         window.html2pdf().set(opt).from(element).save().then(() => {
+          stageEl.classList.remove('is-exporting-pdf');
           btn.textContent = originalText;
           btn.disabled = false;
           if (state.viewMode === 'single') {
@@ -2390,11 +2407,13 @@
           }
         }).catch((err) => {
           console.warn('html2pdf fallback to print:', err);
+          stageEl.classList.remove('is-exporting-pdf');
           btn.textContent = originalText;
           btn.disabled = false;
           window.print();
         });
       } else {
+        stageEl.classList.remove('is-exporting-pdf');
         window.print();
       }
     });
@@ -2419,6 +2438,67 @@
         document.getElementById('newMemorialEmoji').value = btn.textContent;
       });
     });
+
+    // Image compression/downscaling helper using Canvas
+    function resizeImage(file, maxSide, callback) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          let width = img.width;
+          let height = img.height;
+          
+          if (width > maxSide || height > maxSide) {
+            if (width > height) {
+              height = Math.round((height * maxSide) / width);
+              width = maxSide;
+            } else {
+              width = Math.round((width * maxSide) / height);
+              height = maxSide;
+            }
+          }
+          
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          callback(dataUrl);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Dynamic memorial day selection constraint (2027 is normal year, Feb has 28 days)
+    function updateMemorialDayDropdown() {
+      const month = parseInt(document.getElementById('newMemorialMonth').value);
+      const daySelect = document.getElementById('newMemorialDay');
+      if (!daySelect) return;
+      const currentSelectedDay = parseInt(daySelect.value) || 1;
+      
+      let maxDays = 31;
+      if (month === 2) {
+        maxDays = 28;
+      } else if ([4, 6, 9, 11].includes(month)) {
+        maxDays = 30;
+      }
+      
+      daySelect.innerHTML = '';
+      for (let d = 1; d <= maxDays; d++) {
+        const opt = document.createElement('option');
+        opt.value = d;
+        opt.textContent = `${d}日`;
+        if (d === currentSelectedDay || (d === maxDays && currentSelectedDay > maxDays)) {
+          opt.selected = true;
+        }
+        daySelect.appendChild(opt);
+      }
+    }
+
+    document.getElementById('newMemorialMonth').addEventListener('change', updateMemorialDayDropdown);
 
     // Render the list of custom memorials
     function updateCustomMemorialList() {
