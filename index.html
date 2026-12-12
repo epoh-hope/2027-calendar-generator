@@ -1760,6 +1760,17 @@
           <button class="view-btn" id="allPagesViewBtn">全冊總覽 (13 頁)</button>
         </div>
 
+        <!-- Canvas Zoom Controller (Single Page View Only Option) -->
+        <div class="view-mode-toggle" id="zoomControllerGroup">
+          <button class="view-btn" id="zoomOutBtn" title="縮小月曆畫面 (Ctrl -)">
+            <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M20 12H4"/></svg>
+          </button>
+          <span style="font-size: 11.5px; font-weight: 700; min-width: 46px; text-align: center; color: var(--ink-muted); line-height: 22px;" id="zoomPercentBadge">100%</span>
+          <button class="view-btn" id="zoomInBtn" title="放大月曆畫面 (Ctrl +)">
+            <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
+          </button>
+        </div>
+
         <div class="page-nav-controls" id="pageNavControls">
           <button class="btn btn-outline btn-sm" id="prevPageBtn">
             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></svg>
@@ -1933,6 +1944,7 @@
       theme: 'warm',
       weekStart: 'sun', // 'sun' or 'mon'
       viewMode: 'single', // 'single' or 'all'
+      zoomFactor: 1.0,
       currentPageIndex: 0, // 0 = Cover, 1~12 = Months 1~12
       layout: 'classic', // 'classic', 'split', 'full'
       cover: {
@@ -2210,6 +2222,26 @@
         stageEl.innerHTML = fullHtml;
       }
 
+      // Apply Zoom Factor on single page preview
+      if (state.viewMode === 'single') {
+        document.getElementById('zoomControllerGroup').style.display = 'inline-flex';
+        const zoom = state.zoomFactor || 1.0;
+        stageEl.style.transform = `scale(${zoom})`;
+        stageEl.style.transformOrigin = 'top center';
+        
+        // Dynamically compute safe bottom margin to let parent container expand scrollbars correctly!
+        const sheet = document.querySelector('.cal-sheet');
+        if (sheet) {
+          const height = sheet.offsetHeight;
+          stageEl.style.marginBottom = `${(zoom - 1) * height}px`;
+        }
+      } else {
+        // Hide zoom and reset scale in book overview mode to prevent gaps
+        document.getElementById('zoomControllerGroup').style.display = 'none';
+        stageEl.style.transform = 'none';
+        stageEl.style.marginBottom = '0px';
+      }
+
       updateControlsState();
     }
 
@@ -2461,6 +2493,23 @@
     document.getElementById('bleedCheckbox').addEventListener('change', (e) => {
       state.hasBleed = e.target.checked;
       renderApp();
+    });
+
+    // 7.2 Viewport Zoom Toggles (Single Page View)
+    document.getElementById('zoomInBtn').addEventListener('click', () => {
+      if (state.zoomFactor < 1.8) {
+        state.zoomFactor = parseFloat((state.zoomFactor + 0.1).toFixed(1));
+        document.getElementById('zoomPercentBadge').textContent = Math.round(state.zoomFactor * 100) + '%';
+        renderApp();
+      }
+    });
+
+    document.getElementById('zoomOutBtn').addEventListener('click', () => {
+      if (state.zoomFactor > 0.5) {
+        state.zoomFactor = parseFloat((state.zoomFactor - 0.1).toFixed(1));
+        document.getElementById('zoomPercentBadge').textContent = Math.round(state.zoomFactor * 100) + '%';
+        renderApp();
+      }
     });
 
     // 6.2 Desktop Layout Selection Option
