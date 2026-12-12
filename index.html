@@ -2884,25 +2884,18 @@
           }
           isExporting = true;
 
-          const sandbox = document.createElement('div');
-          sandbox.id = 'pureExportSandbox';
-          sandbox.className = `offscreen-export-host size-${state.size}`;
-          
-          sandbox.setAttribute('data-theme', state.theme);
-          sandbox.style.setProperty('--cal-font', state.fontFamily);
-          if (state.theme === 'custom') {
-            const primaryColor = document.getElementById('customPrimaryColor').value;
-            const bgColor = document.getElementById('customBgColor').value;
-            sandbox.style.setProperty('--theme-bg', bgColor);
-            sandbox.style.setProperty('--theme-accent', primaryColor);
-            sandbox.style.setProperty('--theme-text', getContrastColor(bgColor));
-            sandbox.style.setProperty('--theme-secondary', hexToRgba(primaryColor, 0.08));
-            sandbox.style.setProperty('--theme-border', hexToRgba(primaryColor, 0.15));
-            sandbox.style.setProperty('--theme-holiday', '#ef4444');
-          }
+          // Save current view state
+          const savedZoom = state.zoomFactor;
+          const savedViewMode = state.viewMode;
+          const savedPageIndex = state.currentPageIndex;
 
-          sandbox.innerHTML = this.renderAllSheetsPure();
-          document.body.appendChild(sandbox);
+          // Temporarily set viewMode to 'all' and zoom to 1.0 to render all pages in viewport for full subpixel anti-aliasing!
+          state.viewMode = 'all';
+          state.zoomFactor = 1.0;
+          renderApp();
+
+          // Wait 300ms for browser DOM to paint full-size sheets
+          await new Promise(resolve => setTimeout(resolve, 300));
 
           try {
             let jsPDFConstructor = window.jsPDF;
@@ -2936,7 +2929,8 @@
             const pdfWidth = pdf.internal.pageSize.getWidth();
             const pdfHeight = pdf.internal.pageSize.getHeight();
 
-            const sheets = Array.from(sandbox.querySelectorAll('.cal-sheet'));
+            // Fetch on-screen rendered sheets
+            const sheets = Array.from(DOM.stage.querySelectorAll('.cal-sheet'));
             const totalPages = sheets.length;
 
             for (let i = 0; i < totalPages; i++) {
@@ -2945,14 +2939,13 @@
                 onProgress(i + 1, totalPages);
               }
 
+              // html2canvas captures visible DOM sheets with 4.0x multiplier for flawless 300+ DPI commercial quality
               const canvas = await html2canvas(sheet, {
-                scale: EXPORT_SCALE_FACTOR,
+                scale: 4.0,
                 useCORS: true,
                 logging: false,
                 scrollY: 0,
-                scrollX: 0,
-                windowWidth: sheet.offsetWidth,
-                windowHeight: sheet.offsetHeight
+                scrollX: 0
               });
 
               const imgData = canvas.toDataURL('image/png');
@@ -2961,7 +2954,7 @@
                 pdf.addPage(format, orientation);
               }
 
-              pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
+              pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight, undefined, 'NONE'); // 'NONE' ensures zero compression artifacts!
 
               canvas.width = 0;
               canvas.height = 0;
@@ -2970,9 +2963,11 @@
             pdf.save(`2027_Calendar_${state.size.toUpperCase()}.pdf`);
             return true;
           } finally {
-            if (sandbox.parentNode) {
-              sandbox.parentNode.removeChild(sandbox);
-            }
+            // Restore original state
+            state.zoomFactor = savedZoom;
+            state.viewMode = savedViewMode;
+            state.currentPageIndex = savedPageIndex;
+            renderApp();
             isExporting = false;
           }
         }
