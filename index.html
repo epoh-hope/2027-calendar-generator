@@ -11,7 +11,6 @@
   <!-- Standalone html2canvas and jsPDF for bulletproof, fail-safe PDF export -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
   <style>
     :root {
@@ -138,10 +137,6 @@
       font-weight: 700;
       color: var(--ink);
       letter-spacing: -0.02em;
-    }
-    .brand-titles p {
-      font-size: 12px;
-      color: var(--ink-muted);
     }
     .header-actions {
       display: flex;
@@ -297,16 +292,16 @@
       line-height: 1.4;
     }
 
-    /* Segmented Selection Grid (A4, A5, A6) */
+    /* Segmented Selection Grid (A4, A5, A6, 4x6) */
     .segmented-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
     }
     .segmented-card {
       border: 2px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 10px 6px;
+      padding: 8px 4px;
       text-align: center;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -321,7 +316,7 @@
       background: var(--primary-light);
     }
     .segmented-card .size-name {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       color: var(--ink);
     }
@@ -329,9 +324,10 @@
       color: var(--primary);
     }
     .segmented-card .size-desc {
-      font-size: 11px;
+      font-size: 10px;
       color: var(--ink-muted);
       margin-top: 2px;
+      line-height: 1.2;
     }
 
     /* Theme Chips */
@@ -551,8 +547,7 @@
       align-items: center;
     }
 
-    /* Sheet Dimensions based on A4 / A5 / A6 */
-    /* Standard ratio is 1 : 1.414 (Portrait) */
+    /* Sheet Dimensions based on A4 / A5 / A6 / 4x6 */
     .cal-sheet {
       background: var(--theme-bg);
       color: var(--theme-text);
@@ -564,28 +559,23 @@
       position: relative;
       overflow: hidden;
       transition: transform 0.2s ease;
-      page-break-after: always;
-      break-after: page;
       user-select: none;
+      box-sizing: border-box;
     }
 
     /* Interactive preview sizes for screen display */
-    /* A4: 210mm x 297mm -> approx 595px x 842px at 72dpi */
     .size-a4 .cal-sheet {
       width: 540px;
       height: 764px;
     }
-    /* A5: 148mm x 210mm -> scaled preview */
     .size-a5 .cal-sheet {
       width: 480px;
       height: 679px;
     }
-    /* A6: 105mm x 148mm -> scaled preview */
     .size-a6 .cal-sheet {
       width: 420px;
       height: 594px;
     }
-    /* 4x6: 100mm x 148mm -> scaled preview (1:1.48 aspect ratio) */
     .size-4x6 .cal-sheet {
       width: 400px;
       height: 592px;
@@ -600,6 +590,17 @@
       display: flex;
       align-items: center;
       justify-content: center;
+      cursor: grab;
+    }
+    .sheet-photo-section:active {
+      cursor: grabbing;
+    }
+    .sheet-photo-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-repeat: no-repeat;
+      transition: transform 0.1s ease-out;
     }
     .sheet-photo-img {
       width: 100%;
@@ -608,43 +609,68 @@
       display: block;
       transition: transform 0.3s ease;
     }
-    .photo-overlay-badge {
+    .photo-action-overlay {
       position: absolute;
-      top: 14px;
-      right: 14px;
-      background: rgba(0, 0, 0, 0.45);
+      inset: 0;
+      background: rgba(0, 0, 0, 0.08);
+      opacity: 0;
+      transition: opacity 0.2s ease, background-color 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 10;
+    }
+    .sheet-photo-section:hover .photo-action-overlay {
+      opacity: 1;
+    }
+    .photo-action-badge {
+      background: rgba(15, 23, 42, 0.85);
       backdrop-filter: blur(4px);
       color: white;
-      padding: 4px 10px;
+      padding: 6px 12px;
       border-radius: 20px;
       font-size: 11px;
       font-weight: 600;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .sheet-photo-section:active .photo-action-badge {
+      transform: scale(0.95);
     }
 
-    /* Inside the Calendar Sheet: Bottom Calendar Content (50%) */
+    /* ------------------------------------------------------------- */
+    /* ADAPTIVE FLEXIBLE HEIGHT CALENDAR SECTION (No Fixed Pixels)   */
+    /* ------------------------------------------------------------- */
     .sheet-cal-section {
       height: 50%;
-      padding: 18px 24px 16px;
+      padding: 16px 22px 14px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: flex-start;
       background: var(--theme-bg);
+      box-sizing: border-box;
+      overflow: hidden;
     }
 
     .size-a6 .sheet-cal-section,
     .size-4x6 .sheet-cal-section {
-      padding: 12px 16px 12px;
+      padding: 10px 14px 10px;
     }
 
     /* Month Header */
     .month-header-row {
+      flex-shrink: 0;
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
       border-bottom: 2px solid var(--theme-border);
-      padding-bottom: 8px;
+      padding-bottom: 6px;
+      margin-bottom: 4px;
     }
     .month-header-left {
       display: flex;
@@ -652,147 +678,217 @@
       gap: 8px;
     }
     .month-number {
-      font-size: 32px;
+      font-size: 30px;
       font-weight: 800;
       line-height: 1;
       color: var(--theme-accent);
       letter-spacing: -0.04em;
     }
+    .size-a5 .month-number {
+      font-size: 26px;
+    }
+    .size-a6 .month-number,
+    .size-4x6 .month-number {
+      font-size: 22px;
+    }
     .month-name-en {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       letter-spacing: 0.1em;
       text-transform: uppercase;
       color: var(--theme-text);
       opacity: 0.9;
     }
+    .size-a6 .month-name-en,
+    .size-4x6 .month-name-en {
+      font-size: 11px;
+    }
     .month-name-zh {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--theme-text);
       opacity: 0.6;
     }
     .month-year {
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 600;
       color: var(--theme-accent);
       opacity: 0.85;
       letter-spacing: 0.05em;
     }
 
-    /* Inspirational Monthly Quote Area */
+    /* Inspirational Monthly Quote Area (Clamped to prevent pushing grid) */
     .month-quote-box {
-      margin: 8px 0;
-      padding: 6px 10px;
+      flex-shrink: 0;
+      margin: 2px 0 6px;
+      padding: 4px 8px;
       background: var(--theme-secondary);
       border-left: 3px solid var(--theme-accent);
       border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      overflow: hidden;
+    }
+    .size-a6 .month-quote-box,
+    .size-4x6 .month-quote-box {
+      margin: 1px 0 4px;
+      padding: 3px 6px;
     }
     .month-quote-text {
-      font-size: 11.5px;
+      font-size: 11px;
       font-style: italic;
       color: var(--theme-text);
       opacity: 0.9;
-      line-height: 1.45;
+      line-height: 1.35;
       white-space: pre-wrap;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .size-a6 .month-quote-text,
+    .size-4x6 .month-quote-text {
+      font-size: 9px;
+      -webkit-line-clamp: 1;
     }
 
-    /* Calendar Grid */
-    .calendar-grid {
+    /* Adaptive Grid Container: Flex 1 takes all remaining vertical space */
+    .calendar-grid-wrapper {
+      flex: 1 1 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* Weekday labels row */
+    .calendar-weekdays-row {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
       gap: 2px;
       text-align: center;
-      margin-top: 2px;
+      flex-shrink: 0;
+      padding-bottom: 2px;
     }
     .cal-weekday {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
-      padding: 4px 0;
+      padding: 2px 0;
       color: var(--theme-text);
       opacity: 0.7;
       text-transform: uppercase;
       letter-spacing: 0.05em;
     }
+    .size-a6 .cal-weekday,
+    .size-4x6 .cal-weekday {
+      font-size: 9px;
+    }
     .cal-weekday.is-weekend {
       color: var(--theme-holiday);
       opacity: 0.9;
     }
+
+    /* Days Matrix: Dynamic rows flex (auto-fit 5 or 6 rows) - NO fixed pixel height */
+    .calendar-days-matrix {
+      flex: 1 1 0;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      grid-template-rows: repeat(var(--cal-rows, 6), minmax(0, 1fr));
+      gap: 2px;
+      text-align: center;
+      width: 100%;
+    }
+
+    /* Day Cell: Adaptive height, fills fraction of row equally */
     .cal-day-cell {
-      height: 28px;
+      height: 100%;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       border-radius: 4px;
       position: relative;
+      padding: 1px 2px;
+      box-sizing: border-box;
+      overflow: hidden;
     }
-    .size-a4 .cal-day-cell {
-      height: 32px;
-    }
-    .size-a6 .cal-day-cell,
-    .size-4x6 .cal-day-cell {
-      height: 24px;
-    }
-
     .cal-day-num {
       font-size: 12px;
       font-weight: 500;
-      line-height: 1;
+      line-height: 1.1;
+      display: block;
     }
     .size-a4 .cal-day-num {
-      font-size: 13px;
+      font-size: 13.5px;
+    }
+    .size-a6 .cal-day-num,
+    .size-4x6 .cal-day-num {
+      font-size: 10px;
     }
     .cal-day-cell.other-month .cal-day-num {
       opacity: 0.2;
     }
     .cal-day-cell.is-sunday .cal-day-num,
+    .cal-day-cell.is-saturday .cal-day-num,
     .cal-day-cell.is-holiday .cal-day-num {
-      color: var(--theme-holiday);
-      font-weight: 700;
+      color: var(--theme-holiday) !important;
+      font-weight: 700 !important;
     }
     .cal-day-cell.is-memorial .cal-day-num {
       color: var(--theme-text);
       font-weight: 600;
     }
-    .holiday-tag {
-      font-size: 8.5px;
-      color: var(--theme-holiday);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 90%;
-      line-height: 1;
-      margin-top: 1px;
-      transform: scale(0.9);
-    }
+
+    /* Holiday & Memorial Tags: Flexibly scaling without overflow */
+    .holiday-tag,
     .memorial-tag {
       font-size: 8.5px;
-      color: var(--theme-text);
-      opacity: 0.8;
+      line-height: 1.1;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 90%;
-      line-height: 1;
+      max-width: 96%;
       margin-top: 1px;
-      transform: scale(0.9);
+      display: block;
+      text-align: center;
+    }
+    .size-a5 .holiday-tag,
+    .size-a5 .memorial-tag {
+      font-size: 8px;
+    }
+    .size-a6 .holiday-tag,
+    .size-a6 .memorial-tag,
+    .size-4x6 .holiday-tag,
+    .size-4x6 .memorial-tag {
+      font-size: 7px;
+      transform: scale(0.95);
+      transform-origin: center top;
+    }
+    .holiday-tag {
+      color: var(--theme-holiday);
+    }
+    .memorial-tag {
+      color: var(--theme-text);
+      opacity: 0.85;
     }
 
-    /* COVER PAGE LAYOUT (12-Photo Collage Grid) */
+    /* COVER PAGE LAYOUT (12-Photo Collage Grid with Adaptive Height) */
     .cal-sheet.cover-sheet {
-      padding: 32px 28px;
+      padding: 28px 24px 20px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       text-align: center;
+      box-sizing: border-box;
     }
     .size-a6 .cal-sheet.cover-sheet,
     .size-4x6 .cal-sheet.cover-sheet {
-      padding: 20px 18px;
+      padding: 16px 14px 14px;
     }
 
     .cover-header {
-      margin-bottom: 12px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
     }
     .cover-year-badge {
       display: inline-block;
@@ -804,10 +900,10 @@
       border: 1px solid var(--theme-accent);
       padding: 2px 10px;
       border-radius: 20px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
     .cover-main-title {
-      font-size: 28px;
+      font-size: 26px;
       font-weight: 800;
       letter-spacing: -0.02em;
       color: var(--theme-text);
@@ -815,30 +911,29 @@
     }
     .size-a6 .cover-main-title,
     .size-4x6 .cover-main-title {
-      font-size: 22px;
+      font-size: 20px;
     }
     .cover-subtitle {
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--theme-text);
       opacity: 0.7;
-      margin-top: 4px;
+      margin-top: 3px;
     }
 
-    /* 12-Month Collage Grid on Cover */
+    /* 12-Month Collage Grid on Cover: Beautiful Symmetrical 3x4 Layout */
     .cover-collage-grid {
+      flex: 1 1 0;
+      min-height: 0;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       grid-template-rows: repeat(4, 1fr);
-      gap: 10px;
-      margin: 12px 0 16px;
-      padding: 10px;
+      gap: 8px;
+      margin: 8px 0 12px;
+      padding: 8px;
       border-radius: var(--radius-md);
       background: var(--theme-secondary);
+      box-sizing: border-box;
     }
-    .size-a4 .cover-collage-grid { height: 480px; }
-    .size-a5 .cover-collage-grid { height: 410px; }
-    .size-a6 .cover-collage-grid { height: 340px; }
-    .size-4x6 .cover-collage-grid { height: 330px; }
     .collage-item {
       position: relative;
       border-radius: 6px;
@@ -849,16 +944,9 @@
       border: 1px solid rgba(0,0,0,0.03);
     }
     .collage-item:hover {
-      transform: scale(1.03) translateY(-2px);
+      transform: scale(1.05) translateY(-2px);
       box-shadow: var(--shadow-md);
       z-index: 10;
-    }
-    .collage-item-center-hero {
-      grid-column: 2 / span 2;
-      grid-row: 2 / span 2;
-    }
-    .collage-item-wide-bottom {
-      grid-column: 3 / span 2;
     }
     .collage-img {
       width: 100%;
@@ -886,7 +974,7 @@
 
     .cover-footer {
       border-top: 1px solid var(--theme-border);
-      padding-top: 10px;
+      padding-top: 8px;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -894,6 +982,7 @@
       font-size: 11px;
       color: var(--theme-text);
       opacity: 0.7;
+      flex-shrink: 0;
     }
 
     /* Modal for Quick Notification or Print Instruction */
@@ -975,7 +1064,7 @@
     }
 
     /* ------------------------------------------------------------- */
-    /* LAYOUT TEMPLATES CSS RULES: Fixes Layout B & C Switching      */
+    /* LAYOUT TEMPLATES CSS RULES: Layout B & C Responsive Support   */
     /* ------------------------------------------------------------- */
     .cal-sheet[data-layout="split"] {
       flex-direction: row !important;
@@ -987,14 +1076,54 @@
     .cal-sheet[data-layout="split"] .sheet-cal-section {
       width: 50% !important;
       height: 100% !important;
-      padding: 18px 20px 14px !important;
+      padding: 16px 18px 14px !important;
       display: flex !important;
       flex-direction: column !important;
-      justify-content: space-between !important;
+      justify-content: flex-start !important;
     }
     .size-a6 .cal-sheet[data-layout="split"] .sheet-cal-section,
     .size-4x6 .cal-sheet[data-layout="split"] .sheet-cal-section {
       padding: 10px 12px 8px !important;
+    }
+    .cal-sheet[data-layout="split"] .calendar-grid-wrapper {
+      height: 60% !important;
+      flex: none !important;
+      margin-top: auto !important;
+    }
+    .cal-sheet[data-layout="split"] .month-quote-box {
+      margin: 14px auto auto !important;
+      border-left: none !important;
+      border-top: 1.5px solid var(--theme-border);
+      border-bottom: 1.5px solid var(--theme-border);
+      border-radius: 0 !important;
+      background: transparent !important;
+      text-align: center !important;
+      max-width: 92% !important;
+      padding: 8px 12px !important;
+      align-self: center !important;
+      flex-shrink: 0 !important;
+    }
+    .cal-sheet[data-layout="split"] .month-quote-text {
+      text-align: center !important;
+      display: block !important;
+    }
+    
+    /* Decoupled cell & multi-line tag styling specifically for Split Layout (B) */
+    .cal-sheet[data-layout="split"] .cal-day-cell {
+      justify-content: flex-start !important;
+      padding: 6px 3px !important;
+    }
+    .cal-sheet[data-layout="split"] .holiday-tag,
+    .cal-sheet[data-layout="split"] .memorial-tag {
+      white-space: normal !important;
+      line-height: 1.2 !important;
+      font-size: 8px !important;
+      text-align: center !important;
+      margin-top: 3px !important;
+      display: block !important;
+      word-break: break-all !important;
+      max-width: 100% !important;
+      transform: none !important;
     }
     
     .cal-sheet[data-layout="full"] {
@@ -1029,60 +1158,6 @@
       background: rgba(255, 255, 255, 0.82) !important;
     }
 
-    /* ------------------------------------------------------------- */
-    /* PRINT / PDF GENERATION STYLES: Crucial for exact A4/A5/A6 PDF */
-    /* ------------------------------------------------------------- */
-    @media print {
-      body {
-        background: white !important;
-        color: black !important;
-        padding: 0 !important;
-        margin: 0 !important;
-      }
-      .app-header,
-      .app-sidebar,
-      .preview-toolbar,
-      .modal-backdrop {
-        display: none !important;
-      }
-      .app-workspace {
-        height: auto !important;
-        overflow: visible !important;
-      }
-      .app-preview-pane {
-        background: white !important;
-        overflow: visible !important;
-      }
-      .preview-viewport {
-        padding: 0 !important;
-        overflow: visible !important;
-      }
-      .calendar-stage {
-        gap: 0 !important;
-        display: block !important;
-      }
-      .cal-sheet {
-        box-shadow: none !important;
-        border-radius: 0 !important;
-        width: 100% !important;
-        height: 100vh !important;
-        page-break-after: always !important;
-        break-after: page !important;
-        margin: 0 !important;
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
-      }
-      /* If in single page mode, ensure all sheets are printed */
-      .cal-sheet.hidden-for-print-check {
-        display: flex !important;
-      }
-    }
-
-    /* Dynamic size styles for printing */
-    @page {
-      margin: 0;
-    }
-
     /* Sticker Styles */
     .sticker-container {
       position: absolute;
@@ -1101,10 +1176,10 @@
       pointer-events: none;
     }
 
-    /* Bleed Margin Indicator CSS (Inspired by Gainhow / JD Printing Specs) */
+    /* Bleed Margin Indicator CSS */
     .cal-sheet.has-bleed {
       outline: 1.5px dashed rgba(239, 68, 68, 0.45) !important;
-      outline-offset: -8px !important; /* Visual guide showing where the cutting knife will fall! */
+      outline-offset: -8px !important;
     }
     .cal-sheet.has-bleed::after {
       content: "✂️ 2mm 裁切線安全導引";
@@ -1122,6 +1197,75 @@
       z-index: 50;
       pointer-events: none;
       letter-spacing: 0.05em;
+    }
+
+    /* ------------------------------------------------------------- */
+    /* OFFSCREEN PURE RENDERER & PRINT ENGINE STYLES                 */
+    /* Completely decoupled from interactive preview                 */
+    /* ------------------------------------------------------------- */
+    .offscreen-export-host {
+      position: fixed;
+      left: -99999px;
+      top: 0;
+      width: auto;
+      height: auto;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: -99999;
+      opacity: 0;
+      visibility: hidden;
+      background: #ffffff;
+    }
+    .offscreen-export-host .cal-sheet {
+      margin: 0 0 20px 0 !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      transform: none !important;
+      transition: none !important;
+      user-select: none;
+    }
+
+    /* Dedicated native print container */
+    #purePrintHost {
+      display: none;
+    }
+
+    @media print {
+      body {
+        background: white !important;
+        color: black !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .app-header,
+      .app-sidebar,
+      .preview-toolbar,
+      .modal-backdrop,
+      .app-workspace,
+      .toast-message,
+      .offscreen-export-host {
+        display: none !important;
+      }
+      #purePrintHost {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: white !important;
+      }
+      #purePrintHost .cal-sheet {
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        width: 100% !important;
+        height: 100vh !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        margin: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        display: flex !important;
+      }
     }
 
     /* ------------------------------------------------------------- */
@@ -1159,24 +1303,6 @@
         margin-bottom: -240px !important;
       }
     }
-
-    /* PDF Export styles to prevent page drift, gaps, & layout shifting */
-    .calendar-stage.is-exporting-pdf {
-      display: block !important;
-      gap: 0 !important;
-      padding: 0 !important;
-      margin: 0 !important;
-      background: white !important;
-      transform: none !important;
-    }
-    .calendar-stage.is-exporting-pdf .cal-sheet {
-      margin: 0 auto !important;
-      box-shadow: none !important;
-      border-radius: 0 !important;
-      page-break-after: always !important;
-      break-after: page !important;
-      transition: none !important;
-    }
   </style>
 </head>
 <body data-theme="warm">
@@ -1186,14 +1312,14 @@
     <div class="header-brand">
       <div class="brand-icon">27</div>
       <div class="brand-titles">
-        <h1>2027 年 JKR 月曆產生器</h1>
+        <h1>JKR 月曆產生器</h1>
       </div>
     </div>
     <div class="header-actions">
       <!-- Batch Photo Upload Quick Button -->
-      <label class="btn btn-outline btn-sm" title="一次選取 12 張相片自動依序填入 1~12 月">
+      <label class="btn btn-outline btn-sm" title="批次上傳照片自動依序填入 1~12 月">
         <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-        <span>一次選取 12 張照片</span>
+        <span>批次上傳照片</span>
         <input type="file" id="batchUploadInput" multiple accept="image/*" style="display: none;">
       </label>
 
@@ -1256,7 +1382,7 @@
                 <input type="file" id="singlePhotoInput" accept="image/*">
                 <div class="upload-box-icon">📷</div>
                 <div class="upload-box-title">點擊或拖曳更換此月份相片</div>
-                <div class="upload-box-hint">支援 JPG, PNG, WEBP (建議直式或 4:3)</div>
+                <div class="upload-box-hint">支援 JPG, PNG, WEBP (亦可直接在右方畫面拖曳調整位置)</div>
               </div>
             </div>
 
@@ -1274,12 +1400,20 @@
                 <input type="range" id="vOffsetSlider" min="0" max="100" value="50" style="width: 100%; height: 6px; cursor: pointer; outline: none; margin: 4px 0;">
               </div>
 
-              <div>
+              <div style="margin-bottom: 8px;">
                 <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted); margin-bottom: 4px;">
                   <span>左右水平位移</span>
                   <span id="hOffsetValue">50%</span>
                 </div>
                 <input type="range" id="hOffsetSlider" min="0" max="100" value="50" style="width: 100%; height: 6px; cursor: pointer; outline: none; margin: 4px 0;">
+              </div>
+
+              <div>
+                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted); margin-bottom: 4px;">
+                  <span>🔍 相片縮放比例 (放大後可拖曳裁切)</span>
+                  <span id="photoZoomValue">100%</span>
+                </div>
+                <input type="range" id="photoZoomSlider" min="100" max="250" value="100" style="width: 100%; height: 6px; cursor: pointer; outline: none; margin: 4px 0;">
               </div>
             </div>
 
@@ -1306,11 +1440,11 @@
                     <option value="วันที่เกือบหมดแรง เรายังเป็นเซฟโซนของกันและกัน">วันที่เกือบหมดแรง เรายังเป็นเซฟโซนของกันและกัน (Orm)</option>
                     <option value="การที่เราจะวิ่งได้ชนะ เราต้องห้ามแอบมองข้างๆ">การที่เราจะวิ่งได้ชนะ เราต้องห้ามแอบมองข้างๆ (Ling)</option>
                     <option value="อย่าลืมขอบคุณตัวเองมากๆ ที่กล้าก้าวผ่านความกลัว">อย่าลืมขอบคุณตัวเองมากๆ ที่กล้าก้าวผ่านความกลัว (Ling)</option>
-                    <option value="เราไม่ควรเก็บเรื่องลบๆ เอาไว้ในใจ">เราไม่ควรเก็บเรื่องลบๆ เอาไว้在心中 (Orm)</option>
+                    <option value="เราไม่ควรเก็บเรื่องลบๆ เอาไว้ในใจ">เราไม่ควรเก็บเรื่องลบๆ เอาไว้ (Orm)</option>
                     <option value="ขอให้ทุกคนรักและใจดีกับตัวเองให้มากๆ นะ">ขอให้ทุกคนรักและใจดีกับตัวเองให้มากๆ นะ (Orm)</option>
                     <option value="ทุกการเปลี่ยนแปลงทำให้เราเติบโตขึ้นอีกหนึ่งก้าว">ทุกการเปลี่ยนแปลงทำให้เราเติบโตขึ้นอีกหนึ่งก้าว (Orm)</option>
                     <option value="เสน่ห์ของพี่ก็เหมือนวันที่ 30 กุมภาพันธ์... เพราะมันไม่มีอยู่จริง">เสน่ห์ของพี่ก็เหมือนวันที่ 30 กุมภาพันธ์... (Ling)</option>
-                    <option value="ห้ามจีบคนสวยที่สุดในโลกของออมนะคะ เธอเป็นของออม!">ห้ามจีบคนสวยที่สุด在世界... (Orm)</option>
+                    <option value="ห้ามจีบคนสวยที่สุดในโลก של ออมนะคะ...">ห้ามจีบคนสวยที่สุด在世界... (Orm)</option>
                     <option value="โสดค่ะ">โสดค่ะ (Ling)</option>
                     <option value="ออมก็โสดค่ะ">ออมก็โสดค่ะ (Orm)</option>
                   </optgroup>
@@ -1370,7 +1504,7 @@
                     <option value="ขอให้ทุกคนรักและใจดีกับตัวเองให้มากๆ นะ&#10;希望大家都能非常愛自己、對自己溫柔一點。">ขอให้ทุกคนรักและใจดี / 希望大家都能非常愛自己 (Orm)</option>
                     <option value="ทุกการเปลี่ยนแปลงทำให้เราเติบโตขึ้นอีกหนึ่งก้าว&#10;每一次的改變，都讓我們又向前成長了一步。">ทุกการเปลี่ยนแปลง / 每一次的改變，都讓我 (Orm)</option>
                     <option value="เสน่ห์ของพี่ก็เหมือนวันที่ 30 กุมภาพันธ์... เพราะมันไม่มีอยู่จริง&#10;他的美就像 2 月 30 號...根本不存在。">เสน่ห์ของพี่ก็เหมือน... / 他的美就像 (Ling)</option>
-                    <option value="ห้ามจีบคนสวยที่สุด在世界...&#10;不准追我心中全世界最漂亮的女人喔，她是我的！">ห้ามจีบคนสวย... / 不准追我心中全世界最漂亮 (Orm)</option>
+                    <option value="ห้ามจีบคนสวยที่สุดในโลก של ออมนะคะ...&#10;不准追我心中全世界最漂亮的女人喔，她是我的！">ห้ามจีบคนสวย... / 不准追我心中全世界最漂亮 (Orm)</option>
                     <option value="โสดค่ะ&#10;我現在單身喔。">โสดค่ะ / 我現在單身喔。 (Ling)</option>
                     <option value="ออมก็โสดค่ะ&#10;我也是單身喔！">ออมก็โสดค่ะ / 我也是單身喔！ (Orm)</option>
                   </optgroup>
@@ -1493,7 +1627,7 @@
               <input type="file" id="stickerInput" accept="image/*" multiple>
               <div class="upload-box-icon" style="font-size: 18px;">✨</div>
               <div class="upload-box-title" style="font-size: 12px;">點擊上傳貼圖圖片</div>
-              <div class="upload-box-hint" style="font-size: 10px;">支援 PNG (建議去背透明底), JPG (可多選批次上傳)</div>
+              <div class="upload-box-hint" style="font-size: 10px;">支援 PNG (建議透明底), JPG (可多選批次上傳)</div>
             </div>
 
             <!-- Active Sticker Controls (only shown when a sticker is selected!) -->
@@ -1540,14 +1674,14 @@
             </div>
 
             <div style="font-size: 11px; color: var(--ink-muted); line-height: 1.4; background: #f1f5f9; padding: 8px; border-radius: 6px;">
-              💡 <strong>操作提示</strong>：上傳貼圖後，您可以直接在右側月曆預覽畫面上 **「以滑鼠拖曳 (Drag)」** 貼圖來移動位置；或在上方點選貼圖，使用滑桿微調位置與縮放大小。
+              💡 <strong>操作提示</strong>：上傳貼圖後，您可直接在右側月曆預覽畫面上 **「以滑鼠拖曳 (Drag)」** 貼圖來移動位置；或在上方點選貼圖，使用滑桿微調位置與縮放大小。
             </div>
           </div>
         </div>
 
         <!-- Tab 2: Style, Size, Font & Theme Settings -->
         <div class="tab-pane" id="tab-style">
-          <!-- 1. Print Format Sizes: A6, A5, A4 -->
+          <!-- 1. Print Format Sizes: A4, A5, A6, 4x6 -->
           <div class="form-group">
             <label class="form-label">
               <span>款式規格選擇</span>
@@ -1730,7 +1864,7 @@
             </div>
           </div>
 
-          <!-- 5. Professional Print Settings (Inspired by Gainhow / JD Specs) -->
+          <!-- 5. Professional Print Settings -->
           <div class="form-group" style="margin-top: 20px; border-top: 1px solid var(--border); padding-top: 16px;">
             <label class="form-label">
               <span>🖨️ 專業合版印刷設定</span>
@@ -1742,7 +1876,7 @@
               </label>
             </div>
             <p style="font-size: 11px; color: var(--ink-muted); margin-top: 6px; line-height: 1.4;">
-              💡 啟用後會在內頁外側疊加紅虛線裁切導引。上傳照片時可透過對焦滑桿將重要部位（如人物五官、LOGO）挪入虛線內側，防止合版裁切後被刀口切除！
+              💡 啟用後會在內頁外側疊加紅虛線裁切導引。上傳照片時可透過對焦滑桿將重要部位挪入虛線內側，防止合版裁切後被刀口切除。
             </p>
           </div>
         </div>
@@ -1788,11 +1922,14 @@
 
       <div class="preview-viewport size-a4" id="previewViewport">
         <div class="calendar-stage" id="calendarStage">
-          <!-- Calendar Sheets will be rendered here by JavaScript -->
+          <!-- Calendar Sheets will be rendered here by JavaScript for interactive preview -->
         </div>
       </div>
     </main>
   </div>
+
+  <!-- Dedicated Native Print Container (Decoupled from preview stage) -->
+  <div id="purePrintHost" class="native-print-host" aria-hidden="true"></div>
 
   <!-- Print / PDF Instruction Modal -->
   <div class="modal-backdrop" id="pdfModal">
@@ -1806,11 +1943,11 @@
         <div style="margin: 12px 0; padding: 10px 12px; background: #f8fafc; border-left: 3px solid #2563eb; border-radius: 4px; font-size: 12.5px;">
           <strong>建議最佳列印設定：</strong><br>
           • 目的地：選擇<strong>「另存為 PDF (Save as PDF)」</strong><br>
-          • 紙張大小：選擇對應的 <strong>A4 / A5 / A6</strong><br>
+          • 紙張大小：選擇對應的 <strong>A4 / A5 / A6 / 4×6</strong><br>
           • 邊界：選擇<strong>「無 (None)」</strong><br>
           • 選項：勾選<strong>「背景圖形 (Background graphics)」</strong>以保證相片完整呈現
         </div>
-        <p style="font-size: 12px;">點擊下方按鈕即可立即開啟瀏覽器原生列印 / 存為 PDF 視窗，亦提供單擊直接下載 PDF 檔案。</p>
+        <p style="font-size: 12px;">系統採用<strong>「離屏純淨渲染器」</strong>直接產生高解析度向量相片與自適應網格，不干擾您當前的預覽縮放與操作。</p>
       </div>
       <div class="modal-actions">
         <button class="btn btn-outline" id="closeModalBtn">返回編輯</button>
@@ -1840,22 +1977,26 @@
     ];
     const WEEKDAYS_ZH_SUN = ['日', '一', '二', '三', '四', '五', '六'];
     const WEEKDAYS_ZH_MON = ['一', '二', '三', '四', '五', '六', '日'];
-    const WEEKDAYS_EN_SUN = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
-    const WEEKDAYS_EN_MON = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
 
     // 2027 Major Holidays & Memorial Days (Taiwan / Lunar Festivals)
     const HOLIDAYS_2027 = {
       '1-1': '元旦',
+      '2-4': '小年夜',
       '2-5': '除夕',
       '2-6': '春節',
       '2-7': '初二',
       '2-8': '初三',
+      '2-9': '春節補假',
+      '2-10': '春節補假',
       '2-25': '官方紀念日',
       '2-28': '228紀念日',
+      '3-1': '228補假',
       '3-8': '婦女節',
       '3-12': '植樹節',
       '4-4': '兒童節',
       '4-5': '清明節',
+      '4-6': '兒童節補假',
+      '4-30': '勞動節補假',
       '5-1': '勞動節',
       '5-9': '母親節',
       '5-11': 'Ling 🎂',
@@ -1866,40 +2007,30 @@
       '9-15': '中秋節',
       '9-28': '教師節',
       '10-10': '國慶日',
+      '10-11': '國慶日補假',
       '11-25': '感恩節',
       '12-22': '冬至',
-      '12-25': '行憲/聖誕'
+      '12-24': '行憲紀念日補假',
+      '12-25': '行憲紀念日',
+      '12-31': '元旦補假'
     };
 
-    // Curated high-resolution aesthetic preset photos (nature, architecture, quiet life)
+    // Curated high-resolution preset photos
     const PRESET_PHOTOS = [
-      // Month 1 (Winter morning serenity)
       'https://images.unsplash.com/photo-1517411032315-54ef2cb783bb?auto=format&fit=crop&w=1000&q=80',
-      // Month 2 (Late winter warmth & snow melting)
       'https://images.unsplash.com/photo-1483921020237-2ff51e8e4b22?auto=format&fit=crop&w=1000&q=80',
-      // Month 3 (Spring breeze & fresh foliage)
       'https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1000&q=80',
-      // Month 4 (Cherry blossoms & gentle light)
       'https://images.unsplash.com/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=1000&q=80',
-      // Month 5 (Lush green woods & morning sun)
       'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1000&q=80',
-      // Month 6 (Early summer coast & sea breeze)
       'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1000&q=80',
-      // Month 7 (Deep summer tranquility)
       'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1000&q=80',
-      // Month 8 (Golden hour & summer fields)
       'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1000&q=80',
-      // Month 9 (Early autumn mountain path)
       'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1000&q=80',
-      // Month 10 (Maple leaves & amber dusk)
       'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1000&q=80',
-      // Month 11 (Cozy autumn whisper & mist)
       'https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=1000&q=80',
-      // Month 12 (Winter star & quiet peace)
       'https://images.unsplash.com/photo-1518495973542-4542c06a5843?auto=format&fit=crop&w=1000&q=80'
     ];
 
-    // Preset inspiring, poetic quotes for each month
     const DEFAULT_QUOTES = [
       '不要執著於過去，未來還有許多美好的事物。',
       '在未來，還有很多美好的事物正等待著。',
@@ -1936,7 +2067,7 @@
     const state = {
       year: 2027,
       hasBleed: false,
-      size: 'a4', // 'a4', 'a5', 'a6'
+      size: 'a4', // 'a4', 'a5', 'a6', '4x6'
       fontFamily: "'Noto Sans TC', sans-serif",
       theme: 'warm',
       weekStart: 'sun', // 'sun' or 'mon'
@@ -1963,7 +2094,8 @@
         quote: DEFAULT_QUOTES[i],
         subtitle: DEFAULT_SUBTITLES[i],
         objectPositionX: 50,
-        objectPositionY: 50
+        objectPositionY: 50,
+        photoZoom: 100
       });
     }
 
@@ -1971,21 +2103,17 @@
        Calendar Calculation Helper for 2027
        ===================================================================== */
     function getMonthCalendarDays(year, monthZeroIndexed, weekStartSun = true) {
-      // First day of month
       const firstDayDate = new Date(year, monthZeroIndexed, 1);
       const totalDays = new Date(year, monthZeroIndexed + 1, 0).getDate();
       
-      let startDayOfWeek = firstDayDate.getDay(); // 0 is Sunday, 1 is Monday
+      let startDayOfWeek = firstDayDate.getDay();
       if (!weekStartSun) {
-        // Monday = 0, Sunday = 6
         startDayOfWeek = (startDayOfWeek === 0) ? 6 : startDayOfWeek - 1;
       }
 
-      // Prev month days
       const prevMonthDaysCount = new Date(year, monthZeroIndexed, 0).getDate();
       const cells = [];
 
-      // Fill previous month cells
       for (let i = startDayOfWeek - 1; i >= 0; i--) {
         const dayNum = prevMonthDaysCount - i;
         cells.push({
@@ -1996,18 +2124,17 @@
         });
       }
 
-      // Fill current month cells
       for (let d = 1; d <= totalDays; d++) {
         const dateObj = new Date(year, monthZeroIndexed, d);
         const dayOfWeek = dateObj.getDay();
         const isSun = (dayOfWeek === 0);
+        const isSat = (dayOfWeek === 6);
         const holidayKey = `${monthZeroIndexed + 1}-${d}`;
         let holidayName = HOLIDAYS_2027[holidayKey] || null;
 
         let isNationalHoliday = false;
         let isPersonalMemorial = false;
 
-        // Determine holiday type
         if (holidayName) {
           if (holidayKey === '2-25' || holidayKey === '5-11' || holidayKey === '5-27') {
             isPersonalMemorial = true;
@@ -2016,13 +2143,11 @@
           }
         }
 
-        // Dynamic 7th of month recurring memorial day
         if (d === 7) {
           isPersonalMemorial = true;
           holidayName = holidayName ? `${holidayName}·⭐` : '⭐';
         }
 
-        // Check user's custom memorial days
         const customMatch = state.customMemorials.find(m => m.month === (monthZeroIndexed + 1) && m.day === d);
         if (customMatch) {
           isPersonalMemorial = true;
@@ -2034,13 +2159,14 @@
           day: d,
           currentMonth: true,
           isSunday: isSun,
+          isSaturday: isSat,
           holiday: holidayName,
           isNationalHoliday: isNationalHoliday,
           isPersonalMemorial: isPersonalMemorial
         });
       }
 
-      // Fill next month cells to complete 35 or 42 grid slots
+      // Complete to 35 (5 rows) or 42 (6 rows) slots
       const totalSlots = cells.length > 35 ? 42 : 35;
       const nextMonthSlots = totalSlots - cells.length;
       for (let d = 1; d <= nextMonthSlots; d++) {
@@ -2056,22 +2182,22 @@
     }
 
     /* =====================================================================
-       Rendering Functions
+       DOM Render Helpers (Pure vs Interactive)
        ===================================================================== */
     const stageEl = document.getElementById('calendarStage');
 
-    // Get absolute-positioned stickers HTML for a specific pageIndex
-    function getStickersHtml(pageIndex) {
+    // Get stickers HTML (supports pure export mode without handles/outlines)
+    function getStickersHtml(pageIndex, isPure = false) {
       const pageStickers = state.stickers.filter(s => s.month === pageIndex);
       return pageStickers.map(s => {
-        const isSelected = state.selectedStickerId === s.id;
+        const isSelected = !isPure && state.selectedStickerId === s.id;
         const activeClass = isSelected ? 'selected-sticker' : '';
         return `
           <div class="sticker-container ${activeClass}" 
                data-sticker-id="${s.id}"
-               style="left: ${s.x}%; top: ${s.y}%; width: ${s.width}px; position: absolute; z-index: 100; cursor: move; user-select: none; transform: translate(-50%, -50%) rotate(${s.rotation || 0}deg);">
+               style="left: ${s.x}%; top: ${s.y}%; width: ${s.width}px; position: absolute; z-index: 100; cursor: ${isPure ? 'default' : 'move'}; user-select: none; transform: translate(-50%, -50%) rotate(${s.rotation || 0}deg);">
             <img src="${s.src}" style="width: 100%; display: block; pointer-events: none;">
-            <div class="sticker-border-guide"></div>
+            ${!isPure ? '<div class="sticker-border-guide"></div>' : ''}
             ${isSelected ? `
               <div class="sticker-delete-handle" style="position: absolute; left: -6px; top: -6px; width: 14px; height: 14px; background: #ef4444; color: white; border: 1.5px solid white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: bold; cursor: pointer; z-index: 115;" title="刪除此貼圖">×</div>
               <div class="sticker-resize-handle" style="position: absolute; right: -6px; bottom: -6px; width: 12px; height: 12px; background: #2563eb; border: 2px solid white; border-radius: 50%; cursor: se-resize; z-index: 110;"></div>
@@ -2085,17 +2211,13 @@
     }
 
     // Render Cover Sheet HTML
-    function renderCoverSheet() {
-      // Build 12 photos collage from state.months with beautiful asymmetrical grid areas
+    function renderCoverSheet(options = {}) {
+      const isPure = options.isPure || false;
       let collageItemsHtml = '';
       for (let i = 0; i < 12; i++) {
         const m = state.months[i];
-        let spanClass = '';
-        if (i === 4) spanClass = 'collage-item-center-hero';   // Month 5 (May) is 2x2 in absolute CENTER!
-        else if (i === 11) spanClass = 'collage-item-wide-bottom'; // Month 12 (Dec) is 2x1 wide bottom
-
         collageItemsHtml += `
-          <div class="collage-item ${spanClass}">
+          <div class="collage-item">
             <div class="collage-img" style="background-image: url('${m.photo}'); background-size: cover; background-position: ${m.objectPositionX}% ${m.objectPositionY}%; width: 100%; height: 100%;"></div>
             <span class="collage-month-badge">${i+1}月</span>
           </div>
@@ -2105,7 +2227,7 @@
       const bleedClass = state.hasBleed ? 'has-bleed' : '';
 
       return `
-        <div class="cal-sheet cover-sheet ${bleedClass}" id="sheet-cover">
+        <div class="cal-sheet cover-sheet ${bleedClass}" id="${isPure ? 'pure-sheet-cover' : 'sheet-cover'}">
           <div class="cover-header">
             <div class="cover-year-badge">ANNUAL CALENDAR · 2027</div>
             <h1 class="cover-main-title">${escapeHtml(state.cover.title)}</h1>
@@ -2119,13 +2241,14 @@
           <div class="cover-footer">
             <span>${escapeHtml(state.cover.footer)}</span>
           </div>
-          ${getStickersHtml(0)}
+          ${getStickersHtml(0, isPure)}
         </div>
       `;
     }
 
-    // Render A Single Month Sheet HTML
-    function renderMonthSheet(monthNum) {
+    // Render A Single Month Sheet HTML with Adaptive Flexible Height
+    function renderMonthSheet(monthNum, options = {}) {
+      const isPure = options.isPure || false;
       const idx = monthNum - 1;
       const data = state.months[idx];
       const enName = MONTH_NAMES_EN[idx];
@@ -2133,6 +2256,7 @@
       const isWeekStartSun = (state.weekStart === 'sun');
       const weekdays = isWeekStartSun ? WEEKDAYS_ZH_SUN : WEEKDAYS_ZH_MON;
       const days = getMonthCalendarDays(state.year, idx, isWeekStartSun);
+      const rowCount = days.length / 7; // either 5 or 6
 
       // Weekday headers
       let weekdaysHtml = weekdays.map((wd, i) => {
@@ -2151,6 +2275,7 @@
         }
         const holidayClass = cell.isNationalHoliday ? 'is-holiday' : '';
         const sundayClass = cell.isSunday ? 'is-sunday' : '';
+        const saturdayClass = cell.isSaturday ? 'is-saturday' : '';
         const memorialClass = (cell.isPersonalMemorial && !cell.isNationalHoliday) ? 'is-memorial' : '';
         
         let tagClass = 'holiday-tag';
@@ -2158,10 +2283,10 @@
           tagClass = 'memorial-tag';
         }
         
-        const holidayHtml = cell.holiday ? `<span class="${tagClass}" title="${cell.holiday}">${cell.holiday}</span>` : '';
+        const holidayHtml = cell.holiday ? `<span class="${tagClass}" title="${escapeHtml(cell.holiday)}">${escapeHtml(cell.holiday)}</span>` : '';
 
         return `
-          <div class="cal-day-cell ${sundayClass} ${holidayClass} ${memorialClass}">
+          <div class="cal-day-cell ${sundayClass} ${saturdayClass} ${holidayClass} ${memorialClass}">
             <span class="cal-day-num">${cell.day}</span>
             ${holidayHtml}
           </div>
@@ -2169,12 +2294,21 @@
       }).join('');
 
       return `
-        <div class="cal-sheet month-sheet ${state.hasBleed ? 'has-bleed' : ''}" id="sheet-month-${monthNum}" data-layout="${state.layout}">
+        <div class="cal-sheet month-sheet ${state.hasBleed ? 'has-bleed' : ''}" id="${isPure ? 'pure-sheet-month-' + monthNum : 'sheet-month-' + monthNum}" data-layout="${state.layout}">
           <!-- Photo Area (Top 50%) -->
-          <div class="sheet-photo-section" style="background-image: url('${data.photo}'); background-size: cover; background-position: ${data.objectPositionX}% ${data.objectPositionY}%; background-repeat: no-repeat;">
+          <div class="sheet-photo-section">
+            <div class="sheet-photo-bg" style="background-image: url('${data.photo}'); background-position: ${data.objectPositionX}% ${data.objectPositionY}%; transform: scale(${(data.photoZoom || 100) / 100}); transform-origin: ${data.objectPositionX}% ${data.objectPositionY}%;"></div>
+            ${!isPure ? `
+            <div class="photo-action-overlay">
+              <div class="photo-action-badge">
+                <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <span>點擊更換相片 / 拖曳對焦</span>
+              </div>
+            </div>
+            ` : ''}
           </div>
 
-          <!-- Calendar Area (Bottom 50%) -->
+          <!-- Calendar Area (Bottom 50%) with Adaptive Height -->
           <div class="sheet-cal-section">
             <div class="month-header-row">
               <div class="month-header-left">
@@ -2191,29 +2325,34 @@
             </div>
             ` : ''}
 
-            <div class="calendar-grid">
-              ${weekdaysHtml}
-              ${daysHtml}
+            <!-- Adaptive Flexible Grid Container -->
+            <div class="calendar-grid-wrapper">
+              <div class="calendar-weekdays-row">
+                ${weekdaysHtml}
+              </div>
+              <div class="calendar-days-matrix" style="--cal-rows: ${rowCount};">
+                ${daysHtml}
+              </div>
             </div>
           </div>
-          ${getStickersHtml(monthNum)}
+          ${getStickersHtml(monthNum, isPure)}
         </div>
       `;
     }
 
-    // Main Render Function for Workspace Stage
+    // Main Render Function for Interactive Workspace Stage
     function renderApp() {
       if (state.viewMode === 'single') {
         if (state.currentPageIndex === 0) {
-          stageEl.innerHTML = renderCoverSheet();
+          stageEl.innerHTML = renderCoverSheet({ isPure: false });
         } else {
-          stageEl.innerHTML = renderMonthSheet(state.currentPageIndex);
+          stageEl.innerHTML = renderMonthSheet(state.currentPageIndex, { isPure: false });
         }
       } else {
         // Full book preview (Cover + 12 Months = 13 pages)
-        let fullHtml = renderCoverSheet();
+        let fullHtml = renderCoverSheet({ isPure: false });
         for (let m = 1; m <= 12; m++) {
-          fullHtml += renderMonthSheet(m);
+          fullHtml += renderMonthSheet(m, { isPure: false });
         }
         stageEl.innerHTML = fullHtml;
       }
@@ -2225,14 +2364,12 @@
         stageEl.style.transform = `scale(${zoom})`;
         stageEl.style.transformOrigin = 'top center';
         
-        // Dynamically compute safe bottom margin to let parent container expand scrollbars correctly!
         const sheet = document.querySelector('.cal-sheet');
         if (sheet) {
           const height = sheet.offsetHeight;
           stageEl.style.marginBottom = `${(zoom - 1) * height}px`;
         }
       } else {
-        // Hide zoom and reset scale in book overview mode to prevent gaps
         document.getElementById('zoomControllerGroup').style.display = 'none';
         stageEl.style.transform = 'none';
         stageEl.style.marginBottom = '0px';
@@ -2243,7 +2380,6 @@
 
     // Update UI controls, indicators, active tabs
     function updateControlsState() {
-      // Indicator label
       const indicator = document.getElementById('pageIndicator');
       if (state.viewMode === 'all') {
         indicator.textContent = '全冊總覽 (13 頁)';
@@ -2283,11 +2419,12 @@
         editingTargetHint.textContent = `當前：${state.currentPageIndex} 月份`;
         document.getElementById('monthlyQuoteInput').value = currMonthData.quote;
         
-        // Synchronize sliders
         document.getElementById('vOffsetSlider').value = currMonthData.objectPositionY;
         document.getElementById('vOffsetValue').textContent = currMonthData.objectPositionY + '%';
         document.getElementById('hOffsetSlider').value = currMonthData.objectPositionX;
         document.getElementById('hOffsetValue').textContent = currMonthData.objectPositionX + '%';
+        document.getElementById('photoZoomSlider').value = currMonthData.photoZoom || 100;
+        document.getElementById('photoZoomValue').textContent = (currMonthData.photoZoom || 100) + '%';
       }
 
       // Size badge in toolbar
@@ -2318,22 +2455,19 @@
       document.getElementById('weekStartSunBtn').classList.toggle('active', state.weekStart === 'sun');
       document.getElementById('weekStartMonBtn').classList.toggle('active', state.weekStart === 'mon');
 
-      // Handle custom theme DOM controls & CSS variables dynamically
+      // Custom theme colors
       const customColorPanel = document.getElementById('customColorPanel');
       if (state.theme === 'custom') {
         customColorPanel.style.display = 'block';
         const primaryColor = document.getElementById('customPrimaryColor').value;
         const bgColor = document.getElementById('customBgColor').value;
 
-        // Update labels
         document.getElementById('customPrimaryText').textContent = primaryColor.toUpperCase();
         document.getElementById('customBgText').textContent = bgColor.toUpperCase();
 
-        // Update chip preview icons
         document.getElementById('customThemePreview1').style.backgroundColor = bgColor;
         document.getElementById('customThemePreview2').style.backgroundColor = primaryColor;
 
-        // Apply dynamically to document CSS properties
         document.documentElement.style.setProperty('--theme-bg', bgColor);
         document.documentElement.style.setProperty('--theme-accent', primaryColor);
         document.documentElement.style.setProperty('--theme-text', getContrastColor(bgColor));
@@ -2372,12 +2506,9 @@
       document.documentElement.style.setProperty('--cal-font', state.fontFamily);
     }
 
-    // Helper: get contrast text color (dark slate vs white) based on background hex
     function getContrastColor(hexcolor) {
       let hex = hexcolor.replace('#', '');
-      if (hex.length === 3) {
-        hex = hex.split('').map(c => c + c).join('');
-      }
+      if (hex.length === 3) hex = hex.split('').map(c => c + c).join('');
       const r = parseInt(hex.substr(0,2),16);
       const g = parseInt(hex.substr(2,2),16);
       const b = parseInt(hex.substr(4,2),16);
@@ -2385,7 +2516,6 @@
       return (yiq >= 128) ? '#0f172a' : '#ffffff';
     }
 
-    // Helper: convert hex to rgba string
     function hexToRgba(hex, alpha) {
       let r = 0, g = 0, b = 0;
       let cleanHex = hex.replace('#', '');
@@ -2401,7 +2531,6 @@
       return `rgba(${r}, ${g}, ${b}, ${alpha})`;
     }
 
-    // Helper: Escape HTML strings
     function escapeHtml(str) {
       if (!str) return '';
       return String(str)
@@ -2411,6 +2540,144 @@
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
     }
+
+    /* =====================================================================
+       TASK 1: Offscreen Pure Renderer & Decoupled Export Engine
+       ===================================================================== */
+    const CalendarExportEngine = {
+      // Generate clean HTML for all 13 pages without any interactive controls
+      renderAllSheetsPure() {
+        let html = renderCoverSheet({ isPure: true });
+        for (let m = 1; m <= 12; m++) {
+          html += renderMonthSheet(m, { isPure: true });
+        }
+        return html;
+      },
+
+      // Update @page CSS rule for native browser print
+      updatePrintPageStyle(size) {
+        let pageRule = '@page { size: A4 portrait; margin: 0; }';
+        if (size === 'a5') {
+          pageRule = '@page { size: A5 portrait; margin: 0; }';
+        } else if (size === 'a6') {
+          pageRule = '@page { size: A6 portrait; margin: 0; }';
+        } else if (size === '4x6') {
+          pageRule = '@page { size: 100mm 148mm; margin: 0; }';
+        }
+
+        let printStyleTag = document.getElementById('dynamicPrintPageStyle');
+        if (!printStyleTag) {
+          printStyleTag = document.createElement('style');
+          printStyleTag.id = 'dynamicPrintPageStyle';
+          document.head.appendChild(printStyleTag);
+        }
+        printStyleTag.textContent = pageRule;
+      },
+
+      // 1. Native Print: Render cleanly into #purePrintHost without touching preview workspace
+      triggerNativePrint() {
+        const host = document.getElementById('purePrintHost');
+        if (!host) return;
+
+        this.updatePrintPageStyle(state.size);
+        host.innerHTML = this.renderAllSheetsPure();
+
+        // Print after brief delay for browser layout
+        setTimeout(() => {
+          window.print();
+          // Clean up print DOM after dialog closes
+          setTimeout(() => {
+            host.innerHTML = '';
+          }, 800);
+        }, 150);
+      },
+
+      // 2. Direct High-Resolution PDF Download: Rendered in isolated off-screen sandbox
+      async exportDirectPdf(onProgress) {
+        // Create an isolated sandbox element completely outside the interactive DOM tree
+        const sandbox = document.createElement('div');
+        sandbox.id = 'pureExportSandbox';
+        sandbox.className = `offscreen-export-host size-${state.size}`;
+        
+        // Pass current theme and font variables directly onto sandbox
+        sandbox.setAttribute('data-theme', state.theme);
+        sandbox.style.setProperty('--cal-font', state.fontFamily);
+        if (state.theme === 'custom') {
+          const primaryColor = document.getElementById('customPrimaryColor').value;
+          const bgColor = document.getElementById('customBgColor').value;
+          sandbox.style.setProperty('--theme-bg', bgColor);
+          sandbox.style.setProperty('--theme-accent', primaryColor);
+          sandbox.style.setProperty('--theme-text', getContrastColor(bgColor));
+          sandbox.style.setProperty('--theme-secondary', hexToRgba(primaryColor, 0.08));
+          sandbox.style.setProperty('--theme-border', hexToRgba(primaryColor, 0.15));
+          sandbox.style.setProperty('--theme-holiday', '#ef4444');
+        }
+
+        // Render pure sheets without selection borders, resize handles, or zoom artifacts
+        sandbox.innerHTML = this.renderAllSheetsPure();
+        document.body.appendChild(sandbox);
+
+        try {
+          let jsPDFConstructor = window.jsPDF;
+          if (!jsPDFConstructor && window.jspdf && window.jspdf.jsPDF) {
+            jsPDFConstructor = window.jspdf.jsPDF;
+          }
+          if (!jsPDFConstructor) {
+            throw new Error('未載入 PDF 核心元件，改用原生列印');
+          }
+
+          let format = state.size; // 'a4', 'a5', 'a6', '4x6'
+          if (format === '4x6') {
+            format = [283.46, 419.53];
+          }
+
+          const pdf = new jsPDFConstructor({
+            orientation: 'portrait',
+            unit: 'pt',
+            format: format,
+            compress: true
+          });
+
+          const pdfWidth = pdf.internal.pageSize.getWidth();
+          const pdfHeight = pdf.internal.pageSize.getHeight();
+
+          const sheets = Array.from(sandbox.querySelectorAll('.cal-sheet'));
+          const totalPages = sheets.length;
+
+          // Sequentially capture each sheet off-screen
+          for (let i = 0; i < totalPages; i++) {
+            const sheet = sheets[i];
+            if (onProgress) {
+              onProgress(i + 1, totalPages);
+            }
+
+            const canvas = await html2canvas(sheet, {
+              scale: 2.5,
+              useCORS: true,
+              logging: false,
+              scrollY: 0,
+              scrollX: 0
+            });
+
+            const imgData = canvas.toDataURL('image/jpeg', 0.95);
+
+            if (i > 0) {
+              pdf.addPage(format, 'portrait');
+            }
+
+            pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
+          }
+
+          pdf.save(`2027_Calendar_${state.size.toUpperCase()}.pdf`);
+          return true;
+        } finally {
+          // Always safely clean up offscreen sandbox
+          if (sandbox.parentNode) {
+            sandbox.parentNode.removeChild(sandbox);
+          }
+        }
+      }
+    };
 
     /* =====================================================================
        Event Listeners & User Interactions
@@ -2481,7 +2748,7 @@
       }
     });
 
-    // 5. Size Selection (A4, A5, A6)
+    // 5. Size Selection (A4, A5, A6, 4x6)
     document.querySelectorAll('.segmented-card').forEach(card => {
       card.addEventListener('click', () => {
         state.size = card.getAttribute('data-size');
@@ -2489,13 +2756,13 @@
       });
     });
 
-    // 7. Bleed guide toggle
+    // Bleed guide toggle
     document.getElementById('bleedCheckbox').addEventListener('change', (e) => {
       state.hasBleed = e.target.checked;
       renderApp();
     });
 
-    // 7.2 Viewport Zoom Toggles (Single Page View)
+    // Viewport Zoom Toggles (Single Page View)
     document.getElementById('zoomInBtn').addEventListener('click', () => {
       if (state.zoomFactor < 1.8) {
         state.zoomFactor = parseFloat((state.zoomFactor + 0.1).toFixed(1));
@@ -2512,21 +2779,18 @@
       }
     });
 
-    // 6.2 Desktop Layout Selection Option
+    // Layout Selection Option
     document.querySelectorAll('#layoutSelector .font-card').forEach(card => {
       card.addEventListener('click', () => {
         state.layout = card.getAttribute('data-layout');
-        
-        // Auto-navigate to Month 1 if currently on Cover, so the user can instantly see the layout change in action!
         if (state.currentPageIndex === 0 && state.viewMode === 'single') {
           state.currentPageIndex = 1;
         }
-        
         renderApp();
       });
     });
 
-    // 6. Font Selection (Free Google Fonts)
+    // Font Selection (Google Fonts)
     document.querySelectorAll('.font-card').forEach(card => {
       card.addEventListener('click', () => {
         state.fontFamily = card.getAttribute('data-font');
@@ -2534,7 +2798,7 @@
       });
     });
 
-    // 7. Theme Selection
+    // Theme Selection
     document.querySelectorAll('.theme-chip').forEach(chip => {
       chip.addEventListener('click', () => {
         state.theme = chip.getAttribute('data-theme');
@@ -2544,17 +2808,13 @@
 
     // Custom Color picker events
     document.getElementById('customPrimaryColor').addEventListener('input', () => {
-      if (state.theme === 'custom') {
-        renderApp();
-      }
+      if (state.theme === 'custom') renderApp();
     });
     document.getElementById('customBgColor').addEventListener('input', () => {
-      if (state.theme === 'custom') {
-        renderApp();
-      }
+      if (state.theme === 'custom') renderApp();
     });
 
-    // 8. Week Start Day Toggle
+    // Week Start Day Toggle
     document.getElementById('weekStartSunBtn').addEventListener('click', () => {
       state.weekStart = 'sun';
       renderApp();
@@ -2564,27 +2824,21 @@
       renderApp();
     });
 
-    // 9. Cover Inputs (Live update)
+    // Cover Inputs
     document.getElementById('coverTitleInput').addEventListener('input', (e) => {
       state.cover.title = e.target.value;
-      if (state.currentPageIndex === 0 || state.viewMode === 'all') {
-        renderApp();
-      }
+      if (state.currentPageIndex === 0 || state.viewMode === 'all') renderApp();
     });
     document.getElementById('coverSubtitleInput').addEventListener('input', (e) => {
       state.cover.subtitle = e.target.value;
-      if (state.currentPageIndex === 0 || state.viewMode === 'all') {
-        renderApp();
-      }
+      if (state.currentPageIndex === 0 || state.viewMode === 'all') renderApp();
     });
     document.getElementById('coverFooterInput').addEventListener('input', (e) => {
       state.cover.footer = e.target.value;
-      if (state.currentPageIndex === 0 || state.viewMode === 'all') {
-        renderApp();
-      }
+      if (state.currentPageIndex === 0 || state.viewMode === 'all') renderApp();
     });
 
-    // 10. Monthly Quote & Subtitle Inputs (Live update)
+    // Monthly Quote Inputs
     document.getElementById('monthlyQuoteInput').addEventListener('input', (e) => {
       if (state.currentPageIndex > 0) {
         state.months[state.currentPageIndex - 1].quote = e.target.value;
@@ -2592,17 +2846,16 @@
       }
     });
 
-    // 10.2. Photo Alignment Sliders (Live update)
+    // Photo Alignment Sliders
     document.getElementById('vOffsetSlider').addEventListener('input', (e) => {
       if (state.currentPageIndex > 0) {
         const val = parseInt(e.target.value);
         state.months[state.currentPageIndex - 1].objectPositionY = val;
         document.getElementById('vOffsetValue').textContent = val + '%';
-        
-        // Direct DOM manipulation for lag-free sliding preview
-        const section = document.querySelector(`#sheet-month-${state.currentPageIndex} .sheet-photo-section`);
-        if (section) {
-          section.style.backgroundPosition = `${state.months[state.currentPageIndex - 1].objectPositionX}% ${val}%`;
+        const bg = document.querySelector(`#sheet-month-${state.currentPageIndex} .sheet-photo-bg`);
+        if (bg) {
+          bg.style.backgroundPosition = `${state.months[state.currentPageIndex - 1].objectPositionX}% ${val}%`;
+          bg.style.transformOrigin = `${state.months[state.currentPageIndex - 1].objectPositionX}% ${val}%`;
         }
       }
     });
@@ -2612,16 +2865,27 @@
         const val = parseInt(e.target.value);
         state.months[state.currentPageIndex - 1].objectPositionX = val;
         document.getElementById('hOffsetValue').textContent = val + '%';
-        
-        // Direct DOM manipulation for lag-free sliding preview
-        const section = document.querySelector(`#sheet-month-${state.currentPageIndex} .sheet-photo-section`);
-        if (section) {
-          section.style.backgroundPosition = `${val}% ${state.months[state.currentPageIndex - 1].objectPositionY}%`;
+        const bg = document.querySelector(`#sheet-month-${state.currentPageIndex} .sheet-photo-bg`);
+        if (bg) {
+          bg.style.backgroundPosition = `${val}% ${state.months[state.currentPageIndex - 1].objectPositionY}%`;
+          bg.style.transformOrigin = `${val}% ${state.months[state.currentPageIndex - 1].objectPositionY}%`;
         }
       }
     });
 
-    // 11. Inspirational Quote Helper
+    document.getElementById('photoZoomSlider').addEventListener('input', (e) => {
+      if (state.currentPageIndex > 0) {
+        const val = parseInt(e.target.value);
+        state.months[state.currentPageIndex - 1].photoZoom = val;
+        document.getElementById('photoZoomValue').textContent = val + '%';
+        const bg = document.querySelector(`#sheet-month-${state.currentPageIndex} .sheet-photo-bg`);
+        if (bg) {
+          bg.style.transform = `scale(${val / 100})`;
+        }
+      }
+    });
+
+    // Inspirational Quote Helper
     const INSPIRATIONS = [
       '不要執著於過去，未來還有許多美好的事物。',
       '在未來，還有很多美好的事物正等待著。',
@@ -2634,12 +2898,7 @@
       '想要跑贏這場比賽，我們就不能偷看旁邊的人。',
       '別忘了好好感謝自己，謝謝自己勇敢跨過了恐懼。',
       '我們不應該把負面的事情留在心裡。',
-      '希望大家都能非常愛自己、對自己溫柔一點。',
-      '每一次的改變，都讓我們又向前成長了一步。',
-      '他的美就像 2 月 30 號...根本不存在。',
-      '不准追我心中全世界最漂亮的女人喔，她是我的！',
-      '我現在單身喔。',
-      '我也是單身喔！'
+      '希望大家都能非常愛自己、對自己溫柔一點。'
     ];
     document.getElementById('applyInspirationalQuoteBtn').addEventListener('click', () => {
       if (state.currentPageIndex > 0) {
@@ -2650,7 +2909,6 @@
       }
     });
 
-    // Handle quote dropdown selection
     document.getElementById('quoteInspirationSelect').addEventListener('change', (e) => {
       if (state.currentPageIndex > 0) {
         const val = e.target.value;
@@ -2667,7 +2925,7 @@
       }
     });
 
-    // 12. Single Photo Upload
+    // Single Photo Upload
     document.getElementById('singlePhotoInput').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (file && state.currentPageIndex > 0) {
@@ -2689,7 +2947,7 @@
       }
     });
 
-    // 13. Batch Photo Upload (Up to 12 photos sequentially filling Jan ~ Dec)
+    // Batch Photo Upload (12 photos)
     document.getElementById('batchUploadInput').addEventListener('change', (e) => {
       const files = Array.from(e.target.files).slice(0, 12);
       if (files.length === 0) return;
@@ -2712,7 +2970,7 @@
     });
 
     /* =====================================================================
-       PDF Export & Print Handling ("預設存成 PDF")
+       PDF Export Modal Handlers (Pure Decoupled Execution)
        ===================================================================== */
     const pdfModal = document.getElementById('pdfModal');
     document.getElementById('exportPdfBtn').addEventListener('click', () => {
@@ -2722,137 +2980,31 @@
       pdfModal.classList.remove('open');
     });
 
-    // Prepare full calendar sheets in DOM before printing
-    function prepareDomForPrint() {
-      // Temporarily render all 13 pages so that print engine captures Cover + all 12 months
-      let fullHtml = renderCoverSheet();
-      for (let m = 1; m <= 12; m++) {
-        fullHtml += renderMonthSheet(m);
-      }
-      stageEl.innerHTML = fullHtml;
-
-      // Update @page css size dynamically
-      let pageRule = '@page { size: A4 portrait; margin: 0; }';
-      if (state.size === 'a5') {
-        pageRule = '@page { size: A5 portrait; margin: 0; }';
-      } else if (state.size === 'a6') {
-        pageRule = '@page { size: A6 portrait; margin: 0; }';
-      }
-
-      let printStyleTag = document.getElementById('dynamicPrintPageStyle');
-      if (!printStyleTag) {
-        printStyleTag = document.createElement('style');
-        printStyleTag.id = 'dynamicPrintPageStyle';
-        document.head.appendChild(printStyleTag);
-      }
-      printStyleTag.textContent = pageRule;
-    }
-
-    // Print to PDF (Browser Save as PDF)
+    // Browser Save as PDF (Decoupled via #purePrintHost)
     document.getElementById('confirmPrintPdfBtn').addEventListener('click', () => {
       pdfModal.classList.remove('open');
-      prepareDomForPrint();
-
-      // Small delay to let browser reflow
-      setTimeout(() => {
-        window.print();
-        // Restore view state if user was in single view
-        if (state.viewMode === 'single') {
-          renderApp();
-        }
-      }, 300);
+      CalendarExportEngine.triggerNativePrint();
     });
 
-    // Direct Download PDF using custom page-by-page html2canvas + jsPDF rendering
+    // Direct High-Resolution PDF Download (Decoupled via Offscreen Sandbox)
     document.getElementById('downloadPdfDirectBtn').addEventListener('click', async () => {
       pdfModal.classList.remove('open');
-      
-      const originalZoom = state.zoomFactor;
-      const originalViewMode = state.viewMode;
-      const originalPageIndex = state.currentPageIndex;
-
-      // Enforce standard unscaled state during PDF capture to completely prevent html2canvas dimension warping!
-      state.zoomFactor = 1.0;
-      state.selectedStickerId = null;
-      
-      prepareDomForPrint();
-      
-      // Force unscaled clean DOM transform
-      stageEl.style.transform = 'none';
-      stageEl.style.marginBottom = '0px';
-
       const btn = document.getElementById('downloadPdfDirectBtn');
       const originalText = btn.textContent;
-      btn.textContent = '產生 PDF 中...';
       btn.disabled = true;
 
       try {
-        // Force flat PDF-optimized container styles to prevent page drift or spacing gaps
-        stageEl.classList.add('is-exporting-pdf');
-
-        const sheets = Array.from(document.querySelectorAll('#calendarStage .cal-sheet'));
-        if (sheets.length === 0) throw new Error('找不到月曆分頁元件');
-
-        // Resolve jsPDF constructor defensively
-        let jsPDFConstructor = window.jsPDF;
-        if (!jsPDFConstructor && window.jspdf && window.jspdf.jsPDF) {
-          jsPDFConstructor = window.jspdf.jsPDF;
-        }
-        if (!jsPDFConstructor) {
-          throw new Error('未載入 PDF 核心元件，將使用備用列印');
-        }
-
-        const format = state.size; // 'a4', 'a5', 'a6', '4x6'
-        if (format === '4x6') {
-          format = [283.46, 419.53];
-        }
-        const pdf = new jsPDFConstructor({
-          orientation: 'portrait',
-          unit: 'pt',
-          format: format,
-          compress: true
+        await CalendarExportEngine.exportDirectPdf((current, total) => {
+          btn.textContent = `產生中 (${current}/${total})...`;
         });
-
-        const pdfWidth = pdf.internal.pageSize.getWidth();
-        const pdfHeight = pdf.internal.pageSize.getHeight();
-
-        // Sequential page rendering to prevent browser memory overflow
-        for (let i = 0; i < sheets.length; i++) {
-          const sheet = sheets[i];
-
-          const canvas = await html2canvas(sheet, {
-            scale: 3,
-            useCORS: true,
-            logging: false,
-            scrollY: 0,
-            scrollX: 0
-          });
-
-          const imgData = canvas.toDataURL('image/jpeg', 1.0);
-
-          if (i > 0) {
-            pdf.addPage(format, 'portrait');
-          }
-
-          pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
-        }
-
-        pdf.save(`2027_Calendar_${state.size.toUpperCase()}.pdf`);
         showToast('🎉 PDF 寫真月曆下載成功！');
       } catch (err) {
-        console.error('PDF generation failed, falling back to print window:', err);
+        console.error('PDF generation error, falling back to print window:', err);
         showToast('⚠️ 產生失敗，正在開啟瀏覽器列印視窗...');
-        window.print();
+        CalendarExportEngine.triggerNativePrint();
       } finally {
-        stageEl.classList.remove('is-exporting-pdf');
         btn.textContent = originalText;
         btn.disabled = false;
-        
-        // Restore original user view and zoom factor perfectly!
-        state.zoomFactor = originalZoom;
-        state.viewMode = originalViewMode;
-        state.currentPageIndex = originalPageIndex;
-        renderApp();
       }
     });
 
@@ -2910,7 +3062,7 @@
       reader.readAsDataURL(file);
     }
 
-    // Dynamic memorial day selection constraint (2027 is normal year, Feb has 28 days)
+    // Dynamic memorial day dropdown constraint
     function updateMemorialDayDropdown() {
       const month = parseInt(document.getElementById('newMemorialMonth').value);
       const daySelect = document.getElementById('newMemorialDay');
@@ -2918,11 +3070,8 @@
       const currentSelectedDay = parseInt(daySelect.value) || 1;
       
       let maxDays = 31;
-      if (month === 2) {
-        maxDays = 28;
-      } else if ([4, 6, 9, 11].includes(month)) {
-        maxDays = 30;
-      }
+      if (month === 2) maxDays = 28;
+      else if ([4, 6, 9, 11].includes(month)) maxDays = 30;
       
       daySelect.innerHTML = '';
       for (let d = 1; d <= maxDays; d++) {
@@ -2935,14 +3084,9 @@
         daySelect.appendChild(opt);
       }
     }
-
     document.getElementById('newMemorialMonth').addEventListener('change', updateMemorialDayDropdown);
 
-    // =====================================================================
-    // Sticker Interactive Event Handlers
-    // =====================================================================
-    
-    // 1. Sticker Upload & Compression (Supports Multiple files)
+    // Sticker Upload & Handlers
     document.getElementById('stickerInput').addEventListener('change', (e) => {
       const files = Array.from(e.target.files);
       if (files.length === 0) return;
@@ -2951,26 +3095,25 @@
       files.forEach((file, index) => {
         resizeImage(file, 400, (resizedBase64) => {
           const newSticker = {
-            id: Math.floor(Date.now() + index + Math.random() * 10000), // prevent duplicate IDs in batch uploads and keep as pure integer
+            id: Math.floor(Date.now() + index + Math.random() * 10000),
             src: resizedBase64,
-            x: 50 + (index * 4), // slight offset so they do not overlap completely on import
+            x: 50 + (index * 4),
             y: 50 + (index * 4),
             width: 80,
-            rotation: 0, // default rotation 0 degrees
+            rotation: 0,
             month: state.currentPageIndex
           };
           state.stickers.push(newSticker);
-          state.selectedStickerId = newSticker.id; // automatically select the uploaded sticker
+          state.selectedStickerId = newSticker.id;
           loadedCount++;
           if (loadedCount === files.length) {
             renderApp();
-            showToast(`🎉 已成功上傳 ${files.length} 張貼圖！可使用控制把手直接拉大、拉小、或拖曳移動位置！`);
+            showToast(`🎉 已成功上傳 ${files.length} 張貼圖！可使用控制把手直接縮放、旋轉或拖曳！`);
           }
         });
       });
     });
 
-    // 2. Sticker Parameter Sliders Live Update
     document.getElementById('stickerXSlider').addEventListener('input', (e) => {
       if (state.selectedStickerId !== null) {
         const val = parseInt(e.target.value);
@@ -3023,7 +3166,6 @@
       }
     });
 
-    // 3. Delete Sticker
     document.getElementById('deleteStickerBtn').addEventListener('click', () => {
       if (state.selectedStickerId !== null) {
         const idx = state.stickers.findIndex(st => st.id === state.selectedStickerId);
@@ -3036,7 +3178,6 @@
       }
     });
 
-    // 3.2 Duplicate Sticker
     document.getElementById('duplicateStickerBtn').addEventListener('click', () => {
       if (state.selectedStickerId !== null) {
         const original = state.stickers.find(st => st.id === state.selectedStickerId);
@@ -3044,7 +3185,7 @@
           const clone = {
             id: Math.floor(Date.now() + Math.random() * 10000),
             src: original.src,
-            x: Math.min(100, original.x + 6), // slight offset to prevent exact stacking
+            x: Math.min(100, original.x + 6),
             y: Math.min(100, original.y + 6),
             width: original.width,
             rotation: original.rotation || 0,
@@ -3053,12 +3194,12 @@
           state.stickers.push(clone);
           state.selectedStickerId = clone.id;
           renderApp();
-          showToast('📋 已成功複製並貼上此貼圖！您可直接在畫面上拖曳新貼圖！');
+          showToast('📋 已複製貼圖！');
         }
       }
     });
 
-    // Drag & Resize mouse events for stickers and direct photo dragging/clicking
+    // Drag, resize, rotate interactions for stickers & photo panning
     let isDraggingSticker = false;
     let dragStickerId = null;
     let dragStartRect = null;
@@ -3072,7 +3213,6 @@
     let rotateStickerId = null;
     let stickerCenterPoint = null;
 
-    // Dedicated Drag-to-Pan and Click-to-Upload state variables for monthly photos
     let isDraggingPhoto = false;
     let photoDragStartX = 0;
     let photoDragStartY = 0;
@@ -3104,9 +3244,12 @@
         monthData.objectPositionX = newX;
         monthData.objectPositionY = newY;
 
-        activePhotoSection.style.backgroundPosition = `${newX}% ${newY}%`;
+        const bg = activePhotoSection.querySelector('.sheet-photo-bg');
+        if (bg) {
+          bg.style.backgroundPosition = `${newX}% ${newY}%`;
+          bg.style.transformOrigin = `${newX}% ${newY}%`;
+        }
 
-        // Synchronize sidebar sliders
         document.getElementById('vOffsetSlider').value = newY;
         document.getElementById('vOffsetValue').textContent = newY + '%';
         document.getElementById('hOffsetSlider').value = newX;
@@ -3121,20 +3264,17 @@
         document.removeEventListener('mouseup', handlePhotoMouseUp);
 
         if (!photoDragMoved) {
-          // It was a clean click! Trigger file upload picker
           document.getElementById('singlePhotoInput').click();
         } else {
-          renderApp(); // refresh collage and other views
+          renderApp();
         }
         activePhotoSection = null;
       }
     }
 
     stageEl.addEventListener('mousedown', (e) => {
-      // Check if clicking/dragging on a main photo section
       const photoSection = e.target.closest('.sheet-photo-section');
       if (photoSection && state.viewMode === 'single' && state.currentPageIndex > 0) {
-        // Only drag/click if not clicking on active sticker elements on top
         if (!e.target.closest('.sticker-container')) {
           e.preventDefault();
           activePhotoSection = photoSection;
@@ -3283,11 +3423,8 @@
         const sticker = state.stickers.find(s => s.id === resizeStickerId);
         if (sticker) {
           sticker.width = Math.round(newWidth);
-
           const el = document.querySelector(`.sticker-container[data-sticker-id="${resizeStickerId}"]`);
-          if (el) {
-            el.style.width = sticker.width + 'px';
-          }
+          if (el) el.style.width = sticker.width + 'px';
 
           document.getElementById('stickerSizeSlider').value = sticker.width;
           document.getElementById('stickerSizeValue').textContent = sticker.width + 'px';
@@ -3309,7 +3446,6 @@
       if (isRotatingSticker && rotateStickerId !== null && stickerCenterPoint) {
         const dy = e.clientY - stickerCenterPoint.y;
         const dx = e.clientX - stickerCenterPoint.x;
-
         let angle = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
         
         if (angle > 180) angle -= 360;
@@ -3318,11 +3454,8 @@
         const sticker = state.stickers.find(s => s.id === rotateStickerId);
         if (sticker) {
           sticker.rotation = Math.round(angle);
-
           const el = document.querySelector(`.sticker-container[data-sticker-id="${rotateStickerId}"]`);
-          if (el) {
-            el.style.transform = `translate(-50%, -50%) rotate(${sticker.rotation}deg)`;
-          }
+          if (el) el.style.transform = `translate(-50%, -50%) rotate(${sticker.rotation}deg)`;
 
           document.getElementById('stickerRotateSlider').value = sticker.rotation;
           document.getElementById('stickerRotateValue').textContent = sticker.rotation + '°';
@@ -3341,7 +3474,7 @@
       }
     }
 
-    // 5. Touch Drag & Drop support for mobile/tablets
+    // Touch events for mobile
     stageEl.addEventListener('touchstart', (e) => {
       const photoSection = e.target.closest('.sheet-photo-section');
       if (photoSection && state.viewMode === 'single' && state.currentPageIndex > 0 && e.touches.length === 1) {
@@ -3363,9 +3496,7 @@
               const deltaX = t.clientX - photoDragStartX;
               const deltaY = t.clientY - photoDragStartY;
 
-              if (Math.abs(deltaX) > 4 || Math.abs(deltaY) > 4) {
-                photoDragMoved = true;
-              }
+              if (Math.abs(deltaX) > 4 || Math.abs(deltaY) > 4) photoDragMoved = true;
 
               const rect = activePhotoSection.getBoundingClientRect();
               const pctX = (deltaX / rect.width) * 100;
@@ -3381,7 +3512,11 @@
               mData.objectPositionX = newX;
               mData.objectPositionY = newY;
 
-              activePhotoSection.style.backgroundPosition = `${newX}% ${newY}%`;
+              const bg = activePhotoSection.querySelector('.sheet-photo-bg');
+              if (bg) {
+                bg.style.backgroundPosition = `${newX}% ${newY}%`;
+                bg.style.transformOrigin = `${newX}% ${newY}%`;
+              }
 
               document.getElementById('vOffsetSlider').value = newY;
               document.getElementById('vOffsetValue').textContent = newY + '%';
@@ -3421,7 +3556,6 @@
         
         const sheet = container.closest('.cal-sheet');
         dragStartRect = sheet.getBoundingClientRect();
-        
         updateControlsState();
         
         const handleTouchMove = (evt) => {
@@ -3465,7 +3599,7 @@
       }
     });
 
-    // Render the list of custom memorials
+    // Custom Memorials List
     function updateCustomMemorialList() {
       const listEl = document.getElementById('customMemorialList');
       if (!listEl) return;
@@ -3486,7 +3620,6 @@
         </div>
       `).join('');
 
-      // Programmatically attach click event listeners to all delete buttons for instant CSP-compliant rendering
       listEl.querySelectorAll('.delete-memorial-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const idx = parseInt(btn.getAttribute('data-index'));
@@ -3500,7 +3633,6 @@
       });
     }
 
-    // Add new custom memorial day
     document.getElementById('addMemorialBtn').addEventListener('click', () => {
       const month = parseInt(document.getElementById('newMemorialMonth').value);
       const day = parseInt(document.getElementById('newMemorialDay').value);
@@ -3511,13 +3643,11 @@
         showToast('⚠️ 請輸入紀念日名稱！');
         return;
       }
-
       if (label.length > 6) {
         showToast('⚠️ 紀念日名稱不能超過 6 個字！');
         return;
       }
 
-      // Check for duplicate
       const duplicate = state.customMemorials.some(m => m.month === month && m.day === day);
       if (duplicate) {
         showToast('⚠️ 此日期已存在紀念日標記！');
@@ -3525,28 +3655,14 @@
       }
 
       state.customMemorials.push({ month, day, label, emoji });
-      
-      // Clear label text
       document.getElementById('newMemorialLabel').value = '';
       
-      // Update lists and calendar
       updateCustomMemorialList();
       renderApp();
       showToast(`已成功新增紀念日：${month}月${day}日「${label} ${emoji}」！`);
     });
 
-    // Delete custom memorial day helper
-    window.deleteCustomMemorial = function(index) {
-      if (index >= 0 && index < state.customMemorials.length) {
-        const deleted = state.customMemorials.splice(index, 1)[0];
-        updateCustomMemorialList();
-        renderApp();
-        showToast(`已刪除紀念日：${deleted.month}月${deleted.day}日「${deleted.label}」`);
-      }
-    };
-
-    // Checked: This file contains no private personal data, confidential keys, or non-public links.
-    // Initial load
+    // Initial setup
     updateCustomMemorialList();
     renderApp();
   </script>
