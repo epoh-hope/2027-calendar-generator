@@ -2142,30 +2142,24 @@
   <!-- Dedicated Native Print Container (Decoupled from preview stage) -->
   <div id="purePrintHost" class="native-print-host" aria-hidden="true"></div>
 
-  <!-- Print / PDF Instruction Modal (300dpi CMYK Press Ready) -->
+  <!-- Simplified Print / PDF Modal -->
   <div class="modal-backdrop" id="pdfModal">
     <div class="modal-card">
-      <div class="modal-title">
-        <svg width="22" height="22" fill="none" stroke="#2563eb" stroke-width="2" viewBox="0 0 24 24"><path d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-        <span>直接下載 300DPI 印刷級 CMYK PDF</span>
-      </div>
       <div class="modal-body">
-        <p>系統已重新建構<strong>「直接下載 PDF」</strong>引擎，全冊 13 頁（封面精選合集 + 1~12 個月份）完全符合合版商業印刷標準：</p>
-        <div style="margin: 12px 0; padding: 12px; background: #f8fafc; border-left: 3px solid #2563eb; border-radius: 6px; font-size: 12.5px; line-height: 1.6;">
-          <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-weight: 700; color: #1e293b;">
-            <span>🖨️ 專業印刷標準認證：</span>
+        <div style="margin: 0; padding: 14px 16px; background: #f8fafc; border-left: 3px solid #2563eb; border-radius: 6px; font-size: 13px; line-height: 1.7; color: var(--ink);">
+          <div style="font-weight: 700; color: #1e293b; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
+            <span>🖨️ 建議最佳列印設定：</span>
           </div>
-          • <strong>色彩空間</strong>：<strong>DeviceCMYK (印刷四色標準，杜絕螢幕 RGB 溢色色差)</strong><br>
-          • <strong>印刷解析度</strong>：<strong>300 DPI 超高解析度無損點陣輸出</strong><br>
-          • <strong>印刷像素規格</strong>：<strong>橫式 2244×1535px / 直式 1299×1772px / 明信片 1181×1748px</strong><br>
-          • <strong>裝訂引導安全區</strong>：已完整整合 2mm 裁切出血線與 1.5cm 活頁打孔引導
+          • 目的地：選擇<strong>「另存為 PDF (Save as PDF)」</strong><br>
+          • 紙張大小：選擇對應的 <strong>橫式 190x130mm / 直式 110x150mm / 明信片 100x148mm</strong><br>
+          • 邊界：選擇<strong>「無 (None)」</strong><br>
+          • 選項：勾選<strong>「背景圖形 (Background graphics)」</strong>以保證圖片完整呈現
         </div>
-        <p style="font-size: 12px; color: var(--ink-muted);">點擊<strong>「直接下載 300dpi CMYK PDF」</strong>，系統將直接在背景無損轉譯為實體印刷專用 PDF 檔案。</p>
       </div>
-      <div class="modal-actions">
+      <div class="modal-actions" style="margin-top: 18px;">
         <button class="btn btn-outline" id="closeModalBtn">返回編輯</button>
         <button class="btn btn-outline" id="confirmPrintPdfBtn">開啟瀏覽器列印</button>
-        <button class="btn btn-primary" id="downloadPdfDirectBtn">直接下載 300dpi CMYK PDF</button>
+        <button class="btn btn-primary" id="downloadPdfDirectBtn">直接下載 PDF</button>
       </div>
     </div>
   </div>
