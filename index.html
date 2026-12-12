@@ -2762,6 +2762,10 @@
     // Direct Download PDF using custom page-by-page html2canvas + jsPDF rendering
     document.getElementById('downloadPdfDirectBtn').addEventListener('click', async () => {
       pdfModal.classList.remove('open');
+      
+      // Deselect active sticker so that borders, resize/rotate handles, and delete buttons are completely hidden in final PDF!
+      state.selectedStickerId = null;
+      
       prepareDomForPrint();
 
       const btn = document.getElementById('downloadPdfDirectBtn');
@@ -2811,7 +2815,7 @@
             scrollX: 0
           });
 
-          const imgData = canvas.toDataURL('image/jpeg', 0.95);
+          const imgData = canvas.toDataURL('image/jpeg', 1.0);
 
           if (i > 0) {
             pdf.addPage(format, 'portrait');
