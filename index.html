@@ -1036,11 +1036,11 @@
     /* ------------------------------------------------------------- */
     /* LAYOUT TEMPLATES CSS RULES: Layout B & C Responsive Support   */
     /* ------------------------------------------------------------- */
-    /* Landscape Layout A & C height optimization to give the calendar grid more space */
-    .size-landscape .cal-sheet:not([data-layout="split"]) .sheet-photo-section {
+    /* Landscape Layout A (Classic) height optimization to give the calendar grid more space */
+    .size-landscape .cal-sheet[data-layout="classic"] .sheet-photo-section {
       height: 32% !important; /* Reduced from 38% to give grid 6% more height! */
     }
-    .size-landscape .cal-sheet:not([data-layout="split"]) .sheet-cal-section {
+    .size-landscape .cal-sheet[data-layout="classic"] .sheet-cal-section {
       height: 68% !important; /* Increased from 62% */
       padding: 8px 16px 6px !important; /* Tightened padding */
     }
@@ -1178,30 +1178,55 @@
     .cal-sheet[data-layout="full"] .sheet-photo-section {
       position: absolute !important;
       inset: 0 !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
       width: 100% !important;
       height: 100% !important;
       z-index: 1 !important;
     }
-    .cal-sheet[data-layout="full"] .sheet-photo-img {
+    .cal-sheet[data-layout="full"] .sheet-photo-bg {
       position: absolute !important;
       inset: 0 !important;
       width: 100% !important;
       height: 100% !important;
-      object-fit: cover !important;
     }
     .cal-sheet[data-layout="full"] .sheet-cal-section {
       position: absolute !important;
       bottom: 0 !important;
       left: 0 !important;
+      right: 0 !important;
       width: 100% !important;
-      height: 50% !important;
-      z-index: 2 !important;
+      height: 52% !important;
+      z-index: 5 !important;
       background: rgba(255, 255, 255, 0.88) !important;
-      backdrop-filter: blur(10px) !important;
-      border-top: 1px solid rgba(255, 255, 255, 0.25) !important;
+      backdrop-filter: blur(12px) !important;
+      -webkit-backdrop-filter: blur(12px) !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.4) !important;
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08) !important;
+    }
+    .size-landscape .cal-sheet[data-layout="full"] .sheet-cal-section {
+      height: 58% !important;
+      padding: 8px 18px 8px !important;
+    }
+    body[data-theme="warm"] .cal-sheet[data-layout="full"] .sheet-cal-section {
+      background: rgba(253, 251, 247, 0.90) !important;
     }
     body[data-theme="minimal"] .cal-sheet[data-layout="full"] .sheet-cal-section {
-      background: rgba(255, 255, 255, 0.82) !important;
+      background: rgba(255, 255, 255, 0.85) !important;
+    }
+    body[data-theme="sage"] .cal-sheet[data-layout="full"] .sheet-cal-section {
+      background: rgba(247, 250, 248, 0.90) !important;
+    }
+    body[data-theme="rose"] .cal-sheet[data-layout="full"] .sheet-cal-section {
+      background: rgba(255, 249, 250, 0.90) !important;
+    }
+    body[data-theme="navy"] .cal-sheet[data-layout="full"] .sheet-cal-section {
+      background: rgba(244, 248, 250, 0.90) !important;
+    }
+    body[data-theme="purple"] .cal-sheet[data-layout="full"] .sheet-cal-section {
+      background: rgba(250, 245, 255, 0.90) !important;
     }
 
     /* Sticker Styles */
