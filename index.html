@@ -1167,6 +1167,7 @@
       padding: 0 !important;
       margin: 0 !important;
       background: white !important;
+      transform: none !important;
     }
     .calendar-stage.is-exporting-pdf .cal-sheet {
       margin: 0 auto !important;
@@ -2763,10 +2764,19 @@
     document.getElementById('downloadPdfDirectBtn').addEventListener('click', async () => {
       pdfModal.classList.remove('open');
       
-      // Deselect active sticker so that borders, resize/rotate handles, and delete buttons are completely hidden in final PDF!
+      const originalZoom = state.zoomFactor;
+      const originalViewMode = state.viewMode;
+      const originalPageIndex = state.currentPageIndex;
+
+      // Enforce standard unscaled state during PDF capture to completely prevent html2canvas dimension warping!
+      state.zoomFactor = 1.0;
       state.selectedStickerId = null;
       
       prepareDomForPrint();
+      
+      // Force unscaled clean DOM transform
+      stageEl.style.transform = 'none';
+      stageEl.style.marginBottom = '0px';
 
       const btn = document.getElementById('downloadPdfDirectBtn');
       const originalText = btn.textContent;
@@ -2789,7 +2799,7 @@
           throw new Error('未載入 PDF 核心元件，將使用備用列印');
         }
 
-        let format = state.size; // 'a4', 'a5', 'a6', '4x6'
+        const format = state.size; // 'a4', 'a5', 'a6', '4x6'
         if (format === '4x6') {
           format = [283.46, 419.53];
         }
@@ -2834,9 +2844,12 @@
         stageEl.classList.remove('is-exporting-pdf');
         btn.textContent = originalText;
         btn.disabled = false;
-        if (state.viewMode === 'single') {
-          renderApp();
-        }
+        
+        // Restore original user view and zoom factor perfectly!
+        state.zoomFactor = originalZoom;
+        state.viewMode = originalViewMode;
+        state.currentPageIndex = originalPageIndex;
+        renderApp();
       }
     });
 
