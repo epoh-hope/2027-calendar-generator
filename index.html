@@ -3371,14 +3371,17 @@
             tracker.setStepSize(2);
             tracker.setEdgesDensity(0.1);
 
-            // Run face detection over offscreen canvas
-            const canvas = document.createElement('canvas');
-            canvas.width = img.width;
-            canvas.height = img.height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0);
+            // Create a standardized small canvas (e.g. width = 400px) to maximize Viola-Jones detection accuracy and speed!
+            const detectWidth = 400;
+            const detectHeight = Math.round(400 * (img.height / img.width));
 
-            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const canvas = document.createElement('canvas');
+            canvas.width = detectWidth;
+            canvas.height = detectHeight;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, detectWidth, detectHeight);
+
+            const imageData = ctx.getImageData(0, 0, detectWidth, detectHeight);
             const results = tracking.ViolaJones.detect(imageData.data, imageData.width, imageData.height, tracker.getInitialScale(), tracker.getStepSize(), tracker.getEdgesDensity(), tracking.ViolaJones.classifiers.face);
             
             if (results && results.length > 0) {
@@ -3394,8 +3397,8 @@
               const faceCenterX = largestFace.x + largestFace.width / 2;
               const faceCenterY = largestFace.y + largestFace.height / 2;
 
-              let pctX = Math.round((faceCenterX / img.width) * 100);
-              let pctY = Math.round((faceCenterY / img.height) * 100);
+              let pctX = Math.round((faceCenterX / detectWidth) * 100);
+              let pctY = Math.round((faceCenterY / detectHeight) * 100);
 
               pctX = Math.max(0, Math.min(100, pctX));
               pctY = Math.max(0, Math.min(100, pctY));
