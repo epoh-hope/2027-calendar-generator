@@ -1329,23 +1329,43 @@
     /* ------------------------------------------------------------- */
     @media (max-width: 768px) {
       .app-workspace {
+        display: flex !important;
         flex-direction: column !important;
         height: auto !important;
         overflow: visible !important;
       }
       .app-sidebar {
+        display: contents !important; /* unwrap side panel tree to let items sort natively! */
+      }
+      .sidebar-month-selector {
+        order: 1 !important;
         width: 100% !important;
-        height: auto !important;
-        border-right: none !important;
+        background: #f8fafc !important;
+        padding: 12px 12px 6px !important;
         border-bottom: 1px solid var(--border) !important;
       }
       .app-preview-pane {
+        order: 2 !important;
         width: 100% !important;
         height: auto !important;
         min-height: 500px !important;
       }
       .preview-viewport {
         padding: 12px !important;
+      }
+      .sidebar-tabs {
+        order: 3 !important;
+        width: 100% !important;
+        background: #f8fafc !important;
+        border-top: 1px solid var(--border) !important;
+        border-bottom: 1px solid var(--border) !important;
+      }
+      .sidebar-content {
+        order: 4 !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: var(--surface) !important;
       }
     }
     @media (max-width: 480px) {
@@ -1394,6 +1414,30 @@
   <div class="app-workspace">
     <!-- Left Sidebar: Settings & Month Customization -->
     <aside class="app-sidebar">
+      <div class="sidebar-month-selector" style="padding: 18px 18px 0 18px; border-bottom: 1px solid var(--border); background: #f8fafc; flex-shrink: 0;">
+        <div class="form-group" style="margin-bottom: 12px;">
+          <label class="form-label">
+            <span>選擇編輯頁面</span>
+            <span class="form-hint" id="editingTargetHint">當前：封面合集</span>
+          </label>
+          <div class="month-pills-grid">
+            <button class="month-pill cover-pill active" data-month-target="cover">★ 封面 (12個月相片精選合集)</button>
+            <button class="month-pill" data-month-target="1">1 月</button>
+            <button class="month-pill" data-month-target="2">2 月</button>
+            <button class="month-pill" data-month-target="3">3 月</button>
+            <button class="month-pill" data-month-target="4">4 月</button>
+            <button class="month-pill" data-month-target="5">5 月</button>
+            <button class="month-pill" data-month-target="6">6 月</button>
+            <button class="month-pill" data-month-target="7">7 月</button>
+            <button class="month-pill" data-month-target="8">8 月</button>
+            <button class="month-pill" data-month-target="9">9 月</button>
+            <button class="month-pill" data-month-target="10">10 月</button>
+            <button class="month-pill" data-month-target="11">11 月</button>
+            <button class="month-pill" data-month-target="12">12 月</button>
+          </div>
+        </div>
+      </div>
+
       <div class="sidebar-tabs">
         <button class="sidebar-tab active" data-tab="tab-monthly">
           <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
@@ -1408,28 +1452,6 @@
       <div class="sidebar-content">
         <!-- Tab 1: Monthly Photo & Quote Editor -->
         <div class="tab-pane active" id="tab-monthly">
-          <div class="form-group">
-            <label class="form-label">
-              <span>選擇編輯頁面</span>
-              <span class="form-hint" id="editingTargetHint">當前：封面合集</span>
-            </label>
-            <div class="month-pills-grid">
-              <button class="month-pill cover-pill active" data-month-target="cover">★ 封面 (12個月相片精選合集)</button>
-              <button class="month-pill" data-month-target="1">1 月</button>
-              <button class="month-pill" data-month-target="2">2 月</button>
-              <button class="month-pill" data-month-target="3">3 月</button>
-              <button class="month-pill" data-month-target="4">4 月</button>
-              <button class="month-pill" data-month-target="5">5 月</button>
-              <button class="month-pill" data-month-target="6">6 月</button>
-              <button class="month-pill" data-month-target="7">7 月</button>
-              <button class="month-pill" data-month-target="8">8 月</button>
-              <button class="month-pill" data-month-target="9">9 月</button>
-              <button class="month-pill" data-month-target="10">10 月</button>
-              <button class="month-pill" data-month-target="11">11 月</button>
-              <button class="month-pill" data-month-target="12">12 月</button>
-            </div>
-          </div>
-
           <!-- Section A: Month Photo Setting -->
           <div id="monthEditFields" style="display: none;">
             <div class="form-group">
