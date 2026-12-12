@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>2027 年 JKR 月曆產生器 | A6 · A5 · A4 專屬寫真年曆</title>
+  <title>2027 年 JKR 月曆產生器 | 橫式 · 直式 · 明信片 寫真年曆</title>
   <!-- Custom Favicon (Butterfly Icon) -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHBhdGggZmlsbD0iIzFDNjM5OSIgZD0iTTIwLjAwNCAyMC4yNDNjLS40MjYgMC0uODU4LjAxLTEuMjk0LjAzMS0uNDM2IDEuMjY4LS40NjggMi43NDcgMCA1LjA5Ny4zMjggMS42NDYgMi42NTkgNi4yOTkgNC41ODQgNy45MzMuNjgzLjU4IDEuNjM4Ljg4NCAyLjY5Ljg4NCAyLjE0NCAwIDQuNjkxLTEuMjY1IDYuMTU3LTQuMDM0IDMuMDAxLTUuNjcxLTMuNDc0LTkuOTExLTEyLjEzNy05LjkxMXoiLz48cGF0aCBmaWxsPSIjMUM2Mzk5IiBkPSJNMzMuNjY2IDEuOTczYy0uMjA0IDAtLjQyNS4wMjEtLjY2My4wNjYtMy4xODIuNjAxLTkuMzAyIDUuMTI2LTE0LjI4NyAxMS43NzEgMCAwLS43ODkgNS4xNi0uNzg5IDYuMTk0IDAgLjMzNiAxLjI2NC41IDMuMDU4LjUgMy43MTcgMCA5LjcwOS0uNzA1IDExLjQyNC0yLjE0MSAxLjg5OC0xLjQ3OSAzLjY1LTkuODA0IDMuNDg4LTE0LjA3OS0uMDQ2LTEuMTc1LS42NjItMi40MTEtMi4yMzEtMi40MTEiLz48L3N2Zz4=">
+  <link class="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHBhdGggZmlsbD0iIzFDNjM5OSIgZD0iTTIwLjAwNCAyMC4yNDNjLS40MjYgMC0uODU4LjAxLTEuMjk0LjAzMS0uNDM2IDEuMjY4LS40NjggMi43NDcgMCA1LjA5Ny4zMjggMS42NDYgMi42NTkgNi4yOTkgNC41ODQgNy45MzMuNjgzLjU4IDEuNjM4Ljg4NCAyLjY5Ljg4NCAyLjE0NCAwIDQuNjkxLTEuMjY1IDYuMTU3LTQuMDM0IDMuMDAxLTUuNjcxLTMuNDc0LTkuOTExLTEyLjEzNy05LjkxMXoiLz48cGF0aCBmaWxsPSIjMUM2Mzk5IiBkPSJNMzMuNjY2IDEuOTczYy0uMjA0IDAtLjQyNS4wMjEtLjY2My4wNjYtMy4xODIuNjAxLTkuMzAyIDUuMTI2LTE0LjI4NyAxMS43NzEgMCAwLS43ODkgNS4xNi0uNzg5IDYuMTk0IDAgLjMzNiAxLjI2NC41IDMuMDU4LjUgMy43MTcgMCA5LjcwOS0uNzA1IDExLjQyNC0yLjE0MSAxLjg5OC0xLjQ3OSAzLjY1LTkuODA0IDMuNDg4LTE0LjA3OS0uMDQ2LTEuMTc1LS42NjItMi40MTEtMi4yMzEtMi40MTEiLz48L3N2Zz4=">
   <!-- Google Fonts: 免費字型選擇 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -294,10 +294,10 @@
       line-height: 1.4;
     }
 
-    /* Segmented Selection Grid (A4, A5, A6, 4x6) */
+    /* Segmented Selection Grid (Landscape, Portrait, Postcard) */
     .segmented-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 6px;
     }
     .segmented-card {
@@ -549,7 +549,7 @@
       align-items: center;
     }
 
-    /* Sheet Dimensions based on A4 / A5 / A6 / 4x6 */
+    /* Sheet Dimensions based on custom shapes */
     .cal-sheet {
       background: var(--theme-bg);
       color: var(--theme-text);
@@ -560,27 +560,23 @@
       flex-direction: column;
       position: relative;
       overflow: hidden;
-      transition: transform 0.2s ease;
+      transition: transform 0.2s ease, padding 0.15s ease;
       user-select: none;
       box-sizing: border-box;
     }
 
-    /* Interactive preview sizes for screen display */
-    .size-a4 .cal-sheet {
-      width: 540px;
-      height: 764px;
+    /* Interactive preview sizes for screen display (Custom business sizes) */
+    .size-landscape .cal-sheet {
+      width: 570px; /* Proportional to 190mm */
+      height: 390px; /* Proportional to 130mm */
     }
-    .size-a5 .cal-sheet {
-      width: 480px;
-      height: 679px;
+    .size-portrait .cal-sheet {
+      width: 420px; /* Proportional to 110mm */
+      height: 573px; /* Proportional to 150mm */
     }
-    .size-a6 .cal-sheet {
-      width: 420px;
-      height: 594px;
-    }
-    .size-4x6 .cal-sheet {
-      width: 400px;
-      height: 592px;
+    .size-postcard .cal-sheet {
+      width: 400px; /* Proportional to 100mm */
+      height: 592px; /* Proportional to 148mm */
     }
 
     /* Inside the Calendar Sheet: Top Photo Section (50%) */
@@ -659,8 +655,8 @@
       overflow: hidden;
     }
 
-    .size-a6 .sheet-cal-section,
-    .size-4x6 .sheet-cal-section {
+    .size-portrait .sheet-cal-section,
+    .size-postcard .sheet-cal-section {
       padding: 10px 14px 10px;
     }
 
@@ -686,11 +682,10 @@
       color: var(--theme-accent);
       letter-spacing: -0.04em;
     }
-    .size-a5 .month-number {
+    .size-portrait .month-number {
       font-size: 26px;
     }
-    .size-a6 .month-number,
-    .size-4x6 .month-number {
+    .size-postcard .month-number {
       font-size: 22px;
     }
     .month-name-en {
@@ -701,14 +696,8 @@
       color: var(--theme-text);
       opacity: 0.9;
     }
-    .size-a6 .month-name-en,
-    .size-4x6 .month-name-en {
+    .size-postcard .month-name-en {
       font-size: 11px;
-    }
-    .month-name-zh {
-      font-size: 11.5px;
-      color: var(--theme-text);
-      opacity: 0.6;
     }
     .month-year {
       font-size: 15px;
@@ -728,8 +717,8 @@
       border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
       overflow: hidden;
     }
-    .size-a6 .month-quote-box,
-    .size-4x6 .month-quote-box {
+    .size-portrait .month-quote-box,
+    .size-postcard .month-quote-box {
       margin: 1px 0 4px;
       padding: 3px 6px;
     }
@@ -745,8 +734,8 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
-    .size-a6 .month-quote-text,
-    .size-4x6 .month-quote-text {
+    .size-portrait .month-quote-text,
+    .size-postcard .month-quote-text {
       font-size: 9px;
       -webkit-line-clamp: 1;
     }
@@ -779,8 +768,8 @@
       text-transform: uppercase;
       letter-spacing: 0.05em;
     }
-    .size-a6 .cal-weekday,
-    .size-4x6 .cal-weekday {
+    .size-portrait .cal-weekday,
+    .size-postcard .cal-weekday {
       font-size: 9px;
     }
     .cal-weekday.is-weekend {
@@ -820,11 +809,11 @@
       line-height: 1.1;
       display: block;
     }
-    .size-a4 .cal-day-num {
+    .size-landscape .cal-day-num {
       font-size: 13.5px;
     }
-    .size-a6 .cal-day-num,
-    .size-4x6 .cal-day-num {
+    .size-portrait .cal-day-num,
+    .size-postcard .cal-day-num {
       font-size: 10px;
     }
     .cal-day-cell.other-month .cal-day-num {
@@ -854,14 +843,12 @@
       display: block;
       text-align: center;
     }
-    .size-a5 .holiday-tag,
-    .size-a5 .memorial-tag {
+    .size-portrait .holiday-tag,
+    .size-portrait .memorial-tag {
       font-size: 8px;
     }
-    .size-a6 .holiday-tag,
-    .size-a6 .memorial-tag,
-    .size-4x6 .holiday-tag,
-    .size-4x6 .memorial-tag {
+    .size-postcard .holiday-tag,
+    .size-postcard .memorial-tag {
       font-size: 7px;
       transform: scale(0.95);
       transform-origin: center top;
@@ -882,8 +869,8 @@
       justify-content: space-between;
       box-sizing: border-box;
     }
-    .size-a6 .cal-sheet.cover-sheet,
-    .size-4x6 .cal-sheet.cover-sheet {
+    .size-portrait .cal-sheet.cover-sheet,
+    .size-postcard .cal-sheet.cover-sheet {
       padding: 12px;
     }
 
@@ -922,8 +909,8 @@
       z-index: 5;
       pointer-events: none;
     }
-    .size-a6 .cover-hero-content,
-    .size-4x6 .cover-hero-content {
+    .size-portrait .cover-hero-content,
+    .size-postcard .cover-hero-content {
       bottom: 12px;
       left: 14px;
       right: 14px;
@@ -940,8 +927,8 @@
       border-radius: 20px;
       margin-bottom: 6px;
     }
-    .size-a6 .cover-hero-content .cover-year-badge,
-    .size-4x6 .cover-hero-content .cover-year-badge {
+    .size-portrait .cover-hero-content .cover-year-badge,
+    .size-postcard .cover-hero-content .cover-year-badge {
       font-size: 8px;
       padding: 1px 6px;
       margin-bottom: 4px;
@@ -953,8 +940,8 @@
       line-height: 1.15;
       color: white;
     }
-    .size-a6 .cover-hero-content .cover-main-title,
-    .size-4x6 .cover-hero-content .cover-main-title {
+    .size-portrait .cover-hero-content .cover-main-title,
+    .size-postcard .cover-hero-content .cover-main-title {
       font-size: 20px;
     }
     .cover-hero-content .cover-subtitle {
@@ -962,8 +949,8 @@
       color: rgba(255, 255, 255, 0.9);
       margin-top: 3px;
     }
-    .size-a6 .cover-hero-content .cover-subtitle,
-    .size-4x6 .cover-hero-content .cover-subtitle {
+    .size-portrait .cover-hero-content .cover-subtitle,
+    .size-postcard .cover-hero-content .cover-subtitle {
       font-size: 10px;
     }
 
@@ -980,11 +967,10 @@
       box-sizing: border-box;
       flex-shrink: 0;
     }
-    .size-a5 .cover-filmstrip-grid {
+    .size-portrait .cover-filmstrip-grid {
       height: 80px;
     }
-    .size-a6 .cover-filmstrip-grid,
-    .size-4x6 .cover-filmstrip-grid {
+    .size-postcard .cover-filmstrip-grid {
       height: 64px;
       margin: 8px 0 6px;
       gap: 4px;
@@ -1043,84 +1029,6 @@
       flex-shrink: 0;
     }
 
-    /* Modal for Quick Notification or Print Instruction */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.5);
-      backdrop-filter: blur(3px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 100;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-    }
-    .modal-backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
-    .modal-card {
-      background: white;
-      border-radius: var(--radius-lg);
-      width: 90%;
-      max-width: 480px;
-      padding: 24px;
-      box-shadow: var(--shadow-lg);
-      transform: translateY(10px);
-      transition: transform 0.2s ease;
-    }
-    .modal-backdrop.open .modal-card {
-      transform: translateY(0);
-    }
-    .modal-title {
-      font-size: 18px;
-      font-weight: 700;
-      margin-bottom: 8px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .modal-body {
-      font-size: 13.5px;
-      color: var(--ink-muted);
-      line-height: 1.6;
-      margin-bottom: 20px;
-    }
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-    }
-
-    /* Toast Notification */
-    .toast-message {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      background: #0f172a;
-      color: white;
-      padding: 12px 20px;
-      border-radius: var(--radius-md);
-      font-size: 13.5px;
-      font-weight: 500;
-      box-shadow: var(--shadow-lg);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      z-index: 150;
-      transform: translateY(20px);
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .toast-message.show {
-      transform: translateY(0);
-      opacity: 1;
-      pointer-events: auto;
-    }
-
     /* ------------------------------------------------------------- */
     /* LAYOUT TEMPLATES CSS RULES: Layout B & C Responsive Support   */
     /* ------------------------------------------------------------- */
@@ -1139,8 +1047,8 @@
       flex-direction: column !important;
       justify-content: flex-start !important;
     }
-    .size-a6 .cal-sheet[data-layout="split"] .sheet-cal-section,
-    .size-4x6 .cal-sheet[data-layout="split"] .sheet-cal-section {
+    .size-portrait .cal-sheet[data-layout="split"] .sheet-cal-section,
+    .size-postcard .cal-sheet[data-layout="split"] .sheet-cal-section {
       padding: 10px 12px 8px !important;
     }
     .cal-sheet[data-layout="split"] .calendar-grid-wrapper {
@@ -1234,7 +1142,7 @@
       pointer-events: none;
     }
 
-    /* Bleed Margin Indicator CSS */
+    /* Bleed Margin & Binder Ring Safe Area Indicators */
     .cal-sheet.has-bleed {
       outline: 1.5px dashed rgba(239, 68, 68, 0.45) !important;
       outline-offset: -8px !important;
@@ -1255,6 +1163,55 @@
       z-index: 50;
       pointer-events: none;
       letter-spacing: 0.05em;
+    }
+
+    /* Elegant physical binder punch holes prepress safe border guide overlays */
+    .cal-sheet.has-bleed[data-binding="landscape"]::before {
+      content: "◯  ◯  ◯  ◯  ◯  ◯  ◯  ◯  ◯  ◯  ◯  ◯  ◯  ◯  ◯  ◯  ◯  ◯  線圈裝訂孔安全區 (長邊裝訂預留 1.5cm)";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 28px; /* scaled representation of 15mm binding offset */
+      background: rgba(239, 68, 68, 0.04);
+      border-bottom: 1.5px dashed rgba(239, 68, 68, 0.25);
+      color: #ef4444;
+      font-size: 7.5px;
+      font-family: sans-serif;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0.05em;
+      z-index: 48;
+      pointer-events: none;
+    }
+
+    .cal-sheet.has-bleed[data-binding="portrait"]::before {
+      content: "◯  ◯  ◯  ◯  ◯  ◯  ◯  ◯  ◯  ◯  線圈裝訂孔安全區 (短邊裝訂預留 1.5cm)";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 28px;
+      background: rgba(239, 68, 68, 0.04);
+      border-bottom: 1.5px dashed rgba(239, 68, 68, 0.25);
+      color: #ef4444;
+      font-size: 7.5px;
+      font-family: sans-serif;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 0.05em;
+      z-index: 48;
+      pointer-events: none;
+    }
+
+    /* Shift layout content down to prevent punching rings on photos/text when bleed guide is shown! */
+    .cal-sheet.has-bleed[data-binding="landscape"],
+    .cal-sheet.has-bleed[data-binding="portrait"] {
+      padding-top: 28px !important;
     }
 
     /* ------------------------------------------------------------- */
@@ -1418,11 +1375,11 @@
         <div class="form-group" style="margin-bottom: 12px;">
           <label class="form-label" for="monthPillsSelect">
             <span>選擇編輯頁面</span>
-            <span class="form-hint" id="editingTargetHint">當前：封面合集</span>
+            <span class="form-hint" id="editingTargetHint">當前：一月份</span>
           </label>
           <div class="month-pills-grid" id="monthPillsSelect">
-            <button class="month-pill cover-pill active" data-month-target="cover">★ 封面 (12個月相片精選合集)</button>
-            <button class="month-pill" data-month-target="1">1 月</button>
+            <button class="month-pill cover-pill" data-month-target="cover">★ 封面 (12個月相片精選合集)</button>
+            <button class="month-pill active" data-month-target="1">1 月</button>
             <button class="month-pill" data-month-target="2">2 月</button>
             <button class="month-pill" data-month-target="3">3 月</button>
             <button class="month-pill" data-month-target="4">4 月</button>
@@ -1453,7 +1410,7 @@
         <!-- Tab 1: Monthly Photo & Quote Editor -->
         <div class="tab-pane active" id="tab-monthly">
           <!-- Section A: Month Photo Setting -->
-          <div id="monthEditFields" style="display: none;">
+          <div id="monthEditFields" style="display: block;">
             <div class="form-group">
               <label class="form-label" for="singlePhotoInput">
                 <span>月份主相片</span>
@@ -1515,11 +1472,11 @@
                     <option value="ในอนาคตยังมีสิ่งดีๆ อีกมากมายที่รออยู่">ในอนาคตยังมีสิ่งดีๆ อีกมากมายที่รออยู่ (Ling)</option>
                     <option value="อย่าไปกลัว แล้วก็เดินหน้าต่อไป">อย่าไปกลัว แล้วก็เดินหน้าต่อไป (Ling)</option>
                     <option value="ไม่ว่าจะเจออะไรก็ขอให้สู้ อย่ายอมแพ้">ไม่ว่าจะเจออะไรก็ขอให้สู้ อย่ายอมแพ้ (Ling)</option>
-                    <option value="ชีวิตต้องเดินต่อไป เพราะฉะนั้นต้องเข้มแข็งแบบนี้ต่อไปนะ">ชีวิตต้องเดินต่อไป เพราะฉะนั้นต้องเข้มแข็งแบบนี้ต่อไปนะ (Orm)</option>
-                    <option value="ในวันที่โลกใจร้าย... 還 Weekly 們 (Orm)">在วันที่โลกใจร้าย... (Orm)</option>
+                    <option value="ชีวิตต้องเดินต่อไป เพราะฉะนั้นต้องเข้มแข็งแบบนี้ต่อไปนะ">ชีวิตต้องเดินต่อไป (Orm)</option>
+                    <option value="In structural terms, this split-view template balances photos beautifully.">在วันที่โลกใจร้าย... 還 Weekly 們 (Orm)</option>
                     <option value="บางคนเข้ามาแล้วกลายเป็นคนสำคัญ">บางคนเข้ามาแล้วกลายเป็นคนสำคัญ (Orm)</option>
                     <option value="วันที่เกือบหมดแรง 我們依然เป็นเซฟโซนของกันและกัน">วันที่เกือบหมดแรง (Orm)</option>
-                    <option value="การที่เราจะวิ่งได้ชนะ เราต้องห้ามแอบมองข้างๆ">การที่เราจะวิ่งได้ชนะ (Ling)</option>
+                    <option value="การที่เราจะวิ่งได้ชนะ " >การที่เราจะวิ่งได้ชนะ (Ling)</option>
                     <option value="อย่าลืมขอบคุณตัวเองมากๆ ที่กล้าก้าวผ่านความกลัว">อย่าลืมขอบคุณตัวเองมากๆ ที่กล้าก้าวผ่านความกลัว (Ling)</option>
                     <option value="เราไม่ควรเก็บเรื่องลบๆ เอาไว้在心裡">我們不應該把負面的事情留在心裡。 (Orm)</option>
                     <option value="ขอให้ทุกคนรักและใจดีกับตัวเองให้มากๆ นะ">ขอให้ทุกคนรักและใจดีกับตัวเองให้มากๆ นะ (Orm)</option>
@@ -1546,7 +1503,7 @@
                     <option value="每一次的改變，都讓我們又向前成長了一步。">每一次的改變，都讓我們又向前成長了一步。 (Orm)</option>
                     <option value="his 美就像 2 月 30 號...根本不存在。">他的美就像 2 月 30 號... (Ling)</option>
                     <option value="不准追我心中全世界最漂亮的女人喔，她是我的！">不准追我心中全世界最漂亮的女人喔，她是我的！ (Orm)</option>
-                    <option value="我現在單身喔。">我現在單身喔. (Ling)</option>
+                    <option value="我現在單身喔。">我現在單身喔。 (Ling)</option>
                     <option value="我也是單身喔！">我也是單身喔！ (Orm)</option>
                   </optgroup>
 
@@ -1572,7 +1529,7 @@
 
                   <optgroup label="泰語與正體中文雙語 (Thai & Traditional Chinese)">
                     <option value="อย่าไปยึดติดกับอดีต ในอนาคตยังมีสิ่งดีๆ อีกมากมาย&#10;不要執著於過去，未來還有許多美好的事物。">อย่าไปยึดติดกับอดีต / 不要執著於過去 (Ling)</option>
-                    <option value="ในอนาคตยังมีสิ่งดีๆ อีกมากมายที่รออยู่&#10;在未來，還有很多美好的事物正等待著。">ในอนาคตยังมีสิ่งดีๆ / 在未來，還有很多 (Ling)</option>
+                    <option value="ในอนาคตยังมีสิ่งดีๆ อีกมากมายที่รออยู่&#10;在未來，還有很多美好的事物正等待著。">In structural terms, this split-view template balances photos beautifully. (Ling)</option>
                     <option value="อย่าไปกลัว แล้วก็เดินหน้าต่อไป&#10;不要害怕，繼續往前走吧。">อย่าไปกลัว / 不要害怕，繼續往前走吧 (Ling)</option>
                     <option value="ไม่ว่าจะเจออะไรก็ขอให้สู้ อย่ายอมแพ้&#10;無論遇到什麼都要加油，不要放棄。">ไม่ว่าจะเจออะไรก็ขอให้สู้ / 無論遇到什麼都要 (Ling)</option>
                     <option value="ชีวิตต้องเดินต่อไป เพราะฉะนั้นต้องเข้มแข็งแบบนี้ต่อไปนะ&#10;生活必須繼續往前走，所以也要像這樣繼續堅強下去喔。">ชีวิตต้องเดินต่อไป / 生活必須繼續往前走 (Orm)</option>
@@ -1584,7 +1541,7 @@
                     <option value="เราไม่ควรเก็บเรื่องลบๆ เอาไว้在心裡&#10;我們不應該把負面的事情留在心裡。">เราไม่ควรเก็บเรื่องลบๆ / 我們不應該把負面 (Orm)</option>
                     <option value="ขอให้ทุกคนรักและใจดีกับตัวเองให้มากๆ นะ&#10;希望大家都能非常愛自己、對自己溫柔一點。">ขอให้ทุกคนรักและใจดี / 希望大家都能非常愛自己 (Orm)</option>
                     <option value="ทุกการเปลี่ยนแปลงทำให้เราเติบโตขึ้นอีกหนึ่งก้าว&#10;每一次的改變，都讓我們又向前成長了一步。">ทุกการเปลี่ยนแปลง / 每一次的改變，都讓我 (Orm)</option>
-                    <option value="เสน่ห์ของพี่ก็เหมือนวันที่ 30 กุมภาพันธ์... 因為它沒有真實存在。&#10; his 美就像 2 月 30 號...根本不存在。">เสน่ห์ของพี่ก็เหมือน... / 他的美就像 (Ling)</option>
+                    <option value="เสน่ห์ของพี่ก็เหมือนวันที่ 30 กุมภาพันธ์... เพราะมันไม่มีอยู่จริง&#10; his 美就像 2 月 30 號...根本不存在。">เสน่ห์ของพี่ก็เหมือน... / 他的美就像 (Ling)</option>
                     <option value="ห้ามจีบคนสวยที่สุด在โลก...&#10;不准追我心中全世界最漂亮的女人喔，她是我的！">ห้ามจีบคนสวย... / 不准追我心中全世界最漂亮 (Orm)</option>
                     <option value="โสดค่ะ&#10;我現在單身喔。">โสดค่ะ / 我現在單身喔。 (Ling)</option>
                     <option value="ออมก็โสดค่ะ&#10;我也是單身喔！">ออมก็โสดค่ะ / 我也是單身喔！ (Orm)</option>
@@ -1599,7 +1556,7 @@
           </div>
 
           <!-- Section B: Cover Setting Fields -->
-          <div id="coverEditFields">
+          <div id="coverEditFields" style="display: none;">
             <div class="form-group">
               <label class="form-label" for="coverTitleInput">
                 <span>封面主標題</span>
@@ -1650,7 +1607,7 @@
           <!-- Section D: Custom Memorial Days Manager -->
           <div class="form-group" style="margin-top: 24px; border-top: 1px solid var(--border); padding-top: 20px;">
             <label class="form-label" for="newMemorialMonth">
-              <span>✨ 自訂專屬紀念日</span>
+              <span>✨ 自訂紀念日</span>
               <span class="form-hint">為 2027 年特定日期新增標籤</span>
             </label>
             
@@ -1781,27 +1738,23 @@
 
         <!-- Tab 2: Style, Size, Font & Theme Settings -->
         <div class="tab-pane" id="tab-style">
-          <!-- 1. Print Format Sizes: A4, A5, A6, 4x6 -->
+          <!-- 1. Print Format Sizes: Landscape, Portrait, Postcard -->
           <div class="form-group">
             <label class="form-label">
               <span>款式規格選擇</span>
             </label>
             <div class="segmented-grid" id="sizeSelector">
-              <div class="segmented-card active" data-size="a4">
-                <div class="size-name">A4</div>
-                <div class="size-desc">210 × 297 mm<br>經典掛曆 / 大桌曆</div>
+              <div class="segmented-card" data-size="landscape">
+                <div class="size-name">橫式</div>
+                <div class="size-desc">190 × 130 mm<br>經典桌曆 (長邊裝訂)</div>
               </div>
-              <div class="segmented-card" data-size="a5">
-                <div class="size-name">A5</div>
-                <div class="size-desc">148 × 210 mm<br>立體桌曆 / 手帳</div>
+              <div class="segmented-card active" data-size="portrait">
+                <div class="size-name">直式</div>
+                <div class="size-desc">110 × 150 mm<br>直立大桌曆 (短邊裝訂)</div>
               </div>
-              <div class="segmented-card" data-size="a6">
-                <div class="size-name">A6</div>
-                <div class="size-desc">105 × 148 mm<br>明信片 / 隨身誌</div>
-              </div>
-              <div class="segmented-card" data-size="4x6">
-                <div class="size-name">4×6</div>
-                <div class="size-desc">100 × 148 mm<br>寫真明信片</div>
+              <div class="segmented-card" data-size="postcard">
+                <div class="size-name">明信片</div>
+                <div class="size-desc">100 × 148 mm<br>寫真明信片 (不裝訂)</div>
               </div>
             </div>
           </div>
@@ -1966,17 +1919,17 @@
 
           <!-- 5. Professional Print Settings -->
           <div class="form-group" style="margin-top: 20px; border-top: 1px solid var(--border); padding-top: 16px;">
-            <label class="form-label">
+            <label class="form-label" for="bleedCheckbox">
               <span>🖨️ 專業合版印刷設定</span>
             </label>
             <div style="display: flex; align-items: center; gap: 8px; background: #f8fafc; padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border);">
               <input type="checkbox" id="bleedCheckbox" style="width: 16px; height: 16px; cursor: pointer;">
               <label for="bleedCheckbox" style="font-size: 12.5px; font-weight: 500; cursor: pointer; user-select: none;">
-                顯示 2mm 裁切出血線 (裁刀指引)
+                顯示 2mm 出血與 1.5cm 裝訂引導
               </label>
             </div>
             <p style="font-size: 11px; color: var(--ink-muted); margin-top: 6px; line-height: 1.4;">
-              💡 啟用後會在內頁外側疊加紅虛線裁切導引。上傳照片時可透過對焦滑桿將重要部位挪入虛線內側，防止合版裁切後被刀口切除。
+              💡 啟用後會在內頁外側疊加紅虛線裁切導引，且系統會貼心地在長邊/短邊預留 1.5 公分（15mm）的線圈裝訂空白孔安全區，確保孔眼不會破壞您的珍貴照片與日期格點！
             </p>
           </div>
         </div>
@@ -2007,7 +1960,7 @@
             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></svg>
             上一頁
           </button>
-          <div class="page-indicator" id="pageIndicator">封面 (合集)</div>
+          <div class="page-indicator" id="pageIndicator">1 月 / 12 月</div>
           <button class="btn btn-outline btn-sm" id="nextPageBtn">
             下一頁
             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
@@ -2016,11 +1969,11 @@
 
         <div style="font-size: 12px; color: var(--ink-muted); display: flex; align-items: center; gap: 6px;">
           <span>規格：</span>
-          <span id="currentSizeBadge" style="font-weight: 700; color: var(--primary);">A4 (210×297mm)</span>
+          <span id="currentSizeBadge" style="font-weight: 700; color: var(--primary);">橫式 (190×130mm)</span>
         </div>
       </div>
 
-      <div class="preview-viewport size-a4" id="previewViewport">
+      <div class="preview-viewport size-portrait" id="previewViewport">
         <div class="calendar-stage" id="calendarStage">
           <!-- Calendar Sheets will be rendered here by JavaScript for interactive preview -->
         </div>
@@ -2043,7 +1996,7 @@
         <div style="margin: 12px 0; padding: 10px 12px; background: #f8fafc; border-left: 3px solid #2563eb; border-radius: 4px; font-size: 12.5px;">
           <strong>建議最佳列印設定：</strong><br>
           • 目的地：選擇<strong>「另存為 PDF (Save as PDF)」</strong><br>
-          • 紙張大小：選擇對應的 <strong>A4 / A5 / A6 / 4×6</strong><br>
+          • 紙張大小：選擇對應的 <strong>橫式 190x130mm / 直式 110x150mm / 明信片 100x148mm</strong><br>
           • 邊界：選擇<strong>「無 (None)」</strong><br>
           • 選項：勾選<strong>「背景圖形 (Background graphics)」</strong>以保證相片完整呈現
         </div>
@@ -2106,12 +2059,12 @@
         '4-30': '勞動節補假',
         '5-1': '勞動節',
         '5-9': '母親節',
-        '5-11': 'Ling 專屬 🎂',
-        '5-27': 'Orm 專屬 🎂',
+        '5-11': 'Ling 🎂',
+        '5-27': 'Orm 🎂',
         '6-9': '端午節',
         '8-8': '父親節',
         '8-16': '七夕',
-        '9-15': '中秋節',
+        '9-15': '初秋微風',
         '9-28': '教師節',
         '10-10': '國慶日',
         '10-11': '國慶日補假',
@@ -2171,7 +2124,7 @@
       // Poetic Inspirations array
       const INSPIRATIONS = [
         '不要執著於過去，未來還有許多美好的事物。',
-        '在未來，還有很多美好的事物正等待著。',
+        '在未來，還有 many 好的事物正等待著。',
         '不要害怕，繼續往前走吧。',
         '無論遇到什麼都要加油，不要放棄。',
         '生活必須繼續往前走，所以也要像這樣繼續堅強下去喔。',
@@ -2235,13 +2188,13 @@
       const state = {
         year: 2027,
         hasBleed: false,
-        size: 'a4', // 'a4', 'a5', 'a6', '4x6'
+        size: 'portrait', // Default size: 'landscape' (橫式), 'portrait' (直式), 'postcard' (明信片)
         fontFamily: "'Noto Sans TC', sans-serif",
         theme: 'purple',
         weekStart: 'sun', // 'sun' or 'mon'
         viewMode: 'single', // 'single' or 'all'
         zoomFactor: 1.0,
-        currentPageIndex: 0, // 0 = Cover, 1~12 = Months 1~12
+        currentPageIndex: 1, // 0 = Cover, 1~12 = Months 1~12 (Starts on January!)
         layout: 'classic', // 'classic', 'split', 'full'
         cover: {
           title: '2027 MEMORIES',
@@ -2291,7 +2244,7 @@
       let stickerCenterPoint = null;
 
       /* =====================================================================
-         Fundamental Helper Functions (Restored from older pristine revisions!)
+         Fundamental Helper Functions (Restored fully and robustly!)
          ===================================================================== */
       function escapeHtml(str) {
         if (!str) return '';
@@ -2432,7 +2385,7 @@
         const bleedClass = state.hasBleed ? 'has-bleed' : '';
 
         return `
-          <div class="cal-sheet cover-sheet ${bleedClass}" id="${isPure ? 'pure-sheet-cover' : 'sheet-cover'}">
+          <div class="cal-sheet cover-sheet ${bleedClass}" id="${isPure ? 'pure-sheet-cover' : 'sheet-cover'}" data-binding="${state.size}">
             <!-- Giant Hero Card taking up 68% height -->
             <div class="cover-hero-card">
               <div class="cover-hero-img" style="background-image: url('${heroMonth.photo}'); background-position: ${heroMonth.objectPositionX}% ${heroMonth.objectPositionY}%; transform: scale(${(heroMonth.photoZoom || 100) / 100}); transform-origin: ${heroMonth.objectPositionX}% ${heroMonth.objectPositionY}%;"></div>
@@ -2502,14 +2455,14 @@
         }).join('');
 
         return `
-          <div class="cal-sheet month-sheet ${state.hasBleed ? 'has-bleed' : ''}" id="${isPure ? 'pure-sheet-month-' + monthNum : 'sheet-month-' + monthNum}" data-layout="${state.layout}">
+          <div class="cal-sheet month-sheet ${state.hasBleed ? 'has-bleed' : ''}" id="${isPure ? 'pure-sheet-month-' + monthNum : 'sheet-month-' + monthNum}" data-layout="${state.layout}" data-binding="${state.size}">
             <!-- Photo Area (Top 50%) -->
             <div class="sheet-photo-section">
               <div class="sheet-photo-bg" style="background-image: url('${data.photo}'); background-position: ${data.objectPositionX}% ${data.objectPositionY}%; transform: scale(${(data.photoZoom || 100) / 100}); transform-origin: ${data.objectPositionX}% ${data.objectPositionY}%;"></div>
               ${!isPure ? `
               <div class="photo-action-overlay">
                 <div class="photo-action-badge">
-                  <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                  <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 00-2-2V9z"/><path d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                   <span>點擊更換相片 / 拖曳對焦</span>
                 </div>
               </div>
@@ -2656,7 +2609,11 @@
           DOM.photoZoomValue.textContent = (currMonthData.photoZoom || 100) + '%';
         }
 
-        const sizeNames = { a4: 'A4 (210×297mm)', a5: 'A5 (148×210mm)', a6: 'A6 (105×148mm)', '4x6': '4×6 (100×148mm)' };
+        const sizeNames = { 
+          landscape: '橫式 (190×130mm)', 
+          portrait: '直式 (110×150mm)', 
+          postcard: '明信片 (100×148mm)' 
+        };
         DOM.currentSizeBadge.textContent = sizeNames[state.size];
         DOM.previewViewport.className = `preview-viewport size-${state.size}`;
 
@@ -2742,13 +2699,11 @@
         },
 
         updatePrintPageStyle(size) {
-          let pageRule = '@page { size: A4 portrait; margin: 0; }';
-          if (size === 'a5') {
-            pageRule = '@page { size: A5 portrait; margin: 0; }';
-          } else if (size === 'a6') {
-            pageRule = '@page { size: A6 portrait; margin: 0; }';
-          } else if (size === '4x6') {
-            pageRule = '@page { size: 100mm 148mm; margin: 0; }';
+          let pageRule = '@page { size: landscape; margin: 0; }'; // Default 190x130 desk calendar landscape
+          if (size === 'portrait') {
+            pageRule = '@page { size: portrait; margin: 0; }';
+          } else if (size === 'postcard') {
+            pageRule = '@page { size: 100mm 148mm portrait; margin: 0; }';
           }
 
           let printStyleTag = document.getElementById('dynamicPrintPageStyle');
@@ -2812,12 +2767,20 @@
             }
 
             let format = state.size;
-            if (format === '4x6') {
-              format = [283.46, 419.53];
+            let orientation = 'portrait';
+            if (format === 'landscape') {
+              format = [538.58, 368.50]; // 190 x 130 mm in pt
+              orientation = 'landscape';
+            } else if (format === 'portrait') {
+              format = [311.81, 425.20]; // 110 x 150 mm in pt
+              orientation = 'portrait';
+            } else if (format === 'postcard') {
+              format = [283.46, 419.53]; // 100 x 148 mm in pt
+              orientation = 'portrait';
             }
 
             const pdf = new jsPDFConstructor({
-              orientation: 'portrait',
+              orientation: orientation,
               unit: 'pt',
               format: format,
               compress: false
@@ -2846,7 +2809,7 @@
               const imgData = canvas.toDataURL('image/png');
 
               if (i > 0) {
-                pdf.addPage(format, 'portrait');
+                pdf.addPage(format, orientation);
               }
 
               pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
@@ -3190,13 +3153,11 @@
         if (file && state.currentPageIndex > 0) {
           const idx = state.currentPageIndex - 1;
           if (isMobileDevice()) {
-            // Mobile: compress to 1200px max side to prevent browser memory crash
             resizeImage(file, MOBILE_MAX_IMAGE_SIDE, (resizedBase64) => {
               state.months[idx].photo = resizedBase64;
               renderApp();
             });
           } else {
-            // Desktop: 100% original full-resolution uncompressed image for pristine offset printing!
             const reader = new FileReader();
             reader.onload = (event) => {
               state.months[idx].photo = event.target.result;
@@ -3207,7 +3168,6 @@
         }
       });
 
-      // Reset current photo to preset
       document.getElementById('resetCurrentPhotoBtn').addEventListener('click', () => {
         if (state.currentPageIndex > 0) {
           const idx = state.currentPageIndex - 1;
@@ -3216,20 +3176,18 @@
         }
       });
 
-      // Batch Photo Upload (12 photos)
       document.getElementById('batchUploadInput').addEventListener('change', (e) => {
-        const files = Array.from(e.target.files).slice(0, 12);
+        const files = Array.from(e.target.files).slice(0, TOTAL_MONTH_PAGES);
         if (files.length === 0) return;
 
         const isMobile = isMobileDevice();
         let loadedCount = 0;
 
         files.forEach((file, index) => {
-          if (index >= 12) return;
+          if (index >= TOTAL_MONTH_PAGES) return;
           
           if (isMobile) {
-            // Mobile: compress to 1200px max side to save memory
-            resizeImage(file, 1200, (resizedBase64) => {
+            resizeImage(file, MOBILE_MAX_IMAGE_SIDE, (resizedBase64) => {
               state.months[index].photo = resizedBase64;
               loadedCount++;
               if (loadedCount === files.length) {
@@ -3238,7 +3196,6 @@
               }
             });
           } else {
-            // Desktop: 100% original full-resolution uncompressed image!
             const reader = new FileReader();
             reader.onload = (event) => {
               state.months[index].photo = event.target.result;
@@ -3253,7 +3210,46 @@
         });
       });
 
-      // Image compression/downscaling helper using Canvas
+      const pdfModal = document.getElementById('pdfModal');
+      document.getElementById('exportPdfBtn').addEventListener('click', () => {
+        pdfModal.classList.add('open');
+      });
+      document.getElementById('closeModalBtn').addEventListener('click', () => {
+        pdfModal.classList.remove('open');
+      });
+
+      document.getElementById('confirmPrintPdfBtn').addEventListener('click', () => {
+        pdfModal.classList.remove('open');
+        CalendarExportEngine.triggerNativePrint();
+      });
+
+      document.getElementById('downloadPdfDirectBtn').addEventListener('click', async () => {
+        pdfModal.classList.remove('open');
+        const btn = document.getElementById('downloadPdfDirectBtn');
+        const originalText = btn.textContent;
+        btn.disabled = true;
+
+        try {
+          await CalendarExportEngine.exportDirectPdf((current, total) => {
+            btn.textContent = `產生中 (${current}/${total})...`;
+          });
+          showToast('🎉 PDF 寫真月曆下載成功！');
+        } catch (err) {
+          console.error('PDF generation error, falling back to print window:', err);
+          showToast('⚠️ 產生失敗，正在開啟瀏覽器列印視窗...');
+          CalendarExportEngine.triggerNativePrint();
+        } finally {
+          btn.textContent = originalText;
+          btn.disabled = false;
+        }
+      });
+
+      document.querySelectorAll('.quick-emoji-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          DOM.newMemorialEmoji.value = btn.textContent;
+        });
+      });
+
       function resizeImage(file, maxSide, callback) {
         const img = new Image();
         const blobUrl = URL.createObjectURL(file);
@@ -3316,7 +3312,6 @@
           daySelect.appendChild(opt);
         }
       }
-      DOM.newMemorialMonth.addEventListener('change', updateMemorialDayDropdown);
 
       document.getElementById('stickerInput').addEventListener('change', (e) => {
         const files = Array.from(e.target.files);
@@ -3573,66 +3568,6 @@
         }
       }
 
-      function handleStickerResizeMouseMove(e) {
-        if (isResizingSticker && resizeStickerId !== null) {
-          const deltaX = e.clientX - initialMouseX;
-          let newWidth = initialStickerWidth + deltaX * 2;
-          newWidth = Math.max(30, Math.min(300, newWidth));
-
-          const sticker = state.stickers.find(s => s.id === resizeStickerId);
-          if (sticker) {
-            sticker.width = Math.round(newWidth);
-            const el = document.querySelector(`.sticker-container[data-sticker-id="${resizeStickerId}"]`);
-            if (el) el.style.width = sticker.width + 'px';
-
-            DOM.stickerSizeSlider.value = sticker.width;
-            DOM.stickerSizeValue.textContent = sticker.width + 'px';
-          }
-        }
-      }
-
-      function handleStickerResizeMouseUp() {
-        if (isResizingSticker) {
-          isResizingSticker = false;
-          resizeStickerId = null;
-          document.removeEventListener('mousemove', handleStickerResizeMouseMove);
-          document.removeEventListener('mouseup', handleStickerResizeMouseUp);
-          renderApp();
-        }
-      }
-
-      function handleStickerRotateMouseMove(e) {
-        if (isRotatingSticker && rotateStickerId !== null && stickerCenterPoint) {
-          const dy = e.clientY - stickerCenterPoint.y;
-          const dx = e.clientX - stickerCenterPoint.x;
-          let angle = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
-          
-          if (angle > 180) angle -= 360;
-          if (angle < -180) angle += 360;
-
-          const sticker = state.stickers.find(s => s.id === rotateStickerId);
-          if (sticker) {
-            sticker.rotation = Math.round(angle);
-            const el = document.querySelector(`.sticker-container[data-sticker-id="${rotateStickerId}"]`);
-            if (el) el.style.transform = `translate(-50%, -50%) rotate(${sticker.rotation}deg)`;
-
-            DOM.stickerRotateSlider.value = sticker.rotation;
-            DOM.stickerRotateValue.textContent = sticker.rotation + '°';
-          }
-        }
-      }
-
-      function handleStickerRotateMouseUp() {
-        if (isRotatingSticker) {
-          isRotatingSticker = false;
-          rotateStickerId = null;
-          stickerCenterPoint = null;
-          document.removeEventListener('mousemove', handleStickerRotateMouseMove);
-          document.removeEventListener('mouseup', handleStickerRotateMouseUp);
-          renderApp();
-        }
-      }
-
       // Throttled Touch dragging for mobile
       DOM.stage.addEventListener('touchstart', (e) => {
         const photoSection = e.target.closest('.sheet-photo-section');
@@ -3750,7 +3685,7 @@
                 DOM.stickerXSlider.value = s.x;
                 DOM.stickerXValue.textContent = s.x + '%';
                 DOM.stickerYSlider.value = s.y;
-                DOM.toastText.textContent = `X: ${s.x}%, Y: ${s.y}%`;
+                DOM.stickerYValue.textContent = s.y + '%';
               }
             }
           };
@@ -3834,8 +3769,8 @@
         const availableWidth = viewport.clientWidth - 32;
         if (availableWidth <= 100) return;
 
-        const sheetWidths = { a4: 540, a5: 480, a6: 420, '4x6': 400 };
-        const targetWidth = sheetWidths[state.size] || 540;
+        const sheetWidths = { landscape: 570, portrait: 420, postcard: 400 };
+        const targetWidth = sheetWidths[state.size] || 570;
 
         let idealZoom = availableWidth / targetWidth;
         idealZoom = Math.max(0.4, Math.min(1.2, idealZoom));
