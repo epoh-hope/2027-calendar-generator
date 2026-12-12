@@ -1214,8 +1214,6 @@
       overflow: hidden;
       pointer-events: none;
       z-index: -99999;
-      opacity: 0;
-      visibility: hidden;
       background: #ffffff;
     }
     .offscreen-export-host .cal-sheet {
@@ -2752,6 +2750,7 @@
     document.querySelectorAll('.segmented-card').forEach(card => {
       card.addEventListener('click', () => {
         state.size = card.getAttribute('data-size');
+        autoFitZoom();
         renderApp();
       });
     });
@@ -3662,8 +3661,35 @@
       showToast(`已成功新增紀念日：${month}月${day}日「${label} ${emoji}」！`);
     });
 
-    // Initial setup
+    // Function to automatically scale the preview to fit available viewport width safely
+    function autoFitZoom() {
+      if (state.viewMode !== 'single') return;
+      const viewport = document.getElementById('previewViewport');
+      if (!viewport) return;
+
+      const availableWidth = viewport.clientWidth - 32;
+      if (availableWidth <= 100) return;
+
+      const sheetWidths = { a4: 540, a5: 480, a6: 420, '4x6': 400 };
+      const targetWidth = sheetWidths[state.size] || 540;
+
+      let idealZoom = availableWidth / targetWidth;
+      idealZoom = Math.max(0.4, Math.min(1.2, idealZoom));
+      idealZoom = Math.round(idealZoom * 20) / 20; // round to nearest 5%
+
+      state.zoomFactor = idealZoom;
+      document.getElementById('zoomPercentBadge').textContent = Math.round(idealZoom * 100) + '%';
+    }
+
+    // Run auto-fit on window resize
+    window.addEventListener('resize', () => {
+      autoFitZoom();
+      renderApp();
+    });
+
+    // Initial setup with smart auto-fit zoom
     updateCustomMemorialList();
+    autoFitZoom();
     renderApp();
   </script>
 </body>
