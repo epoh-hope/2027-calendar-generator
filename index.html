@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>2027 年 JKR 月曆產生器 | 橫式 · 直式 · 明信片 寫真年曆</title>
+  <title>2027_JKR_Calendar</title>
   <!-- Custom Favicon (Butterfly Icon) -->
   <link class="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHBhdGggZmlsbD0iIzFDNjM5OSIgZD0iTTIwLjAwNCAyMC4yNDNjLS40MjYgMC0uODU4LjAxLWuMjk0LjAz10uNDM2IDEuMjY4LS40NjggMi43NDcgMCA1LjA5Ny4zMjggMS42NDYgMi42NTkgNi4yOTkgNC41ODQgNy45MzMuNjgzLjU4IDEuNjM4Ljg4NCAyLjY5Ljg4NCAyLjE0NCAwIDQuNjkxLTEuMjY1IDYuMTU3LTQuMDM0IDMuMDAxLTUuNjcxLTMuNDc0LTkuOTExLTEyLjEzNy05LjkxMXoiLz48pGF0aCBmaWxsPSIjMUM2Mzk5IiBkPSJNMzMuNjY2IDEuOTczYy0uMjA0IDAtLjQyNS4wMjEtLjY2My4wNjYtMy4xODIuNjAxLTkuMzAyIDUuMTI2LTE0LjI4NyAxMS43NzEgMCAwLS43ODkgNS4xNi0uNzg5IDYuMTk0IDAgLjMzNiAxLjI2NC41IDMuMDU4LjUgMy43MTcgMCA5LjcwOS0uNzA1IDExLjQyNC0yLjE0MSAxLjg5OC0xLjQ3OSAzLjY1LTkuODA0IDMuNDg4LTE0LjA3OS0uMDQ2LTEuMTc1LS42NjItMi40MTEtMi4yMzEtMi40MTEiLz48L3N2Zz4=">
   <!-- Google Fonts: 免費字型選擇 -->
@@ -1608,7 +1608,7 @@
               <!-- Hidden native input for direct photo clicking replacement -->
               <input type="file" id="singlePhotoInput" accept="image/*" style="display: none;">
               <p style="font-size: 11px; color: var(--ink-muted); line-height: 1.4; background: #f8fafc; padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border); margin-bottom: 12px;">
-                💡 <strong>智慧更換提示</strong>：您不需要從側邊欄上傳！請**直接點擊右側日曆上的大圖片**，即可直接更換該月份的專屬寫真，並可按住大圖自由上下左右拖曳調整裁切對焦位置。
+                💡直接點擊月曆預覽中的圖片區塊，即可直接更換該月份的圖片，並可按住大圖自由上下左右拖曳調整對焦位置。
               </p>
             </div>
 
@@ -1767,7 +1767,6 @@
           <div class="form-group" style="margin-top: 24px; border-top: 1px solid var(--border); padding-top: 20px;">
             <label class="form-label" for="newMemorialMonth">
               <span>✨ 自訂紀念日</span>
-              <span class="form-hint">為 2027 年特定日期新增標籤</span>
             </label>
             
             <div style="display: flex; gap: 6px; margin-bottom: 8px;">
@@ -2493,7 +2492,7 @@
           let isPersonalMemorial = false;
 
           if (holidayName) {
-            if (['2-25', '3-8', '3-12', '9-28', '5-11', '5-27'].includes(holidayKey)) {
+            if (['2-25', '3-8', '3-12', '9-28', '5-11', '5-27', '12-22'].includes(holidayKey)) {
               isPersonalMemorial = true;
             } else {
               isNationalHoliday = true;
@@ -2769,7 +2768,7 @@
         if (state.currentPageIndex === 0) {
           DOM.coverEditFields.style.display = 'block';
           DOM.monthEditFields.style.display = 'none';
-          DOM.editingTargetHint.textContent = '當前：封面 (12個月合集)';
+          DOM.editingTargetHint.textContent = '';
           DOM.coverHeroMonthSelect.value = state.cover.heroMonthIndex;
         } else {
           DOM.coverEditFields.style.display = 'none';
@@ -3567,7 +3566,7 @@
               console.warn('tracking.js face classifier is not loaded yet.');
               const isVertical = img.height > img.width;
               state.months[monthIndex].objectPositionX = 50;
-              state.months[monthIndex].objectPositionY = isVertical ? 22 : 50;
+              state.months[monthIndex].objectPositionY = isVertical ? 20 : 50;
               if (!isSilent) renderApp();
               if (callback) callback();
               return;
@@ -3628,7 +3627,7 @@
                 // Smart Aspect Ratio Fallback composition!
                 const isVertical = img.height > img.width;
                 const fallbackX = 50;
-                const fallbackY = isVertical ? 22 : 50; // Use 22% for vertical portrait images to center the head!
+                const fallbackY = isVertical ? 20 : 50; // Use 20% for vertical portrait images to center the head!
 
                 state.months[monthIndex].objectPositionX = fallbackX;
                 state.months[monthIndex].objectPositionY = fallbackY;
@@ -3650,7 +3649,7 @@
             console.error('Face detection error:', err);
             const isVertical = img.height > img.width;
             state.months[monthIndex].objectPositionX = 50;
-            state.months[monthIndex].objectPositionY = isVertical ? 22 : 50;
+            state.months[monthIndex].objectPositionY = isVertical ? 20 : 50;
             if (!isSilent) {
               renderApp();
             }
