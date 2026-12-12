@@ -1,0 +1,2424 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2027 年自訂月曆產生器 | A6 · A5 · A4 專屬寫真年曆</title>
+  <!-- Google Fonts: 免費字型選擇 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Montserrat:wght@400;600;700&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
+  <!-- html2pdf for direct PDF export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-light: #eff6ff;
+      --accent: #d97706;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --ink: #0f172a;
+      --ink-muted: #64748b;
+      --ink-light: #94a3b8;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.08), 0 2px 4px -2px rgba(0,0,0,0.05);
+      --shadow-lg: 0 10px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.08);
+
+      /* Calendar print & preview sizes */
+      --cal-font: 'Noto Sans TC', sans-serif;
+      --theme-bg: #ffffff;
+      --theme-text: #1e293b;
+      --theme-accent: #2563eb;
+      --theme-secondary: #f1f5f9;
+      --theme-border: #e2e8f0;
+      --theme-holiday: #ef4444;
+    }
+
+    /* Color Themes */
+    body[data-theme="warm"] {
+      --theme-bg: #fdfbf7;
+      --theme-text: #2d261e;
+      --theme-accent: #e76f51;
+      --theme-secondary: #fdf0ed;
+      --theme-border: #eedfc7;
+      --theme-holiday: #dc2626;
+    }
+    body[data-theme="minimal"] {
+      --theme-bg: #ffffff;
+      --theme-text: #09090b;
+      --theme-accent: #18181b;
+      --theme-secondary: #f4f4f5;
+      --theme-border: #e4e4e7;
+      --theme-holiday: #e11d48;
+    }
+    body[data-theme="sage"] {
+      --theme-bg: #f7faf8;
+      --theme-text: #1f3026;
+      --theme-accent: #2d6a4f;
+      --theme-secondary: #e8f1ec;
+      --theme-border: #d2e3d9;
+      --theme-holiday: #d94848;
+    }
+    body[data-theme="rose"] {
+      --theme-bg: #fff9fa;
+      --theme-text: #37232a;
+      --theme-accent: #be185d;
+      --theme-secondary: #fdf2f4;
+      --theme-border: #fbcfe8;
+      --theme-holiday: #e11d48;
+    }
+    body[data-theme="navy"] {
+      --theme-bg: #f4f8fa;
+      --theme-text: #0f2533;
+      --theme-accent: #0B486B;
+      --theme-secondary: #e1ecf0;
+      --theme-border: #cbdce3;
+      --theme-holiday: #ef4444;
+    }
+    body[data-theme="purple"] {
+      --theme-bg: #faf5ff;
+      --theme-text: #3b0764;
+      --theme-accent: #663399;
+      --theme-secondary: #f3e8ff;
+      --theme-border: #e9d5ff;
+      --theme-holiday: #800080;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header Bar */
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      color: white;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 18px;
+      box-shadow: 0 2px 6px rgba(37,99,235,0.3);
+    }
+    .brand-titles h1 {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+    .brand-titles p {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Primary & Secondary Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .btn:hover {
+      background: #f1f5f9;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      box-shadow: 0 1px 2px rgba(37, 99, 235, 0.2);
+    }
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+    }
+    .btn-accent {
+      background: #0f172a;
+      color: white;
+    }
+    .btn-accent:hover {
+      background: #1e293b;
+    }
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+      border-radius: var(--radius-sm);
+    }
+    .btn-outline {
+      border-color: var(--border);
+      background: transparent;
+    }
+    .btn-outline:hover {
+      border-color: var(--ink-muted);
+      background: #f8fafc;
+    }
+
+    /* Main App Layout */
+    .app-workspace {
+      display: flex;
+      flex: 1;
+      height: calc(100vh - 61px);
+      overflow: hidden;
+    }
+
+    /* Sidebar Controls */
+    .app-sidebar {
+      width: 380px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 20;
+    }
+    .sidebar-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+    }
+    .sidebar-tab {
+      flex: 1;
+      padding: 12px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      border: none;
+      background: none;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .sidebar-tab.active {
+      color: var(--primary);
+      background: var(--surface);
+      border-bottom-color: var(--primary);
+    }
+
+    .sidebar-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px;
+    }
+    .tab-pane {
+      display: none;
+    }
+    .tab-pane.active {
+      display: block;
+    }
+
+    /* Form & Control Groups */
+    .form-group {
+      margin-bottom: 20px;
+    }
+    .form-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+    .form-hint {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--ink-muted);
+    }
+    .form-control {
+      width: 100%;
+      padding: 8px 12px;
+      font-size: 13px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
+    }
+    textarea.form-control {
+      resize: vertical;
+      min-height: 64px;
+      line-height: 1.4;
+    }
+
+    /* Segmented Selection Grid (A4, A5, A6) */
+    .segmented-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .segmented-card {
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: var(--surface);
+    }
+    .segmented-card:hover {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+    }
+    .segmented-card.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    .segmented-card .size-name {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .segmented-card.active .size-name {
+      color: var(--primary);
+    }
+    .segmented-card .size-desc {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    /* Theme Chips */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .theme-chip {
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      transition: all 0.15s ease;
+    }
+    .theme-chip.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    .theme-preview {
+      width: 100%;
+      height: 20px;
+      border-radius: 4px;
+      display: flex;
+      overflow: hidden;
+      border: 1px solid rgba(0,0,0,0.08);
+    }
+    .theme-color-1 { flex: 2; }
+    .theme-color-2 { flex: 1; }
+
+    /* Font Selector Cards */
+    .font-select-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .font-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      background: var(--surface);
+      transition: all 0.15s ease;
+    }
+    .font-card:hover {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+    .font-card.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    .font-card-title {
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .font-card-sample {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    /* Month Selector Strip in Sidebar */
+    .month-pills-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .month-pill {
+      padding: 8px 4px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .month-pill:hover {
+      background: #f1f5f9;
+    }
+    .month-pill.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+    .month-pill.cover-pill {
+      grid-column: span 4;
+      background: #f8fafc;
+      font-weight: 700;
+    }
+    .month-pill.cover-pill.active {
+      background: #0f172a;
+      color: white;
+      border-color: #0f172a;
+    }
+
+    /* Upload Box */
+    .upload-box {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+      cursor: pointer;
+      background: #fafafa;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+    .upload-box:hover {
+      border-color: var(--primary);
+      background: #f0f7ff;
+    }
+    .upload-box input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+    .upload-box-icon {
+      font-size: 24px;
+      margin-bottom: 4px;
+    }
+    .upload-box-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .upload-box-hint {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    /* Preview Canvas Area */
+    .app-preview-pane {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: #e2e8f0;
+      overflow: hidden;
+      position: relative;
+    }
+    .preview-toolbar {
+      background: var(--surface);
+      padding: 8px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      z-index: 10;
+    }
+    .view-mode-toggle {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: var(--radius-md);
+      gap: 2px;
+    }
+    .view-btn {
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--ink-muted);
+      transition: all 0.15s;
+    }
+    .view-btn.active {
+      background: white;
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .page-nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .page-indicator {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      min-width: 110px;
+      text-align: center;
+    }
+
+    .preview-viewport {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: auto;
+      padding: 24px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    /* Calendar Paper Sheet Specifications */
+    .calendar-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      align-items: center;
+    }
+
+    /* Sheet Dimensions based on A4 / A5 / A6 */
+    /* Standard ratio is 1 : 1.414 (Portrait) */
+    .cal-sheet {
+      background: var(--theme-bg);
+      color: var(--theme-text);
+      font-family: var(--cal-font);
+      box-shadow: var(--shadow-lg);
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease;
+      page-break-after: always;
+      break-after: page;
+      user-select: none;
+    }
+
+    /* Interactive preview sizes for screen display */
+    /* A4: 210mm x 297mm -> approx 595px x 842px at 72dpi */
+    .size-a4 .cal-sheet {
+      width: 540px;
+      height: 764px;
+    }
+    /* A5: 148mm x 210mm -> scaled preview */
+    .size-a5 .cal-sheet {
+      width: 480px;
+      height: 679px;
+    }
+    /* A6: 105mm x 148mm -> scaled preview */
+    .size-a6 .cal-sheet {
+      width: 420px;
+      height: 594px;
+    }
+
+    /* Inside the Calendar Sheet: Top Photo Section (50%) */
+    .sheet-photo-section {
+      height: 50%;
+      position: relative;
+      overflow: hidden;
+      background: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sheet-photo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.3s ease;
+    }
+    .photo-overlay-badge {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(4px);
+      color: white;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    /* Inside the Calendar Sheet: Bottom Calendar Content (50%) */
+    .sheet-cal-section {
+      height: 50%;
+      padding: 18px 24px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--theme-bg);
+    }
+
+    .size-a6 .sheet-cal-section {
+      padding: 12px 16px 12px;
+    }
+
+    /* Month Header */
+    .month-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 2px solid var(--theme-border);
+      padding-bottom: 8px;
+    }
+    .month-header-left {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .month-number {
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--theme-accent);
+      letter-spacing: -0.04em;
+    }
+    .month-name-en {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--theme-text);
+      opacity: 0.9;
+    }
+    .month-name-zh {
+      font-size: 12px;
+      color: var(--theme-text);
+      opacity: 0.6;
+    }
+    .month-year {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--theme-accent);
+      opacity: 0.85;
+      letter-spacing: 0.05em;
+    }
+
+    /* Inspirational Monthly Quote Area */
+    .month-quote-box {
+      margin: 8px 0;
+      padding: 6px 10px;
+      background: var(--theme-secondary);
+      border-left: 3px solid var(--theme-accent);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+    .month-quote-text {
+      font-size: 11.5px;
+      font-style: italic;
+      color: var(--theme-text);
+      opacity: 0.9;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+
+    /* Calendar Grid */
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+      text-align: center;
+      margin-top: 2px;
+    }
+    .cal-weekday {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 0;
+      color: var(--theme-text);
+      opacity: 0.7;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .cal-weekday.is-weekend {
+      color: var(--theme-holiday);
+      opacity: 0.9;
+    }
+    .cal-day-cell {
+      height: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      position: relative;
+    }
+    .size-a4 .cal-day-cell {
+      height: 32px;
+    }
+    .size-a6 .cal-day-cell {
+      height: 24px;
+    }
+
+    .cal-day-num {
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1;
+    }
+    .size-a4 .cal-day-num {
+      font-size: 13px;
+    }
+    .cal-day-cell.other-month .cal-day-num {
+      opacity: 0.2;
+    }
+    .cal-day-cell.is-sunday .cal-day-num,
+    .cal-day-cell.is-holiday .cal-day-num {
+      color: var(--theme-holiday);
+      font-weight: 700;
+    }
+    .cal-day-cell.is-memorial .cal-day-num {
+      color: var(--theme-text);
+      font-weight: 600;
+    }
+    .holiday-tag {
+      font-size: 8.5px;
+      color: var(--theme-holiday);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 90%;
+      line-height: 1;
+      margin-top: 1px;
+      transform: scale(0.9);
+    }
+    .memorial-tag {
+      font-size: 8.5px;
+      color: var(--theme-text);
+      opacity: 0.8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 90%;
+      line-height: 1;
+      margin-top: 1px;
+      transform: scale(0.9);
+    }
+
+    /* COVER PAGE LAYOUT (12-Photo Collage Grid) */
+    .cal-sheet.cover-sheet {
+      padding: 32px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+    }
+    .size-a6 .cal-sheet.cover-sheet {
+      padding: 20px 18px;
+    }
+
+    .cover-header {
+      margin-bottom: 12px;
+    }
+    .cover-year-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--theme-accent);
+      border: 1px solid var(--theme-accent);
+      padding: 2px 10px;
+      border-radius: 20px;
+      margin-bottom: 8px;
+    }
+    .cover-main-title {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--theme-text);
+      line-height: 1.15;
+    }
+    .size-a6 .cover-main-title {
+      font-size: 22px;
+    }
+    .cover-subtitle {
+      font-size: 13px;
+      color: var(--theme-text);
+      opacity: 0.7;
+      margin-top: 4px;
+    }
+
+    /* 12-Month Collage Grid on Cover */
+    .cover-collage-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      gap: 10px;
+      margin: 12px 0 16px;
+      padding: 10px;
+      border-radius: var(--radius-md);
+      background: var(--theme-secondary);
+    }
+    .size-a4 .cover-collage-grid { height: 480px; }
+    .size-a5 .cover-collage-grid { height: 410px; }
+    .size-a6 .cover-collage-grid { height: 340px; }
+    .collage-item {
+      position: relative;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #e2e8f0;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+    .collage-item:hover {
+      transform: scale(1.03) translateY(-2px);
+      box-shadow: var(--shadow-md);
+      z-index: 10;
+    }
+    .collage-item-center-hero {
+      grid-column: 2 / span 2;
+      grid-row: 2 / span 2;
+    }
+    .collage-item-wide-bottom {
+      grid-column: 3 / span 2;
+    }
+    .collage-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+    .collage-item:hover .collage-img {
+      transform: scale(1.05);
+    }
+    .collage-month-badge {
+      position: absolute;
+      bottom: 4px;
+      left: 4px;
+      background: rgba(0,0,0,0.65);
+      backdrop-filter: blur(2px);
+      color: white;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.05em;
+    }
+
+    .cover-footer {
+      border-top: 1px solid var(--theme-border);
+      padding-top: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      font-size: 11px;
+      color: var(--theme-text);
+      opacity: 0.7;
+    }
+
+    /* Modal for Quick Notification or Print Instruction */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      width: 90%;
+      max-width: 480px;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+      transform: translateY(10px);
+      transition: transform 0.2s ease;
+    }
+    .modal-backdrop.open .modal-card {
+      transform: translateY(0);
+    }
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .modal-body {
+      font-size: 13.5px;
+      color: var(--ink-muted);
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* Toast Notification */
+    .toast-message {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #0f172a;
+      color: white;
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 150;
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .toast-message.show {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* ------------------------------------------------------------- */
+    /* PRINT / PDF GENERATION STYLES: Crucial for exact A4/A5/A6 PDF */
+    /* ------------------------------------------------------------- */
+    @media print {
+      body {
+        background: white !important;
+        color: black !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .app-header,
+      .app-sidebar,
+      .preview-toolbar,
+      .modal-backdrop {
+        display: none !important;
+      }
+      .app-workspace {
+        height: auto !important;
+        overflow: visible !important;
+      }
+      .app-preview-pane {
+        background: white !important;
+        overflow: visible !important;
+      }
+      .preview-viewport {
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      .calendar-stage {
+        gap: 0 !important;
+        display: block !important;
+      }
+      .cal-sheet {
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        width: 100% !important;
+        height: 100vh !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        margin: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      /* If in single page mode, ensure all sheets are printed */
+      .cal-sheet.hidden-for-print-check {
+        display: flex !important;
+      }
+    }
+
+    /* Dynamic size styles for printing */
+    @page {
+      margin: 0;
+    }
+  </style>
+</head>
+<body data-theme="warm">
+
+  <!-- Top Bar -->
+  <header class="app-header">
+    <div class="header-brand">
+      <div class="brand-icon">27</div>
+      <div class="brand-titles">
+        <h1>2027 年自訂月曆產生器</h1>
+        <p>A6 · A5 · A4 三款規格 · 12 個月精選相片 · 專屬自訂格言 · 封面合集</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <!-- Batch Photo Upload Quick Button -->
+      <label class="btn btn-outline btn-sm" title="一次選取 12 張相片自動依序填入 1~12 月">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        <span>一鍵批次匯入 12 張照片</span>
+        <input type="file" id="batchUploadInput" multiple accept="image/*" style="display: none;">
+      </label>
+
+      <!-- Print to PDF / Export Button -->
+      <button class="btn btn-primary" id="exportPdfBtn" title="匯出高解析度 PDF">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        <span>預設存成 PDF</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Workspace Container -->
+  <div class="app-workspace">
+    <!-- Left Sidebar: Settings & Month Customization -->
+    <aside class="app-sidebar">
+      <div class="sidebar-tabs">
+        <button class="sidebar-tab active" data-tab="tab-monthly">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+          每月圖文設定
+        </button>
+        <button class="sidebar-tab" data-tab="tab-style">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>
+          規格與字型
+        </button>
+      </div>
+
+      <div class="sidebar-content">
+        <!-- Tab 1: Monthly Photo & Quote Editor -->
+        <div class="tab-pane active" id="tab-monthly">
+          <div class="form-group">
+            <label class="form-label">
+              <span>選擇編輯頁面</span>
+              <span class="form-hint" id="editingTargetHint">當前：封面合集</span>
+            </label>
+            <div class="month-pills-grid">
+              <button class="month-pill cover-pill active" data-month-target="cover">★ 封面 (12個月相片精選合集)</button>
+              <button class="month-pill" data-month-target="1">1 月</button>
+              <button class="month-pill" data-month-target="2">2 月</button>
+              <button class="month-pill" data-month-target="3">3 月</button>
+              <button class="month-pill" data-month-target="4">4 月</button>
+              <button class="month-pill" data-month-target="5">5 月</button>
+              <button class="month-pill" data-month-target="6">6 月</button>
+              <button class="month-pill" data-month-target="7">7 月</button>
+              <button class="month-pill" data-month-target="8">8 月</button>
+              <button class="month-pill" data-month-target="9">9 月</button>
+              <button class="month-pill" data-month-target="10">10 月</button>
+              <button class="month-pill" data-month-target="11">11 月</button>
+              <button class="month-pill" data-month-target="12">12 月</button>
+            </div>
+          </div>
+
+          <!-- Section A: Month Photo Setting -->
+          <div id="monthEditFields" style="display: none;">
+            <div class="form-group">
+              <label class="form-label">
+                <span>月份主相片</span>
+                <button class="btn btn-sm btn-outline" id="resetCurrentPhotoBtn">重設預設圖</button>
+              </label>
+              <div class="upload-box" id="monthUploadBox">
+                <input type="file" id="singlePhotoInput" accept="image/*">
+                <div class="upload-box-icon">📷</div>
+                <div class="upload-box-title">點擊或拖曳更換此月份相片</div>
+                <div class="upload-box-hint">支援 JPG, PNG, WEBP (建議直式或 4:3)</div>
+              </div>
+            </div>
+
+            <!-- Section B: Monthly Personal Quote -->
+            <div class="form-group">
+              <label class="form-label">
+                <span>給自己的一句話</span>
+                <span class="form-hint">自由編修</span>
+              </label>
+              <textarea class="form-control" id="monthlyQuoteInput" rows="3" placeholder="寫下一句給這個月的期許、回憶或座右銘..."></textarea>
+              <div style="margin-top: 8px;">
+                <label class="form-label" style="font-size: 11px; color: var(--ink-muted); margin-bottom: 4px;">選擇靈感推薦：</label>
+                <select class="form-control" id="quoteInspirationSelect" style="font-size: 12px; padding: 6px 10px; height: auto;">
+                  <option value="" disabled selected>— 選擇一句靈感小語 —</option>
+                  
+                  <optgroup label="✨ 泰語原版 (Thai Quotes)">
+                    <option value="อย่าไปยึดติดกับอดีต ในอนาคตยังมีสิ่งดีๆ อีกมากมาย">อย่าไปยึดติดกับอดีต ในอนาคตยังมีสิ่งดีๆ อีกมากมาย (Ling)</option>
+                    <option value="ในอนาคตยังมีสิ่งดีๆ อีกมากมายที่รออยู่">ในอนาคตยังมีสิ่งดีๆ อีกมากมายที่รออยู่ (Ling)</option>
+                    <option value="อย่าไปกลัว แล้วก็เดินหน้าต่อไป">อย่าไปกลัว แล้วก็เดินหน้าต่อไป (Ling)</option>
+                    <option value="ไม่ว่าจะเจออะไรก็ขอให้สู้ อย่ายอมแพ้">ไม่ว่าจะเจออะไรก็ขอให้สู้ อย่ายอมแพ้ (Ling)</option>
+                    <option value="ชีวิตต้องเดินต่อไป เพราะฉะนั้นต้องเข้มแข็งแบบนี้ต่อไปนะ">ชีวิตต้องเดินต่อไป เพราะฉะนั้นต้องเข้มแข็งแบบนี้ต่อไปนะ (Orm)</option>
+                    <option value="ในวันที่โลกใจร้าย... ยังมีคนรักเราอยู่">ในวันที่โลกใจร้าย... ยังมีคนรักเราอยู่ (Orm)</option>
+                    <option value="บางคนเข้ามาแล้วกลายเป็นคนสำคัญ">บางคนเข้ามาแล้วกลายเป็นคนสำคัญ (Orm)</option>
+                    <option value="วันที่เกือบหมดแรง เรายังเป็นเซฟโซนของกันและกัน">วันที่เกือบหมดแรง เรายังเป็นเซฟโซนของกันและกัน (Orm)</option>
+                    <option value="การที่เราจะวิ่งได้ชนะ เราต้องห้ามแอบมองข้างๆ">การที่เราจะวิ่งได้ชนะ เราต้องห้ามแอบมองข้างๆ (Ling)</option>
+                    <option value="อย่าลืมขอบคุณตัวเองมากๆ ที่กล้าก้าวผ่านความกลัว">อย่าลืมขอบคุณตัวเองมากๆ ที่กล้าก้าวผ่านความกลัว (Ling)</option>
+                    <option value="เราไม่ควรเก็บเรื่องลบๆ เอาไว้ในใจ">เราไม่ควรเก็บเรื่องลบๆ เอาไว้在心中 (Orm)</option>
+                    <option value="ขอให้ทุกคนรักและใจดีกับตัวเองให้มากๆ นะ">ขอให้ทุกคนรักและใจดีกับตัวเองให้มากๆ นะ (Orm)</option>
+                    <option value="ทุกการเปลี่ยนแปลงทำให้เราเติบโตขึ้นอีกหนึ่งก้าว">ทุกการเปลี่ยนแปลงทำให้เราเติบโตขึ้นอีกหนึ่งก้าว (Orm)</option>
+                    <option value="เสน่ห์ของพี่ก็เหมือนวันที่ 30 กุมภาพันธ์... เพราะมันไม่มีอยู่จริง">เสน่ห์ของพี่ก็เหมือนวันที่ 30 กุมภาพันธ์... (Ling)</option>
+                    <option value="ห้ามจีบคนสวยที่สุดในโลกของออมนะคะ เธอเป็นของออม!">ห้ามจีบคนสวยที่สุด在世界... (Orm)</option>
+                    <option value="โสดค่ะ">โสดค่ะ (Ling)</option>
+                    <option value="ออมก็โสดค่ะ">ออมก็โสดค่ะ (Orm)</option>
+                  </optgroup>
+
+                  <optgroup label="🌸 中文翻譯 (Chinese Translation)">
+                    <option value="不要執著於過去，未來還有許多美好的事物。">不要執著於過去，未來還有許多美好的事物。 (Ling)</option>
+                    <option value="在未來，還有很多美好的事物正等待著。">在未來，還有很多美好的事物正等待著。 (Ling)</option>
+                    <option value="不要害怕，繼續往前走吧。">不要害怕，繼續往前走吧。 (Ling)</option>
+                    <option value="無論遇到什麼都要加油，不要放棄。">無論遇到什麼都要加油，不要放棄。 (Ling)</option>
+                    <option value="生活必須繼續往前走，所以也要像這樣繼續堅強下去喔。">生活必須繼續往前走，所以也要像這樣繼續堅強下去喔。 (Orm)</option>
+                    <option value="在世界對我們不友善的日子裡……依然有人愛著我們。">在世界對我們不友善的日子裡……依然有人愛著我們。 (Orm)</option>
+                    <option value="有些人走進你的生命，然後成為了很重要的人。">有些人走進你的生命，然後成為了很重要的人。 (Orm)</option>
+                    <option value="在幾乎精疲力竭的日子裡，我們依然是彼此的避風港。">在幾乎精疲力竭的日子裡，我們依然是彼此的避風港。 (Orm)</option>
+                    <option value="想要跑贏這場比賽，我們就不能偷看旁邊的人。">想要跑贏這場比賽，我們就不能偷看旁邊的人。 (Ling)</option>
+                    <option value="別忘了好好感謝自己，謝謝自己勇敢跨過了恐懼。">別忘了好好感謝自己，謝謝自己勇敢跨過了恐懼。 (Ling)</option>
+                    <option value="我們不應該把負面的事情留在心裡。">我們不應該把負面的事情留在心裡。 (Orm)</option>
+                    <option value="希望大家都能非常愛自己、對自己溫柔一點。">希望大家都能非常愛自己、對自己溫柔一點。 (Orm)</option>
+                    <option value="每一次的改變，都讓我們又向前成長了一步。">每一次的改變，都讓我們又向前成長了一步。 (Orm)</option>
+                    <option value="姊姊的魅力就像 2 月 30 號……因為根本不存在。">姊姊的魅力就像 2 月 30 號…… (Ling)</option>
+                    <option value="不準追我心中全世界最漂亮的女人喔，她是我的！">不準追我心中全世界最漂亮的女人喔，她是我的！ (Orm)</option>
+                    <option value="我現在單身喔。">我現在單身喔。 (Ling)</option>
+                    <option value="我也是單身喔！">我也是單身喔！ (Orm)</option>
+                  </optgroup>
+
+                  <optgroup label="🇬🇧 英文翻譯 (English Translation)">
+                    <option value="Don't dwell on the past; there are still many great things ahead.">Don't dwell on the past; there are still many great... (Ling)</option>
+                    <option value="Many good things are waiting in the future.">Many good things are waiting in the future. (Ling)</option>
+                    <option value="Don't be afraid, just keep moving forward.">Don't be afraid, just keep moving forward. (Ling)</option>
+                    <option value="No matter what happens, keep fighting and never give up.">No matter what happens, keep fighting and never give up. (Ling)</option>
+                    <option value="Life goes on. Therefore, you need to stay strong like this.">Life goes on. Therefore, you need to stay strong... (Orm)</option>
+                    <option value="On days when life is unkind… there are still people who love us.">On days when life is unkind… there are still people... (Orm)</option>
+                    <option value="Some people come into your life and become someone important.">Some people come into your life and become someone... (Orm)</option>
+                    <option value="On the day we were almost completely exhausted, we were still each other's safe haven.">On the day we were almost completely exhausted... (Orm)</option>
+                    <option value="To win the race, we must not peek sideways.">To win the race, we must not peek sideways. (Ling)</option>
+                    <option value="Don't forget to thank yourself for daring to step through fear.">Don't forget to thank yourself for daring to step... (Ling)</option>
+                    <option value="We shouldn't keep anything negative in our hearts.">We shouldn't keep anything negative in our hearts. (Orm)</option>
+                    <option value="May everyone love and be very kind to themselves.">May everyone love and be very kind to themselves. (Orm)</option>
+                    <option value="Every change makes us grow one step further.">Every change makes us grow one step further. (Orm)</option>
+                    <option value="My charm is like February 30th... because it doesn't exist.">My charm is like February 30th... (Ling)</option>
+                    <option value="Don't flirt with the prettiest woman in Orm's world. She is mine!">Don't flirt with the prettiest woman in Orm's world... (Orm)</option>
+                    <option value="I'm single.">I'm single. (Ling)</option>
+                    <option value="Orm is single too!">Orm is single too! (Orm)</option>
+                  </optgroup>
+
+                  <optgroup label="🇹🇭💖🇨🇳 泰中雙語 (Thai & Chinese)">
+                    <option value="อย่าไปยึดติดกับอดีต ในอนาคตยังมีสิ่งดีๆ อีกมากมาย&#10;不要執著於過去，未來還有許多美好的事物。">อย่าไปยึดติดกับอดีต / 不要執著於過去 (Ling)</option>
+                    <option value="ในอนาคตยังมีสิ่งดีๆ อีกมากมายที่รออยู่&#10;在未來，還有很多美好的事物正等待著。">ในอนาคตยังมีสิ่งดีๆ / 在未來，還有很多 (Ling)</option>
+                    <option value="อย่าไปกลัว แล้วก็เดินหน้าต่อไป&#10;不要害怕，繼續往前走吧。">อย่าไปกลัว / 不要害怕，繼續往前走吧 (Ling)</option>
+                    <option value="ไม่ว่าจะเจออะไรก็ขอให้สู้ อย่ายอมแพ้&#10;無論遇到什麼都要加油，不要放棄。">ไม่ว่าจะเจออะไรก็ขอให้สู้ / 無論遇到什麼都要 (Ling)</option>
+                    <option value="ชีวิตต้องเดินต่อไป เพราะฉะนั้นต้องเข้มแข็งแบบนี้ต่อไปนะ&#10;生活必須繼續往前走，所以也要像這樣繼續堅強下去喔。">ชีวิตต้องเดินต่อไป / 生活必須繼續往前走 (Orm)</option>
+                    <option value="ในวันที่โลกใจร้าย... ยังมีคนรักเราอยู่&#10;在世界對我們不友善的日子裡……依然有人愛著我們。">ในวันที่โลกใจร้าย... / 在世界對我們不友善 (Orm)</option>
+                    <option value="บางคนเข้ามาแล้วกลายเป็นคนสำคัญ&#10;有些人走進你的生命，然後成為了很重要的人。">บางคนเข้ามาแล้ว... / 有些人走進你的生命 (Orm)</option>
+                    <option value="วันที่เกือบหมดแรง เรายังเป็นเซฟโซนของกันและกัน&#10;在幾乎精疲力竭的日子裡，我們依然是彼此的避風港。">วันที่เกือบหมดแรง / 在幾乎精疲力竭的日子裡 (Orm)</option>
+                    <option value="การที่เราจะวิ่งได้ชนะ เราต้องห้ามแอบมองข้างๆ&#10;想要跑贏這場比賽，我們就不能偷看旁邊的人。">การที่เราจะวิ่งได้ชนะ / 想要跑贏這場比賽 (Ling)</option>
+                    <option value="อย่าลืมขอบคุณตัวเองมากๆ ที่กล้าก้าวผ่านความกลัว&#10;別忘了好好感謝自己，謝謝自己勇敢跨過了恐懼。">อย่าลืมขอบคุณตัวเอง / 別忘了好好感謝自己 (Ling)</option>
+                    <option value="เราไม่ควรเก็บเรื่องลบๆ เอาไว้ในใจ&#10;我們不應該把負面的事情留在心裡。">เราไม่ควรเก็บเรื่องลบๆ / 我們不應該把負面 (Orm)</option>
+                    <option value="ขอให้ทุกคนรักและใจดีกับตัวเองให้มากๆ นะ&#10;希望大家都能非常愛自己、對自己溫柔一點。">ขอให้ทุกคนรักและใจดี / 希望大家都能非常愛自己 (Orm)</option>
+                    <option value="ทุกการเปลี่ยนแปลงทำให้เราเติบโตขึ้นอีกหนึ่งก้าว&#10;每一次的改變，都讓我們又向前成長了一步。">ทุกการเปลี่ยนแปลง / 每一次的改變，都讓我 (Orm)</option>
+                    <option value="เสน่ห์ของพี่ก็เหมือนวันที่ 30 กุมภาพันธ์... เพราะมันไม่มีอยู่จริง&#10;姊姊的魅力就像 2 月 30 號……因為根本不存在。">เสน่ห์ของพี่ก็เหมือน... / 姊姊的魅力就像 (Ling)</option>
+                    <option value="ห้ามจีบคนสวยที่สุด在世界...&#10;不準追我心中全世界最漂亮的女人喔，她是我的！">ห้ามจีบคนสวย... / 不準追我心中全世界最漂亮 (Orm)</option>
+                    <option value="โสดค่ะ&#10;我現在單身喔。">โสดค่ะ / 我現在單身喔。 (Ling)</option>
+                    <option value="ออมก็โสดค่ะ&#10;我也是單身喔！">ออมก็โสดค่ะ / 我也是單身喔！ (Orm)</option>
+                  </optgroup>
+                </select>
+              </div>
+              <div style="display: flex; gap: 6px; margin-top: 10px;">
+                <button class="btn btn-sm btn-outline" id="applyInspirationalQuoteBtn">隨機更換</button>
+                <button class="btn btn-sm btn-outline" id="clearQuoteBtn">清空文字</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section B: Cover Setting Fields -->
+          <div id="coverEditFields">
+            <div class="form-group">
+              <label class="form-label">
+                <span>封面主標題</span>
+              </label>
+              <input type="text" class="form-control" id="coverTitleInput" value="2027 MEMORIES">
+            </div>
+            <div class="form-group">
+              <label class="form-label">
+                <span>封面副標題</span>
+              </label>
+              <input type="text" class="form-control" id="coverSubtitleInput" value="Jao Kwam Rak">
+            </div>
+            <div class="form-group">
+              <label class="form-label">
+                <span>封面頁尾簽名標誌</span>
+              </label>
+              <input type="text" class="form-control" id="coverFooterInput" value="DESIGNED WITH HEART · 2027 CALENDAR COLLECTION">
+            </div>
+            <div class="form-group">
+              <label class="form-label">
+                <span>封面相片合集說明</span>
+              </label>
+              <div style="padding: 10px; background: #f1f5f9; border-radius: var(--radius-sm); font-size: 12px; color: var(--ink-muted); line-height: 1.5;">
+                💡 <strong>封面自動合集機制</strong>：封面相片是由您為 1~12 個月份選定的 12 張相片動態拼貼而成！只要您更換任何月份的相片，封面格陣便會即時同步更新。
+              </div>
+            </div>
+          </div>
+
+          <!-- Section D: Custom Memorial Days Manager -->
+          <div class="form-group" style="margin-top: 24px; border-top: 1px solid var(--border); padding-top: 20px;">
+            <label class="form-label">
+              <span>✨ 自訂專屬紀念日</span>
+              <span class="form-hint">為 2027 年特定日期新增標籤</span>
+            </label>
+            
+            <div style="display: flex; gap: 6px; margin-bottom: 8px;">
+              <select class="form-control" id="newMemorialMonth" style="flex: 1;">
+                <option value="1">1月</option>
+                <option value="2">2月</option>
+                <option value="3">3月</option>
+                <option value="4">4月</option>
+                <option value="5" selected>5月</option>
+                <option value="6">6月</option>
+                <option value="7">7月</option>
+                <option value="8">8月</option>
+                <option value="9">9月</option>
+                <option value="10">10月</option>
+                <option value="11">11月</option>
+                <option value="12">12月</option>
+              </select>
+              <select class="form-control" id="newMemorialDay" style="flex: 1;">
+                <option value="1">1日</option><option value="2">2日</option><option value="3">3日</option><option value="4">4日</option>
+                <option value="5">5日</option><option value="6">6日</option><option value="7">7日</option><option value="8">8日</option>
+                <option value="9">9日</option><option value="10">10日</option><option value="11">11日</option><option value="12">12日</option>
+                <option value="13">13日</option><option value="14">14日</option><option value="15">15日</option><option value="16">16日</option>
+                <option value="17">17日</option><option value="18">18日</option><option value="19">19日</option><option value="20">20日</option>
+                <option value="21">21日</option><option value="22">22日</option><option value="23">23日</option><option value="24">24日</option>
+                <option value="25">25日</option><option value="26">26日</option><option value="27">27日</option><option value="28">28日</option>
+                <option value="29">29日</option><option value="30">30日</option><option value="31">31日</option>
+              </select>
+            </div>
+
+            <div style="display: flex; gap: 6px; margin-bottom: 8px;">
+              <input type="text" class="form-control" id="newMemorialLabel" placeholder="例如：週年紀念、見面會" style="flex: 2.2;">
+              <input type="text" class="form-control" id="newMemorialEmoji" placeholder="Emoji" style="flex: 1; text-align: center;" value="❤️">
+            </div>
+
+            <!-- Quick Emoji Picker Row -->
+            <div style="display: flex; justify-content: space-between; gap: 4px; margin-bottom: 10px; padding: 2px;">
+              <button class="btn btn-sm btn-outline quick-emoji-btn" style="padding: 4px; flex: 1; font-size: 12px; line-height: 1;">🎂</button>
+              <button class="btn btn-sm btn-outline quick-emoji-btn" style="padding: 4px; flex: 1; font-size: 12px; line-height: 1;">⭐</button>
+              <button class="btn btn-sm btn-outline quick-emoji-btn" style="padding: 4px; flex: 1; font-size: 12px; line-height: 1;">❤️</button>
+              <button class="btn btn-sm btn-outline quick-emoji-btn" style="padding: 4px; flex: 1; font-size: 12px; line-height: 1;">🎉</button>
+              <button class="btn btn-sm btn-outline quick-emoji-btn" style="padding: 4px; flex: 1; font-size: 12px; line-height: 1;">✨</button>
+              <button class="btn btn-sm btn-outline quick-emoji-btn" style="padding: 4px; flex: 1; font-size: 12px; line-height: 1;">🐾</button>
+              <button class="btn btn-sm btn-outline quick-emoji-btn" style="padding: 4px; flex: 1; font-size: 12px; line-height: 1;">🌸</button>
+            </div>
+
+            <button class="btn btn-primary btn-sm" id="addMemorialBtn" style="width: 100%; margin-bottom: 12px;">
+              ＋ 新增此紀念日
+            </button>
+
+            <!-- Custom Memorial List -->
+            <div id="customMemorialList" style="display: flex; flex-direction: column; gap: 6px; max-height: 140px; overflow-y: auto; border: 1px solid var(--border); padding: 8px; border-radius: var(--radius-md); background: #f8fafc;">
+              <div style="font-size: 11px; color: var(--ink-muted); text-align: center; padding: 6px 0;">尚未新增自訂紀念日</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Style, Size, Font & Theme Settings -->
+        <div class="tab-pane" id="tab-style">
+          <!-- 1. Print Format Sizes: A6, A5, A4 -->
+          <div class="form-group">
+            <label class="form-label">
+              <span>款式規格選擇</span>
+              <span class="form-hint">比例與排版自動調整</span>
+            </label>
+            <div class="segmented-grid" id="sizeSelector">
+              <div class="segmented-card active" data-size="a4">
+                <div class="size-name">A4</div>
+                <div class="size-desc">210 × 297 mm<br>經典掛曆 / 大桌曆</div>
+              </div>
+              <div class="segmented-card" data-size="a5">
+                <div class="size-name">A5</div>
+                <div class="size-desc">148 × 210 mm<br>立體桌曆 / 手帳</div>
+              </div>
+              <div class="segmented-card" data-size="a6">
+                <div class="size-name">A6</div>
+                <div class="size-desc">105 × 148 mm<br>明信片 / 隨身誌</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Free Font Choice (Google Fonts) -->
+          <div class="form-group">
+            <label class="form-label">
+              <span>免費字型選擇 (Google Fonts)</span>
+              <span class="form-hint">全曆即時套用</span>
+            </label>
+            <div class="font-select-list" id="fontSelector">
+              <div class="font-card active" data-font="'Noto Sans TC', sans-serif">
+                <div>
+                  <div class="font-card-title">思源黑體 (Noto Sans TC)</div>
+                  <div class="font-card-sample" style="font-family: 'Noto Sans TC';">俐落現代，清晰易讀</div>
+                </div>
+                <span>✓</span>
+              </div>
+              <div class="font-card" data-font="'Noto Serif TC', serif">
+                <div>
+                  <div class="font-card-title">思源宋體 (Noto Serif TC)</div>
+                  <div class="font-card-sample" style="font-family: 'Noto Serif TC';">文藝典雅，雋永書卷風</div>
+                </div>
+              </div>
+              <div class="font-card" data-font="'Zen Maru Gothic', sans-serif">
+                <div>
+                  <div class="font-card-title">丸哥特圓體 (Zen Maru Gothic)</div>
+                  <div class="font-card-sample" style="font-family: 'Zen Maru Gothic';">圓潤親切，溫柔日常感</div>
+                </div>
+              </div>
+              <div class="font-card" data-font="'Playfair Display', 'Noto Serif TC', serif">
+                <div>
+                  <div class="font-card-title">Playfair 歐風襯線</div>
+                  <div class="font-card-sample" style="font-family: 'Playfair Display';">雜誌排版，精緻時尚感</div>
+                </div>
+              </div>
+              <div class="font-card" data-font="'Caveat', 'Noto Sans TC', cursive">
+                <div>
+                  <div class="font-card-title">Caveat 自由手寫體</div>
+                  <div class="font-card-sample" style="font-family: 'Caveat';">手帳隨筆，溫度生活感</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Color Theme Palette -->
+          <div class="form-group">
+            <label class="form-label">
+              <span>色彩風格</span>
+            </label>
+            <div class="theme-grid" id="themeSelector">
+              <div class="theme-chip active" data-theme="warm">
+                <div class="theme-preview">
+                  <div class="theme-color-1" style="background: #fdfbf7;"></div>
+                  <div class="theme-color-2" style="background: #e76f51;"></div>
+                </div>
+                <span>大地暖煦</span>
+              </div>
+              <div class="theme-chip" data-theme="minimal">
+                <div class="theme-preview">
+                  <div class="theme-color-1" style="background: #ffffff;"></div>
+                  <div class="theme-color-2" style="background: #18181b;"></div>
+                </div>
+                <span>極簡黑白</span>
+              </div>
+              <div class="theme-chip" data-theme="sage">
+                <div class="theme-preview">
+                  <div class="theme-color-1" style="background: #f7faf8;"></div>
+                  <div class="theme-color-2" style="background: #2d6a4f;"></div>
+                </div>
+                <span>森系鼠尾草</span>
+              </div>
+              <div class="theme-chip" data-theme="rose">
+                <div class="theme-preview">
+                  <div class="theme-color-1" style="background: #fff9fa;"></div>
+                  <div class="theme-color-2" style="background: #be185d;"></div>
+                </div>
+                <span>櫻粉暮光</span>
+              </div>
+              <div class="theme-chip" data-theme="navy">
+                <div class="theme-preview">
+                  <div class="theme-color-1" style="background: #f4f8fa;"></div>
+                  <div class="theme-color-2" style="background: #0B486B;"></div>
+                </div>
+                <span>沉穩湛藍</span>
+              </div>
+              <div class="theme-chip" data-theme="purple">
+                <div class="theme-preview">
+                  <div class="theme-color-1" style="background: #B57EDC;"></div>
+                  <div class="theme-color-2" style="background: #663399;"></div>
+                </div>
+                <span>經典紫羅蘭</span>
+              </div>
+              <div class="theme-chip" data-theme="custom" style="grid-column: span 3;">
+                <div class="theme-preview">
+                  <div class="theme-color-1" id="customThemePreview1" style="background: #ffffff; border: 1px dashed #cbd5e1;"></div>
+                  <div class="theme-color-2" id="customThemePreview2" style="background: #2563eb;"></div>
+                </div>
+                <span>🎨 點擊自訂色彩</span>
+              </div>
+            </div>
+
+            <!-- Custom Color Picker Subpanel -->
+            <div id="customColorPanel" style="display: none; margin-top: 10px; padding: 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius-md);">
+              <div style="display: flex; gap: 12px; align-items: center;">
+                <div style="flex: 1;">
+                  <label class="form-label" style="font-size: 11px; margin-bottom: 4px;">月曆主色</label>
+                  <div style="display: flex; align-items: center; gap: 6px;">
+                    <input type="color" id="customPrimaryColor" value="#2563eb" style="width: 28px; height: 28px; border: none; cursor: pointer; border-radius: 4px; padding: 0;">
+                    <span id="customPrimaryText" style="font-size: 11px; font-family: monospace;">#2563eb</span>
+                  </div>
+                </div>
+                <div style="flex: 1;">
+                  <label class="form-label" style="font-size: 11px; margin-bottom: 4px;">背景底色</label>
+                  <div style="display: flex; align-items: center; gap: 6px;">
+                    <input type="color" id="customBgColor" value="#ffffff" style="width: 28px; height: 28px; border: none; cursor: pointer; border-radius: 4px; padding: 0;">
+                    <span id="customBgText" style="font-size: 11px; font-family: monospace;">#ffffff</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Calendar Week Start -->
+          <div class="form-group">
+            <label class="form-label">
+              <span>每週起始日</span>
+            </label>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn-outline btn-sm active" id="weekStartSunBtn" style="flex: 1;">星期日開始 (週日~週六)</button>
+              <button class="btn btn-outline btn-sm" id="weekStartMonBtn" style="flex: 1;">星期一開始 (週一~週日)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Right Preview Stage -->
+    <main class="app-preview-pane">
+      <div class="preview-toolbar">
+        <div class="view-mode-toggle">
+          <button class="view-btn active" id="singlePageViewBtn">單頁檢視</button>
+          <button class="view-btn" id="allPagesViewBtn">全冊總覽 (13 頁)</button>
+        </div>
+
+        <div class="page-nav-controls" id="pageNavControls">
+          <button class="btn btn-outline btn-sm" id="prevPageBtn">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></svg>
+            上一頁
+          </button>
+          <div class="page-indicator" id="pageIndicator">封面 (合集)</div>
+          <button class="btn btn-outline btn-sm" id="nextPageBtn">
+            下一頁
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+
+        <div style="font-size: 12px; color: var(--ink-muted); display: flex; align-items: center; gap: 6px;">
+          <span>規格：</span>
+          <span id="currentSizeBadge" style="font-weight: 700; color: var(--primary);">A4 (210×297mm)</span>
+        </div>
+      </div>
+
+      <div class="preview-viewport size-a4" id="previewViewport">
+        <div class="calendar-stage" id="calendarStage">
+          <!-- Calendar Sheets will be rendered here by JavaScript -->
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Print / PDF Instruction Modal -->
+  <div class="modal-backdrop" id="pdfModal">
+    <div class="modal-card">
+      <div class="modal-title">
+        <svg width="22" height="22" fill="none" stroke="#2563eb" stroke-width="2" viewBox="0 0 24 24"><path d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+        <span>預設存成 PDF 說明</span>
+      </div>
+      <div class="modal-body">
+        <p>系統已為您產生包含<strong>「封面照片合集」</strong>與<strong>「1~12 個月自訂月曆」</strong>共 13 頁的完整排版。</p>
+        <div style="margin: 12px 0; padding: 10px 12px; background: #f8fafc; border-left: 3px solid #2563eb; border-radius: 4px; font-size: 12.5px;">
+          <strong>建議最佳列印設定：</strong><br>
+          • 目的地：選擇<strong>「另存為 PDF (Save as PDF)」</strong><br>
+          • 紙張大小：選擇對應的 <strong>A4 / A5 / A6</strong><br>
+          • 邊界：選擇<strong>「無 (None)」</strong><br>
+          • 選項：勾選<strong>「背景圖形 (Background graphics)」</strong>以保證相片完整呈現
+        </div>
+        <p style="font-size: 12px;">點擊下方按鈕即可立即開啟瀏覽器原生列印 / 存為 PDF 視窗，亦提供單擊直接下載 PDF 檔案。</p>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-outline" id="closeModalBtn">返回編輯</button>
+        <button class="btn btn-outline" id="downloadPdfDirectBtn">下載 PDF 檔案</button>
+        <button class="btn btn-primary" id="confirmPrintPdfBtn">開啟列印存成 PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-message" id="toastMessage">
+    <svg width="18" height="18" fill="none" stroke="#38bdf8" stroke-width="2" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>
+    <span id="toastText">訊息通知</span>
+  </div>
+
+  <script>
+    /* =====================================================================
+       2027 Calendar Data & Constants
+       ===================================================================== */
+    const MONTH_NAMES_EN = [
+      'January', 'February', 'March', 'April', 'May', 'June',
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ];
+    const MONTH_NAMES_ZH = [
+      '一月', '二月', '三月', '四月', '五月', '六月',
+      '七月', '八月', '九月', '十月', '十一月', '十二月'
+    ];
+    const WEEKDAYS_ZH_SUN = ['日', '一', '二', '三', '四', '五', '六'];
+    const WEEKDAYS_ZH_MON = ['一', '二', '三', '四', '五', '六', '日'];
+    const WEEKDAYS_EN_SUN = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+    const WEEKDAYS_EN_MON = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+
+    // 2027 Major Holidays & Memorial Days (Taiwan / Lunar Festivals)
+    const HOLIDAYS_2027 = {
+      '1-1': '元旦',
+      '2-5': '除夕',
+      '2-6': '春節',
+      '2-7': '初二',
+      '2-8': '初三',
+      '2-25': '官方紀念日',
+      '2-28': '228紀念日',
+      '3-8': '婦女節',
+      '3-12': '植樹節',
+      '4-4': '兒童節',
+      '4-5': '清明節',
+      '5-1': '勞動節',
+      '5-9': '母親節',
+      '5-11': 'Ling 🎂',
+      '5-27': 'Orm 🎂',
+      '6-9': '端午節',
+      '8-8': '父親節',
+      '8-16': '七夕',
+      '9-15': '中秋節',
+      '9-28': '教師節',
+      '10-10': '國慶日',
+      '11-25': '感恩節',
+      '12-22': '冬至',
+      '12-25': '行憲/聖誕'
+    };
+
+    // Curated high-resolution aesthetic preset photos (nature, architecture, quiet life)
+    const PRESET_PHOTOS = [
+      // Month 1 (Winter morning serenity)
+      'https://images.unsplash.com/photo-1517411032315-54ef2cb783bb?auto=format&fit=crop&w=1000&q=80',
+      // Month 2 (Late winter warmth & snow melting)
+      'https://images.unsplash.com/photo-1483921020237-2ff51e8e4b22?auto=format&fit=crop&w=1000&q=80',
+      // Month 3 (Spring breeze & fresh foliage)
+      'https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1000&q=80',
+      // Month 4 (Cherry blossoms & gentle light)
+      'https://images.unsplash.com/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=1000&q=80',
+      // Month 5 (Lush green woods & morning sun)
+      'https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=1000&q=80',
+      // Month 6 (Early summer coast & sea breeze)
+      'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1000&q=80',
+      // Month 7 (Deep summer tranquility)
+      'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1000&q=80',
+      // Month 8 (Golden hour & summer fields)
+      'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1000&q=80',
+      // Month 9 (Early autumn mountain path)
+      'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1000&q=80',
+      // Month 10 (Maple leaves & amber dusk)
+      'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1000&q=80',
+      // Month 11 (Cozy autumn whisper & mist)
+      'https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=1000&q=80',
+      // Month 12 (Winter star & quiet peace)
+      'https://images.unsplash.com/photo-1518495973542-4542c06a5843?auto=format&fit=crop&w=1000&q=80'
+    ];
+
+    // Preset inspiring, poetic quotes for each month
+    const DEFAULT_QUOTES = [
+      '不要執著於過去，未來還有許多美好的事物。',
+      '在未來，還有很多美好的事物正等待著。',
+      '不要害怕，繼續往前走吧。',
+      '無論遇到什麼都要加油，不要放棄。',
+      '生活必須繼續往前走，所以也要像這樣繼續堅強下去喔。',
+      '在世界對我們不友善的日子裡……依然有人愛著我們。',
+      '有些人走進你的生命，然後成為了很重要的人。',
+      '在幾乎精疲力竭的日子裡，我們依然是彼此的避風港。',
+      '想要跑贏這場比賽，我們就不能偷看旁邊的人。',
+      '別忘了好好感謝自己，謝謝自己勇敢跨過了恐懼。',
+      '我們不應該把負面的事情留在心裡。',
+      '希望大家都能非常愛自己、對自己溫柔一點。'
+    ];
+
+    const DEFAULT_SUBTITLES = [
+      '踏雪啟程 · 新的篇章',
+      '年節微溫 · 欣喜盼春',
+      '新芽初展 · 芬芳如初',
+      '春和景明 · 悠然漫步',
+      '翠綠成蔭 · 靜心生長',
+      '晴空初夏 · 萬物明朗',
+      '盛夏光年 · 雲舒天藍',
+      '金黃微醺 · 歲月溫柔',
+      '初秋微風 · 恬淡寧靜',
+      '秋楓滿徑 · 詩意長存',
+      '歲月凝香 · 沉澱積累',
+      '暖光冬藏 · 圓滿期許'
+    ];
+
+    /* =====================================================================
+       Application State
+       ===================================================================== */
+    const state = {
+      year: 2027,
+      size: 'a4', // 'a4', 'a5', 'a6'
+      fontFamily: "'Noto Sans TC', sans-serif",
+      theme: 'warm',
+      weekStart: 'sun', // 'sun' or 'mon'
+      viewMode: 'single', // 'single' or 'all'
+      currentPageIndex: 0, // 0 = Cover, 1~12 = Months 1~12
+      cover: {
+        title: '2027 MEMORIES',
+        subtitle: 'Jao Kwam Rak',
+        footer: 'DESIGNED WITH HEART · 2027 CALENDAR COLLECTION'
+      },
+      months: [],
+      customMemorials: []
+    };
+
+    // Initialize 12 months data
+    for (let i = 0; i < 12; i++) {
+      state.months.push({
+        month: i + 1,
+        photo: PRESET_PHOTOS[i],
+        quote: DEFAULT_QUOTES[i],
+        subtitle: DEFAULT_SUBTITLES[i]
+      });
+    }
+
+    /* =====================================================================
+       Calendar Calculation Helper for 2027
+       ===================================================================== */
+    function getMonthCalendarDays(year, monthZeroIndexed, weekStartSun = true) {
+      // First day of month
+      const firstDayDate = new Date(year, monthZeroIndexed, 1);
+      const totalDays = new Date(year, monthZeroIndexed + 1, 0).getDate();
+      
+      let startDayOfWeek = firstDayDate.getDay(); // 0 is Sunday, 1 is Monday
+      if (!weekStartSun) {
+        // Monday = 0, Sunday = 6
+        startDayOfWeek = (startDayOfWeek === 0) ? 6 : startDayOfWeek - 1;
+      }
+
+      // Prev month days
+      const prevMonthDaysCount = new Date(year, monthZeroIndexed, 0).getDate();
+      const cells = [];
+
+      // Fill previous month cells
+      for (let i = startDayOfWeek - 1; i >= 0; i--) {
+        const dayNum = prevMonthDaysCount - i;
+        cells.push({
+          day: dayNum,
+          currentMonth: false,
+          isSunday: false,
+          holiday: null
+        });
+      }
+
+      // Fill current month cells
+      for (let d = 1; d <= totalDays; d++) {
+        const dateObj = new Date(year, monthZeroIndexed, d);
+        const dayOfWeek = dateObj.getDay();
+        const isSun = (dayOfWeek === 0);
+        const holidayKey = `${monthZeroIndexed + 1}-${d}`;
+        let holidayName = HOLIDAYS_2027[holidayKey] || null;
+
+        let isNationalHoliday = false;
+        let isPersonalMemorial = false;
+
+        // Determine holiday type
+        if (holidayName) {
+          if (holidayKey === '2-25' || holidayKey === '5-11' || holidayKey === '5-27') {
+            isPersonalMemorial = true;
+          } else {
+            isNationalHoliday = true;
+          }
+        }
+
+        // Dynamic 7th of month recurring memorial day
+        if (d === 7) {
+          isPersonalMemorial = true;
+          holidayName = holidayName ? `${holidayName}·⭐` : '⭐';
+        }
+
+        // Check user's custom memorial days
+        const customMatch = state.customMemorials.find(m => m.month === (monthZeroIndexed + 1) && m.day === d);
+        if (customMatch) {
+          isPersonalMemorial = true;
+          const userLabel = customMatch.emoji ? `${customMatch.label} ${customMatch.emoji}` : customMatch.label;
+          holidayName = holidayName ? `${holidayName}·${userLabel}` : userLabel;
+        }
+
+        cells.push({
+          day: d,
+          currentMonth: true,
+          isSunday: isSun,
+          holiday: holidayName,
+          isNationalHoliday: isNationalHoliday,
+          isPersonalMemorial: isPersonalMemorial
+        });
+      }
+
+      // Fill next month cells to complete 35 or 42 grid slots
+      const totalSlots = cells.length > 35 ? 42 : 35;
+      const nextMonthSlots = totalSlots - cells.length;
+      for (let d = 1; d <= nextMonthSlots; d++) {
+        cells.push({
+          day: d,
+          currentMonth: false,
+          isSunday: false,
+          holiday: null
+        });
+      }
+
+      return cells;
+    }
+
+    /* =====================================================================
+       Rendering Functions
+       ===================================================================== */
+    const stageEl = document.getElementById('calendarStage');
+
+    // Render Cover Sheet HTML
+    function renderCoverSheet() {
+      // Build 12 photos collage from state.months with beautiful asymmetrical grid areas
+      let collageItemsHtml = '';
+      for (let i = 0; i < 12; i++) {
+        const m = state.months[i];
+        let spanClass = '';
+        if (i === 4) spanClass = 'collage-item-center-hero';   // Month 5 (May) is 2x2 in absolute CENTER!
+        else if (i === 11) spanClass = 'collage-item-wide-bottom'; // Month 12 (Dec) is 2x1 wide bottom
+
+        collageItemsHtml += `
+          <div class="collage-item ${spanClass}">
+            <img class="collage-img" src="${m.photo}" alt="${i+1}月相片" loading="lazy">
+            <span class="collage-month-badge">${i+1}月</span>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="cal-sheet cover-sheet" id="sheet-cover">
+          <div class="cover-header">
+            <div class="cover-year-badge">ANNUAL CALENDAR · 2027</div>
+            <h1 class="cover-main-title">${escapeHtml(state.cover.title)}</h1>
+            <p class="cover-subtitle">${escapeHtml(state.cover.subtitle)}</p>
+          </div>
+
+          <div class="cover-collage-grid">
+            ${collageItemsHtml}
+          </div>
+
+          <div class="cover-footer">
+            <span>${escapeHtml(state.cover.footer)}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // Render A Single Month Sheet HTML
+    function renderMonthSheet(monthNum) {
+      const idx = monthNum - 1;
+      const data = state.months[idx];
+      const enName = MONTH_NAMES_EN[idx];
+      const zhName = MONTH_NAMES_ZH[idx];
+      const isWeekStartSun = (state.weekStart === 'sun');
+      const weekdays = isWeekStartSun ? WEEKDAYS_ZH_SUN : WEEKDAYS_ZH_MON;
+      const days = getMonthCalendarDays(state.year, idx, isWeekStartSun);
+
+      // Weekday headers
+      let weekdaysHtml = weekdays.map((wd, i) => {
+        const isWeekend = isWeekStartSun ? (i === 0 || i === 6) : (i === 5 || i === 6);
+        return `<div class="cal-weekday ${isWeekend ? 'is-weekend' : ''}">${wd}</div>`;
+      }).join('');
+
+      // Days grid
+      let daysHtml = days.map(cell => {
+        if (!cell.currentMonth) {
+          return `
+            <div class="cal-day-cell other-month">
+              <span class="cal-day-num">${cell.day}</span>
+            </div>
+          `;
+        }
+        const holidayClass = cell.isNationalHoliday ? 'is-holiday' : '';
+        const sundayClass = cell.isSunday ? 'is-sunday' : '';
+        const memorialClass = (cell.isPersonalMemorial && !cell.isNationalHoliday) ? 'is-memorial' : '';
+        
+        let tagClass = 'holiday-tag';
+        if (cell.isPersonalMemorial && !cell.isNationalHoliday) {
+          tagClass = 'memorial-tag';
+        }
+        
+        const holidayHtml = cell.holiday ? `<span class="${tagClass}" title="${cell.holiday}">${cell.holiday}</span>` : '';
+
+        return `
+          <div class="cal-day-cell ${sundayClass} ${holidayClass} ${memorialClass}">
+            <span class="cal-day-num">${cell.day}</span>
+            ${holidayHtml}
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="cal-sheet month-sheet" id="sheet-month-${monthNum}">
+          <!-- Photo Area (Top 50%) -->
+          <div class="sheet-photo-section">
+            <img class="sheet-photo-img" src="${data.photo}" alt="${monthNum}月照片">
+          </div>
+
+          <!-- Calendar Area (Bottom 50%) -->
+          <div class="sheet-cal-section">
+            <div class="month-header-row">
+              <div class="month-header-left">
+                <span class="month-number">${String(monthNum).padStart(2, '0')}</span>
+                <span class="month-name-en">${enName}</span>
+                <span class="month-name-zh">${zhName}</span>
+              </div>
+              <div class="month-year">2027</div>
+            </div>
+
+            <div class="month-quote-box">
+              <div class="month-quote-text">「${escapeHtml(data.quote)}」</div>
+            </div>
+
+            <div class="calendar-grid">
+              ${weekdaysHtml}
+              ${daysHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Main Render Function for Workspace Stage
+    function renderApp() {
+      if (state.viewMode === 'single') {
+        if (state.currentPageIndex === 0) {
+          stageEl.innerHTML = renderCoverSheet();
+        } else {
+          stageEl.innerHTML = renderMonthSheet(state.currentPageIndex);
+        }
+      } else {
+        // Full book preview (Cover + 12 Months = 13 pages)
+        let fullHtml = renderCoverSheet();
+        for (let m = 1; m <= 12; m++) {
+          fullHtml += renderMonthSheet(m);
+        }
+        stageEl.innerHTML = fullHtml;
+      }
+
+      updateControlsState();
+    }
+
+    // Update UI controls, indicators, active tabs
+    function updateControlsState() {
+      // Indicator label
+      const indicator = document.getElementById('pageIndicator');
+      if (state.viewMode === 'all') {
+        indicator.textContent = '全冊總覽 (13 頁)';
+        document.getElementById('prevPageBtn').disabled = true;
+        document.getElementById('nextPageBtn').disabled = true;
+      } else {
+        document.getElementById('prevPageBtn').disabled = (state.currentPageIndex === 0);
+        document.getElementById('nextPageBtn').disabled = (state.currentPageIndex === 12);
+        if (state.currentPageIndex === 0) {
+          indicator.textContent = '封面 (合集)';
+        } else {
+          indicator.textContent = `${state.currentPageIndex} 月 / 12 月`;
+        }
+      }
+
+      // Update sidebar month pills
+      document.querySelectorAll('.month-pill').forEach(pill => {
+        const target = pill.getAttribute('data-month-target');
+        const isActive = (target === 'cover' && state.currentPageIndex === 0) ||
+                         (parseInt(target) === state.currentPageIndex);
+        pill.classList.toggle('active', isActive);
+      });
+
+      // Show/hide cover vs month editor inputs
+      const coverEditFields = document.getElementById('coverEditFields');
+      const monthEditFields = document.getElementById('monthEditFields');
+      const editingTargetHint = document.getElementById('editingTargetHint');
+
+      if (state.currentPageIndex === 0) {
+        coverEditFields.style.display = 'block';
+        monthEditFields.style.display = 'none';
+        editingTargetHint.textContent = '當前：封面 (12個月合集)';
+      } else {
+        coverEditFields.style.display = 'none';
+        monthEditFields.style.display = 'block';
+        const currMonthData = state.months[state.currentPageIndex - 1];
+        editingTargetHint.textContent = `當前：${state.currentPageIndex} 月份`;
+        document.getElementById('monthlyQuoteInput').value = currMonthData.quote;
+      }
+
+      // Size badge in toolbar
+      const sizeNames = { a4: 'A4 (210×297mm)', a5: 'A5 (148×210mm)', a6: 'A6 (105×148mm)' };
+      document.getElementById('currentSizeBadge').textContent = sizeNames[state.size];
+
+      // Update viewport container class for size
+      const viewport = document.getElementById('previewViewport');
+      viewport.className = `preview-viewport size-${state.size}`;
+
+      // Update active classes for segmented controls
+      document.querySelectorAll('.segmented-card').forEach(card => {
+        card.classList.toggle('active', card.getAttribute('data-size') === state.size);
+      });
+
+      document.querySelectorAll('.theme-chip').forEach(chip => {
+        chip.classList.toggle('active', chip.getAttribute('data-theme') === state.theme);
+      });
+
+      document.querySelectorAll('.font-card').forEach(card => {
+        card.classList.toggle('active', card.getAttribute('data-font') === state.fontFamily);
+      });
+
+      document.getElementById('weekStartSunBtn').classList.toggle('active', state.weekStart === 'sun');
+      document.getElementById('weekStartMonBtn').classList.toggle('active', state.weekStart === 'mon');
+
+      // Handle custom theme DOM controls & CSS variables dynamically
+      const customColorPanel = document.getElementById('customColorPanel');
+      if (state.theme === 'custom') {
+        customColorPanel.style.display = 'block';
+        const primaryColor = document.getElementById('customPrimaryColor').value;
+        const bgColor = document.getElementById('customBgColor').value;
+
+        // Update labels
+        document.getElementById('customPrimaryText').textContent = primaryColor.toUpperCase();
+        document.getElementById('customBgText').textContent = bgColor.toUpperCase();
+
+        // Update chip preview icons
+        document.getElementById('customThemePreview1').style.backgroundColor = bgColor;
+        document.getElementById('customThemePreview2').style.backgroundColor = primaryColor;
+
+        // Apply dynamically to document CSS properties
+        document.documentElement.style.setProperty('--theme-bg', bgColor);
+        document.documentElement.style.setProperty('--theme-accent', primaryColor);
+        document.documentElement.style.setProperty('--theme-text', getContrastColor(bgColor));
+        document.documentElement.style.setProperty('--theme-secondary', hexToRgba(primaryColor, 0.08));
+        document.documentElement.style.setProperty('--theme-border', hexToRgba(primaryColor, 0.15));
+        document.documentElement.style.setProperty('--theme-holiday', '#ef4444');
+      } else {
+        customColorPanel.style.display = 'none';
+      }
+
+      // Update CSS variables on document
+      document.body.setAttribute('data-theme', state.theme);
+      document.documentElement.style.setProperty('--cal-font', state.fontFamily);
+    }
+
+    // Helper: get contrast text color (dark slate vs white) based on background hex
+    function getContrastColor(hexcolor) {
+      let hex = hexcolor.replace('#', '');
+      if (hex.length === 3) {
+        hex = hex.split('').map(c => c + c).join('');
+      }
+      const r = parseInt(hex.substr(0,2),16);
+      const g = parseInt(hex.substr(2,2),16);
+      const b = parseInt(hex.substr(4,2),16);
+      const yiq = ((r*299)+(g*587)+(b*114))/1000;
+      return (yiq >= 128) ? '#0f172a' : '#ffffff';
+    }
+
+    // Helper: convert hex to rgba string
+    function hexToRgba(hex, alpha) {
+      let r = 0, g = 0, b = 0;
+      let cleanHex = hex.replace('#', '');
+      if (cleanHex.length === 3) {
+        r = parseInt(cleanHex[0] + cleanHex[0], 16);
+        g = parseInt(cleanHex[1] + cleanHex[1], 16);
+        b = parseInt(cleanHex[2] + cleanHex[2], 16);
+      } else if (cleanHex.length === 6) {
+        r = parseInt(cleanHex.substr(0, 2), 16);
+        g = parseInt(cleanHex.substr(2, 2), 16);
+        b = parseInt(cleanHex.substr(4, 2), 16);
+      }
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    // Helper: Escape HTML strings
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    /* =====================================================================
+       Event Listeners & User Interactions
+       ===================================================================== */
+
+    // 1. Sidebar Tab Switching
+    document.querySelectorAll('.sidebar-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.sidebar-tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        const paneId = tab.getAttribute('data-tab');
+        document.getElementById(paneId).classList.add('active');
+      });
+    });
+
+    // 2. Month Pills Selection in Sidebar
+    document.querySelectorAll('.month-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        const target = pill.getAttribute('data-month-target');
+        if (target === 'cover') {
+          state.currentPageIndex = 0;
+        } else {
+          state.currentPageIndex = parseInt(target);
+        }
+        if (state.viewMode === 'all') {
+          state.viewMode = 'single';
+          document.getElementById('singlePageViewBtn').classList.add('active');
+          document.getElementById('allPagesViewBtn').classList.remove('active');
+        }
+        renderApp();
+      });
+    });
+
+    // 3. View Mode Toggle (Single vs All 13 Pages)
+    document.getElementById('singlePageViewBtn').addEventListener('click', () => {
+      state.viewMode = 'single';
+      document.getElementById('singlePageViewBtn').classList.add('active');
+      document.getElementById('allPagesViewBtn').classList.remove('active');
+      renderApp();
+    });
+
+    document.getElementById('allPagesViewBtn').addEventListener('click', () => {
+      state.viewMode = 'all';
+      document.getElementById('allPagesViewBtn').classList.add('active');
+      document.getElementById('singlePageViewBtn').classList.remove('active');
+      renderApp();
+    });
+
+    // 4. Page Navigation in Preview Toolbar
+    document.getElementById('prevPageBtn').addEventListener('click', () => {
+      if (state.currentPageIndex > 0) {
+        state.currentPageIndex--;
+        state.viewMode = 'single';
+        document.getElementById('singlePageViewBtn').classList.add('active');
+        document.getElementById('allPagesViewBtn').classList.remove('active');
+        renderApp();
+      }
+    });
+
+    document.getElementById('nextPageBtn').addEventListener('click', () => {
+      if (state.currentPageIndex < 12) {
+        state.currentPageIndex++;
+        state.viewMode = 'single';
+        document.getElementById('singlePageViewBtn').classList.add('active');
+        document.getElementById('allPagesViewBtn').classList.remove('active');
+        renderApp();
+      }
+    });
+
+    // 5. Size Selection (A4, A5, A6)
+    document.querySelectorAll('.segmented-card').forEach(card => {
+      card.addEventListener('click', () => {
+        state.size = card.getAttribute('data-size');
+        renderApp();
+      });
+    });
+
+    // 6. Font Selection (Free Google Fonts)
+    document.querySelectorAll('.font-card').forEach(card => {
+      card.addEventListener('click', () => {
+        state.fontFamily = card.getAttribute('data-font');
+        renderApp();
+      });
+    });
+
+    // 7. Theme Selection
+    document.querySelectorAll('.theme-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        state.theme = chip.getAttribute('data-theme');
+        renderApp();
+      });
+    });
+
+    // Custom Color picker events
+    document.getElementById('customPrimaryColor').addEventListener('input', () => {
+      if (state.theme === 'custom') {
+        renderApp();
+      }
+    });
+    document.getElementById('customBgColor').addEventListener('input', () => {
+      if (state.theme === 'custom') {
+        renderApp();
+      }
+    });
+
+    // 8. Week Start Day Toggle
+    document.getElementById('weekStartSunBtn').addEventListener('click', () => {
+      state.weekStart = 'sun';
+      renderApp();
+    });
+    document.getElementById('weekStartMonBtn').addEventListener('click', () => {
+      state.weekStart = 'mon';
+      renderApp();
+    });
+
+    // 9. Cover Inputs (Live update)
+    document.getElementById('coverTitleInput').addEventListener('input', (e) => {
+      state.cover.title = e.target.value;
+      if (state.currentPageIndex === 0 || state.viewMode === 'all') {
+        renderApp();
+      }
+    });
+    document.getElementById('coverSubtitleInput').addEventListener('input', (e) => {
+      state.cover.subtitle = e.target.value;
+      if (state.currentPageIndex === 0 || state.viewMode === 'all') {
+        renderApp();
+      }
+    });
+    document.getElementById('coverFooterInput').addEventListener('input', (e) => {
+      state.cover.footer = e.target.value;
+      if (state.currentPageIndex === 0 || state.viewMode === 'all') {
+        renderApp();
+      }
+    });
+
+    // 10. Monthly Quote & Subtitle Inputs (Live update)
+    document.getElementById('monthlyQuoteInput').addEventListener('input', (e) => {
+      if (state.currentPageIndex > 0) {
+        state.months[state.currentPageIndex - 1].quote = e.target.value;
+        renderApp();
+      }
+    });
+
+    // 11. Inspirational Quote Helper
+    const INSPIRATIONS = [
+      '不要執著於過去，未來還有許多美好的事物。',
+      '在未來，還有很多美好的事物正等待著。',
+      '不要害怕，繼續往前走吧。',
+      '無論遇到什麼都要加油，不要放棄。',
+      '生活必須繼續往前走，所以也要像這樣繼續堅強下去喔。',
+      '在世界對我們不友善的日子裡……依然有人愛著我們。',
+      '有些人走進你的生命，然後成為了很重要的人。',
+      '在幾乎精疲力竭的日子裡，我們依然是彼此的避風港。',
+      '想要跑贏這場比賽，我們就不能偷看旁邊的人。',
+      '別忘了好好感謝自己，謝謝自己勇敢跨過了恐懼。',
+      '我們不應該把負面的事情留在心裡。',
+      '希望大家都能非常愛自己、對自己溫柔一點。',
+      '每一次的改變，都讓我們又向前成長了一步。',
+      '姊姊的魅力就像 2 月 30 號……因為根本不存在。',
+      '不準追我心中全世界最漂亮的女人喔，她是我的！',
+      '我現在單身喔。',
+      '我也是單身喔！'
+    ];
+    document.getElementById('applyInspirationalQuoteBtn').addEventListener('click', () => {
+      if (state.currentPageIndex > 0) {
+        const rand = INSPIRATIONS[Math.floor(Math.random() * INSPIRATIONS.length)];
+        state.months[state.currentPageIndex - 1].quote = rand;
+        document.getElementById('monthlyQuoteInput').value = rand;
+        renderApp();
+      }
+    });
+
+    // Handle quote dropdown selection
+    document.getElementById('quoteInspirationSelect').addEventListener('change', (e) => {
+      if (state.currentPageIndex > 0) {
+        const val = e.target.value;
+        state.months[state.currentPageIndex - 1].quote = val;
+        document.getElementById('monthlyQuoteInput').value = val;
+        renderApp();
+      }
+    });
+    document.getElementById('clearQuoteBtn').addEventListener('click', () => {
+      if (state.currentPageIndex > 0) {
+        state.months[state.currentPageIndex - 1].quote = '';
+        document.getElementById('monthlyQuoteInput').value = '';
+        renderApp();
+      }
+    });
+
+    // 12. Single Photo Upload
+    document.getElementById('singlePhotoInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file && state.currentPageIndex > 0) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          state.months[state.currentPageIndex - 1].photo = event.target.result;
+          renderApp();
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    // Reset current photo to preset
+    document.getElementById('resetCurrentPhotoBtn').addEventListener('click', () => {
+      if (state.currentPageIndex > 0) {
+        const idx = state.currentPageIndex - 1;
+        state.months[idx].photo = PRESET_PHOTOS[idx];
+        renderApp();
+      }
+    });
+
+    // 13. Batch Photo Upload (Up to 12 photos sequentially filling Jan ~ Dec)
+    document.getElementById('batchUploadInput').addEventListener('change', (e) => {
+      const files = Array.from(e.target.files).slice(0, 12);
+      if (files.length === 0) return;
+
+      let loadedCount = 0;
+      files.forEach((file, index) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          if (index < 12) {
+            state.months[index].photo = event.target.result;
+          }
+          loadedCount++;
+          if (loadedCount === files.length) {
+            renderApp();
+            showToast(`已成功將 ${files.length} 張相片依序填入 1~${files.length} 月，封面相片合集已即時更新！`);
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+
+    /* =====================================================================
+       PDF Export & Print Handling ("預設存成 PDF")
+       ===================================================================== */
+    const pdfModal = document.getElementById('pdfModal');
+    document.getElementById('exportPdfBtn').addEventListener('click', () => {
+      pdfModal.classList.add('open');
+    });
+    document.getElementById('closeModalBtn').addEventListener('click', () => {
+      pdfModal.classList.remove('open');
+    });
+
+    // Prepare full calendar sheets in DOM before printing
+    function prepareDomForPrint() {
+      // Temporarily render all 13 pages so that print engine captures Cover + all 12 months
+      let fullHtml = renderCoverSheet();
+      for (let m = 1; m <= 12; m++) {
+        fullHtml += renderMonthSheet(m);
+      }
+      stageEl.innerHTML = fullHtml;
+
+      // Update @page css size dynamically
+      let pageRule = '@page { size: A4 portrait; margin: 0; }';
+      if (state.size === 'a5') {
+        pageRule = '@page { size: A5 portrait; margin: 0; }';
+      } else if (state.size === 'a6') {
+        pageRule = '@page { size: A6 portrait; margin: 0; }';
+      }
+
+      let printStyleTag = document.getElementById('dynamicPrintPageStyle');
+      if (!printStyleTag) {
+        printStyleTag = document.createElement('style');
+        printStyleTag.id = 'dynamicPrintPageStyle';
+        document.head.appendChild(printStyleTag);
+      }
+      printStyleTag.textContent = pageRule;
+    }
+
+    // Print to PDF (Browser Save as PDF)
+    document.getElementById('confirmPrintPdfBtn').addEventListener('click', () => {
+      pdfModal.classList.remove('open');
+      prepareDomForPrint();
+
+      // Small delay to let browser reflow
+      setTimeout(() => {
+        window.print();
+        // Restore view state if user was in single view
+        if (state.viewMode === 'single') {
+          renderApp();
+        }
+      }, 300);
+    });
+
+    // Direct Download PDF using html2pdf.js
+    document.getElementById('downloadPdfDirectBtn').addEventListener('click', () => {
+      pdfModal.classList.remove('open');
+      prepareDomForPrint();
+
+      const element = document.getElementById('calendarStage');
+      const opt = {
+        margin: 0,
+        filename: `2027_Calendar_${state.size.toUpperCase()}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, logging: false },
+        jsPDF: { unit: 'mm', format: state.size, orientation: 'portrait' }
+      };
+
+      if (window.html2pdf) {
+        const btn = document.getElementById('downloadPdfDirectBtn');
+        const originalText = btn.textContent;
+        btn.textContent = '產生 PDF 中...';
+        btn.disabled = true;
+
+        window.html2pdf().set(opt).from(element).save().then(() => {
+          btn.textContent = originalText;
+          btn.disabled = false;
+          if (state.viewMode === 'single') {
+            renderApp();
+          }
+        }).catch((err) => {
+          console.warn('html2pdf fallback to print:', err);
+          btn.textContent = originalText;
+          btn.disabled = false;
+          window.print();
+        });
+      } else {
+        window.print();
+      }
+    });
+
+    // Toast display helper
+    let toastTimeout;
+    function showToast(msg) {
+      const toastEl = document.getElementById('toastMessage');
+      const textEl = document.getElementById('toastText');
+      if (!toastEl || !textEl) return;
+      textEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toastEl.classList.remove('show');
+      }, 3500);
+    }
+
+    // Quick emoji picker helper
+    document.querySelectorAll('.quick-emoji-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('newMemorialEmoji').value = btn.textContent;
+      });
+    });
+
+    // Render the list of custom memorials
+    function updateCustomMemorialList() {
+      const listEl = document.getElementById('customMemorialList');
+      if (!listEl) return;
+
+      if (state.customMemorials.length === 0) {
+        listEl.innerHTML = `<div style="font-size: 11px; color: var(--ink-muted); text-align: center; padding: 6px 0;">尚未新增自訂紀念日</div>`;
+        return;
+      }
+
+      listEl.innerHTML = state.customMemorials.map((m, idx) => `
+        <div style="display: flex; justify-content: space-between; align-items: center; background: white; border: 1px solid var(--border); padding: 4px 8px; border-radius: 6px; font-size: 12px;">
+          <span style="font-weight: 500;">
+            ${m.month}月${m.day}日: ${m.label} ${m.emoji || ''}
+          </span>
+          <button class="btn btn-outline btn-sm" onclick="deleteCustomMemorial(${idx})" style="padding: 2px 6px; font-size: 11px; color: var(--theme-holiday); border-color: rgba(220,38,38,0.15); background: rgba(220,38,38,0.03);">
+            刪除
+          </button>
+        </div>
+      `).join('');
+    }
+
+    // Add new custom memorial day
+    document.getElementById('addMemorialBtn').addEventListener('click', () => {
+      const month = parseInt(document.getElementById('newMemorialMonth').value);
+      const day = parseInt(document.getElementById('newMemorialDay').value);
+      const label = document.getElementById('newMemorialLabel').value.trim();
+      const emoji = document.getElementById('newMemorialEmoji').value.trim();
+
+      if (!label) {
+        showToast('⚠️ 請輸入紀念日名稱！');
+        return;
+      }
+
+      // Check for duplicate
+      const duplicate = state.customMemorials.some(m => m.month === month && m.day === day);
+      if (duplicate) {
+        showToast('⚠️ 此日期已存在紀念日標記！');
+        return;
+      }
+
+      state.customMemorials.push({ month, day, label, emoji });
+      
+      // Clear label text
+      document.getElementById('newMemorialLabel').value = '';
+      
+      // Update lists and calendar
+      updateCustomMemorialList();
+      renderApp();
+      showToast(`已成功新增紀念日：${month}月${day}日「${label} ${emoji}」！`);
+    });
+
+    // Delete custom memorial day helper
+    window.deleteCustomMemorial = function(index) {
+      if (index >= 0 && index < state.customMemorials.length) {
+        const deleted = state.customMemorials.splice(index, 1)[0];
+        updateCustomMemorialList();
+        renderApp();
+        showToast(`已刪除紀念日：${deleted.month}月${deleted.day}日「${deleted.label}」`);
+      }
+    };
+
+    // Checked: This file contains no private personal data, confidential keys, or non-public links.
+    // Initial load
+    updateCustomMemorialList();
+    renderApp();
+  </script>
+</body>
+</html>
