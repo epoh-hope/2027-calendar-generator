@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>2027 年 JKR 月曆產生器 | 橫式 · 直式 · 明信片 寫真年曆</title>
   <!-- Custom Favicon (Butterfly Icon) -->
-  <link class="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHBhdGggZmlsbD0iIzFDNjM5OSIgZD0iTTIwLjAwNCAyMC4yNDNjLS40MjYgMC0uODU4LjAxLTEuMjk0LjAzMS0uNDM2IDEuMjY4LS40NjggMi43NDcgMCA1LjA5Ny4zMjggMS42NDYgMi42NTkgNi4yOTkgNC41ODQgNy45MzMuNjgzLjU4IDEuNjM4Ljg4NCAyLjY5Ljg4NCAyLjE0NCAwIDQuNjkxLTEuMjY1IDYuMTU3LTQuMDM0IDMuMDAxLTUuNjcxLTMuNDc0LTkuOTExLTEyLjEzNy05LjkxMXoiLz48cGF0aCBmaWxsPSIjMUM2Mzk5IiBkPSJNMzMuNjY2IDEuOTczYy0uMjA0IDAtLjQyNS4wMjEtLjY2My4wNjYtMy4xODIuNjAxLTkuMzAyIDUuMTI2LTE0LjI4NyAxMS43NzEgMCAwLS43ODkgNS4xNi0uNzg5IDYuMTk0IDAgLjMzNiAxLjI2NC41IDMuMDU4LjUgMy43MTcgMCA5LjcwOS0uNzA1IDExLjQyNC0yLjE0MSAxLjg5OC0xLjQ3OSAzLjY1LTkuODA0IDMuNDg4LTE0LjA3OS0uMDQ2LTEuMTc1LS42NjItMi40MTEtMi4yMzEtMi40MTEiLz48L33VnZz4=">
+  <link class="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHBhdGggZmlsbD0iIzFDNjM5OSIgZD0iTTIwLjAwNCAyMC4yNDNjLS40MjYgMC0uODU4LjAxLTEuMjk0LjAz10uNDM2IDEuMjY4LS40NjggMi43NDcgMCA1LjA5Ny4zMjggMS42NDYgMi42NTkgNi4yOTkgNC41ODQgNy45MzMuNjgzLjU4IDEuNjM4Ljg4NCAyLjY5Ljg4NCAyLjE0NCAwIDQuNjkxLTEuMjY1IDYuMTU3LTQuMDM0IDMuMDAxLTUuNjcxLTMuNDc0LTkuOTExLTEyLjEzNy05LjkxMXoiLz48cGF0aCBmaWxsPSIjMUM2Mzk5IiBkPSJNMzMuNjY2IDEuOTczYy0uMjA0IDAtLjQyNS4wMjEtLjY2My4wNjYtMy4xODIuNjAxLTkuMzAyIDUuMTI2LTE0LjI4NyAxMS43NzEgMCAwLS43ODkgNS4xNi0uNzg5IDYuMTk0IDAgLjMzNiAxLjI2NC41IDMuMDU4LjUgMy43MTcgMCA5LjcwOS0uNzA1IDExLjQyNC0yLjE0MSAxLjg5OC0xLjQ3OSAzLjY1LTkuODA0IDMuNDg4LTE0LjA3OS0uMDQ2LTEuMTc1LS42NjItMi40MTEtMi4yMzEtMi40MTEiLz48L3N2Zz4=">
   <!-- Google Fonts: 免費字型選擇 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -600,13 +600,6 @@
       background-repeat: no-repeat;
       transition: transform 0.1s ease-out;
     }
-    .sheet-photo-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      transition: transform 0.3s ease;
-    }
     .photo-action-overlay {
       position: absolute;
       inset: 0;
@@ -1049,15 +1042,20 @@
       padding: 2px 6px !important;
     }
 
-    /* Optimization for Landscape Mode day cells to prevent holiday/memorial text clipping */
+    /* Landscape Mode day cells: Date number remains centered, and text placed below the number */
     .size-landscape .cal-day-cell {
-      justify-content: flex-start !important;
-      padding: 2px 2px 1px !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 1px !important;
+      padding: 1px 2px !important;
     }
     .size-landscape .cal-day-num {
-      font-size: 11px !important;
-      font-weight: 600 !important;
+      font-size: 13.5px !important;
+      font-weight: 700 !important;
       margin-bottom: 1px !important;
+      line-height: 1.1 !important;
+      text-align: center !important;
     }
     .size-landscape .holiday-tag,
     .size-landscape .memorial-tag {
@@ -1067,8 +1065,10 @@
       white-space: nowrap !important;
       overflow: hidden !important;
       text-overflow: ellipsis !important;
-      max-width: 98% !important;
+      max-width: 96% !important;
       display: block !important;
+      margin-top: 1px !important;
+      text-align: center !important;
     }
 
     .cal-sheet[data-layout="split"] {
@@ -1284,6 +1284,85 @@
       display: none;
     }
 
+    /* Elegant CSS Modal / Dialog system */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: none; /* Changed from display:flex to none! Strictly hidden by default! */
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .modal-backdrop.open {
+      display: flex !important; /* Show as flex on open! */
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-card {
+      background: white;
+      border-radius: var(--radius-lg);
+      width: 90%;
+      max-width: 480px;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+      transform: translateY(10px);
+      transition: transform 0.2s ease;
+    }
+    .modal-backdrop.open .modal-card {
+      transform: translateY(0);
+    }
+    
+    .modal-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .modal-body {
+      font-size: 14px;
+      color: var(--ink-muted);
+      line-height: 1.6;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    /* Toast Notifications styling */
+    .toast-message {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: rgba(15, 23, 42, 0.9);
+      color: white;
+      padding: 12px 20px;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 300;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      pointer-events: none;
+    }
+    .toast-message.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
     @media print {
       body {
         background: white !important;
@@ -1451,16 +1530,15 @@
           <!-- Section A: Month Photo Setting -->
           <div id="monthEditFields" style="display: block;">
             <div class="form-group">
-              <label class="form-label" for="singlePhotoInput">
-                <span>月份主相片</span>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <span class="form-label" style="margin-bottom: 0;">月份主相片設定</span>
                 <button class="btn btn-sm btn-outline" id="resetCurrentPhotoBtn">重設預設圖</button>
-              </label>
-              <div class="upload-box" id="monthUploadBox">
-                <input type="file" id="singlePhotoInput" accept="image/*">
-                <div class="upload-box-icon">📷</div>
-                <div class="upload-box-title">點擊或拖曳更換此月份相片</div>
-                <div class="upload-box-hint">支援 JPG, PNG, WEBP (亦可直接在右方畫面拖曳調整位置)</div>
               </div>
+              <!-- Hidden native input for direct photo clicking replacement -->
+              <input type="file" id="singlePhotoInput" accept="image/*" style="display: none;">
+              <p style="font-size: 11px; color: var(--ink-muted); line-height: 1.4; background: #f8fafc; padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border); margin-bottom: 12px;">
+                💡 <strong>智慧更換提示</strong>：您不需要從側邊欄上傳！請**直接點擊右側日曆上的大相片**，即可直接更換該月份的專屬寫真，並可按住大圖自由上下左右拖曳調整裁切對焦位置。
+              </p>
             </div>
 
             <!-- Section A.2: Photo Position Tuning -->
@@ -1511,17 +1589,18 @@
                     <option value="ในอนาคตยังมีสิ่งดีๆ อีกมากมายที่รออยู่">ในอนาคตยังมีสิ่งดีๆ อีกมากมายที่รออยู่ (Ling)</option>
                     <option value="อย่าไปกลัว แล้วก็เดินหน้าต่อไป">อย่าไปกลัว แล้วก็เดินหน้าต่อไป (Ling)</option>
                     <option value="ไม่ว่าจะเจออะไรก็ขอให้สู้ อย่ายอมแพ้">ไม่ว่าจะเจออะไรก็ขอให้สู้ อย่ายอมแพ้ (Ling)</option>
-                    <option value="ชีวิตต้องเดินต่อไป เพราะฉะนั้นต้องเข้มแข็งแบบนี้ต่อไปนะ">ชีวิตต้องเดินต่อไป (Orm)</option>
-                    <option value="In structural terms, this split-view template balances photos beautifully.">在วันที่โลกใจร้าย... 還 Weekly 們 (Orm)</option>
-                    <option value="บางคนเข้ามาแล้วกลายเป็นคนสำคัญ">บางคนเข้ามาแล้วกลายเป็นคนสำคัญ (Orm)</option>
-                    <option value="วันที่เกือบหมดแรง 我們依然เป็นเซฟโซนของกันและกัน">วันที่เกือบหมดแรง (Orm)</option>
                     <option value="การที่เราจะวิ่งได้ชนะ " >การที่เราจะวิ่งได้ชนะ (Ling)</option>
                     <option value="อย่าลืมขอบคุณตัวเองมากๆ ที่กล้าก้าวผ่านความกลัว">อย่าลืมขอบคุณตัวเองมากๆ ที่กล้าก้าวผ่านความกลัว (Ling)</option>
-                    <option value="เราไม่ควรเก็บเรื่องลบๆ เอาไว้在心裡">我們不應該把負面的事情留在心裡。 (Orm)</option>
-                    <option value="ขอให้ทุกคนรักและใจดี com/ตัวเองให้มากๆ นะ">ขอให้ทุกคนรักและใจดีกับตัวเองให้มากๆ นะ (Orm)</option>
+                    <option value="ชีวิตต้องเดินต่อไป เพราะฉะนั้นต้องเข้มแข็งแบบนี้ต่อไปนะ">ชีวิตต้องเดินต่อไป (Orm)</option>
+                    <option value="บางคนเข้ามาแล้วกลายเป็นคนสำคัญ">บางคนเข้ามาแล้วกลายเป็นคนสำคัญ (Orm)</option>
+                    <option value="วันที่เกือบหมดแรง เรายังเป็นเซฟโซนของกันและกัน">วันที่เกือบหมดแรง (Orm)</option>
+                    <option value="เราไม่ควรเก็บเรื่องลบๆ เอาไว้ในใจ">เราไม่ควรเก็บเรื่องลบๆ เอาไว้ในใจ (Orm)</option>
+                    <option value="ขอให้ทุกคนรัก和ใจดี com/ตัวเองให้มากๆ นะ">ขอให้ทุกคนรักและใจดีกับตัวเองให้มากๆ นะ (Orm)</option>
                     <option value="ทุกการเปลี่ยนแปลงทำให้เราเติบโตขึ้นอีกหนึ่งก้าว">ทุกการเปลี่ยนแปลงทำให้เราเติบโตขึ้นอีกหนึ่งก้าว (Orm)</option>
-                    <option value="เสน่ห์ของพี่ก็เหมือนวันที่ 30 กุมภาพันธ์... because it doesn't exist.">เสน่ห์ของพี่ก็เหมือน... (Ling)</option>
-                    <option value="ห้ามจีบคนสวยที่สุด在โลก...&#10;不准追我心中全世界最漂亮的女人喔，她是我的！">不准追我心中全世界最漂亮的女人喔，她是我的！ (Orm)</option>
+                    <option value="คุณไม่มีสิทธิ์">คุณไม่มีสิทธิ์ (Orm)</option>
+                    <option value="มีสิทธิ์แล้วค่ะ">มีสิทธิ์แล้วค่ะ (Ling)</option>
+                    <option value="เสน่ห์ของพี่ก็เหมือนวันที่ 30 กุมภาพันธ์... เพราะมันไม่มีจริง">เสน่ห์ของพี่ก็เหมือน... (Ling)</option>
+                    <option value="ห้ามจีบคนสวยที่สุดในโลก... เค้าเป็นของหนู">ห้ามจีบคนสวยที่สุด在โลก... (Orm)</option>
                     <option value="โสดค่ะ">โสดค่ะ (Ling)</option>
                     <option value="ออมก็โสดค่ะ">ออมก็โสดค่ะ (Orm)</option>
                   </optgroup>
@@ -1540,50 +1619,34 @@
                     <option value="我們不應該把負面的事情留在心裡。">我們不應該把負面的事情留在心裡。 (Orm)</option>
                     <option value="希望大家都能非常愛自己、對自己溫柔一點。">希望大家都能非常愛自己、對自己溫柔一點。 (Orm)</option>
                     <option value="每一次的改變，都讓我們又向前成長了一步。">每一次的改變，都讓我們又向前成長了一步。 (Orm)</option>
-                    <option value="his 美就像 2 月 30 號...根本不存在。">他的美就像 2 月 30 號... (Ling)</option>
+                    <option value="你沒有權利！">你沒有權利！ (Orm)</option>
+                    <option value="現在有權利啦！">現在有權利啦！ (Ling)</option>
+                    <option value="他的美就像 2 月 30 號...根本不存在。">他的美就像 2 月 30 號... (Ling)</option>
                     <option value="不准追我心中全世界最漂亮的女人喔，她是我的！">不准追我心中全世界最漂亮的女人喔，她是我的！ (Orm)</option>
                     <option value="我現在單身喔。">我現在單身喔。 (Ling)</option>
                     <option value="我也是單身喔！">我也是單身喔！ (Orm)</option>
                   </optgroup>
 
                   <optgroup label="🅰️ 英文翻譯 (English Translation)">
-                    <option value="Don't dwell on the past; there are still many great things ahead.">Don't dwell on the past; there are still many great... (Ling)</option>
+                    <option value="Don't dwell on the past; there are still many great things ahead.">Don't dwell on the past; there are still many great things ahead. (Ling)</option>
                     <option value="Many good things are waiting in the future.">Many good things are waiting in the future. (Ling)</option>
                     <option value="Don't be afraid, just keep moving forward.">Don't be afraid, just keep moving forward. (Ling)</option>
                     <option value="No matter what happens, keep fighting and never give up.">No matter what happens, keep fighting and never give up. (Ling)</option>
-                    <option value="Life goes on. Therefore, you need to stay strong like this.">Life goes on. Therefore, you need to stay strong... (Orm)</option>
-                    <option value="On days when life is unkind… there are still people who love us.">On days when life is unkind… there are still people... (Orm)</option>
-                    <option value="Some people come into your life and become someone important.">Some people come into your life and become someone... (Orm)</option>
-                    <option value="On the day we were almost completely exhausted, we were still each other's safe haven.">On the day we were almost completely exhausted... (Orm)</option>
+                    <option value="Life goes on. Therefore, you need to stay strong like this.">Life goes on. Therefore, you need to stay strong like this. (Orm)</option>
+                    <option value="On days when life is unkind… there are still people who love us.">On days when life is unkind… there are still people who love us. (Orm)</option>
+                    <option value="Some people come into your life and become someone important.">Some people come into your life and become someone important. (Orm)</option>
+                    <option value="On the day we were almost completely exhausted, we were still each other's safe haven.">On the day we were almost completely exhausted, we were still each other's safe haven. (Orm)</option>
                     <option value="To win the race, we must not peek sideways.">To win the race, we must not peek sideways. (Ling)</option>
-                    <option value="Don't forget to thank yourself for daring to step through fear.">Don't forget to thank yourself for daring to step... (Ling)</option>
+                    <option value="Don't forget to thank yourself for daring to step through fear.">Don't forget to thank yourself for daring to step through fear. (Ling)</option>
                     <option value="We shouldn't keep anything negative in our hearts.">We shouldn't keep anything negative in our hearts. (Orm)</option>
                     <option value="May everyone love and be very kind to themselves.">May everyone love and be very kind to themselves. (Orm)</option>
                     <option value="Every change makes us grow one step further.">Every change makes us grow one step further. (Orm)</option>
+                    <option value="You have no right!">You have no right! (Orm)</option>
+                    <option value="I have the right now!">I have the right now! (Ling)</option>
                     <option value="Her charm is like February 30th... it doesn't exist.">Her charm is like February 30th... (Ling)</option>
-                    <option value="Don't flirt with the prettiest woman in Orm's world. She is mine!">Don't flirt with the prettiest woman in Orm's world... (Orm)</option>
+                    <option value="Don't flirt with the prettiest woman in Orm's world. She is mine!">Don't flirt with the prettiest woman in Orm's world. (Orm)</option>
                     <option value="I'm single.">I'm single. (Ling)</option>
                     <option value="Orm is single too!">Orm is single too! (Orm)</option>
-                  </optgroup>
-
-                  <optgroup label="泰語與正體中文雙語 (Thai & Traditional Chinese)">
-                    <option value="อย่าไปยึดติดกับอดีต ในอนาคตยังมีสิ่งดีๆ อีกมากมาย&#10;不要執著於過去，未來還有許多美好的事物。">อย่าไปยึดติดกับอดีต / 不要執著於過去 (Ling)</option>
-                    <option value="ในอนาคตยังมีสิ่งดีๆ อีกมากมายที่รออยู่&#10;在未來，還有很多美好的事物正等待著。">In structural terms, this split-view template balances photos beautifully. (Ling)</option>
-                    <option value="อย่าไปกลัว แล้วก็เดินหน้าต่อไป&#10;不要害怕，繼續往前走吧。">อย่าไปกลัว / 不要害怕，繼續往前走吧 (Ling)</option>
-                    <option value="ไม่ว่าจะเจออะไรก็ขอให้สู้ อย่ายอมแพ้&#10;無論遇到什麼都要加油，不要放棄。">ไม่ว่าจะเจออะไรก็ขอให้สู้ / 無論遇到什麼都要 (Ling)</option>
-                    <option value="ชีวิตต้องเดินต่อไป เพราะฉะนั้นต้องเข้มแข็งแบบนี้ต่อไปนะ&#10;生活必須繼續往前走，所以也要像這樣繼續堅強下去喔。">ชีวิตต้องเดินต่อไป / 生活必須繼續往前走 (Orm)</option>
-                    <option value="In structural terms, this split-view template balances photos beautifully.">在วันที่โลกใจร้าย... / 在世界對我們不友善 (Orm)</option>
-                    <option value="บางคนเข้ามาแล้วกลายเป็นคนสำคัญ&#10;有些人走進你的生命，然後成為了很重要的人。">บางคนเข้ามาแล้ว... / 有些人走進你的生命 (Orm)</option>
-                    <option value="วันที่เกือบหมดแรง 我們依然是彼此的避風港。">วันที่เกือบหมดแรง / 在幾乎精疲力竭的日子裡 (Orm)</option>
-                    <option value="การที่เราจะวิ่งได้ชนะ 我們依然是彼此的避風港。&#10;想要跑贏這場比賽，我們就不能偷看旁邊的人。">การที่เราจะวิ่งได้ชนะ / 想要跑贏這場比賽 (Ling)</option>
-                    <option value="อย่าลืมขอบคุณตัวเองมากๆ ที่กล้าก้าวผ่านความกลัว&#10;別忘了好好感謝自己，謝謝自己勇敢跨過了恐懼。">อย่าลืมขอบคุณตัวเอง / 別忘了好好感謝自己 (Ling)</option>
-                    <option value="เราไม่ควรเก็บเรื่องลบๆ เอาไว้在心裡&#10;我們不應該把負面的事情留在心裡。">เราไม่ควรเก็บเรื่องลบๆ / 我們不應該把負面 (Orm)</option>
-                    <option value="ขอให้ทุกคนรักและใจดีกับตัวเองให้มากๆ นะ&#10;希望大家都能非常愛自己、對自己溫柔一點。">ขอให้ทุกคนรักและใจดี / 希望大家都能非常愛自己 (Orm)</option>
-                    <option value="ทุกการเปลี่ยนแปลงทำให้เราเติบโตขึ้นอีกหนึ่งก้าว&#10;每一次的改變，都讓我們又向前成長了一步。">ทุกการเปลี่ยนแปลง / 每一次的改變，都讓我 (Orm)</option>
-                    <option value="เสน่ห์ของพี่ก็เหมือนวันที่ 30 กุมภาพันธ์... because it doesn't exist.&#10; his 美就像 2 月 30 號...根本不存在。">เสน่ห์ของพี่ก็เหมือน... / 他的美就像 (Ling)</option>
-                    <option value="ห้ามจีบคนสวยที่สุด在โลก...&#10;不准追我心中全世界最漂亮的女人喔，她是我的！">ห้ามจีบคนสวย... / 不准追我心中全世界最漂亮 (Orm)</option>
-                    <option value="โสดค่ะ&#10;我現在單身喔。">โสดค่ะ / 我現在單身喔。 (Ling)</option>
-                    <option value="ออมก็โสดค่ะ&#10;我也是單身喔！">ออมก็โสดค่ะ / 我也是單身喔！ (Orm)</option>
                   </optgroup>
                 </select>
               </div>
@@ -1968,7 +2031,7 @@
               </label>
             </div>
             <p style="font-size: 11px; color: var(--ink-muted); margin-top: 6px; line-height: 1.4;">
-              💡 啟用後會在內頁外側疊加紅虛線裁切導引，且系統會貼心地在長邊/短邊預留 1.5 公分（15mm）的線圈裝訂空白孔安全區，確保孔眼不會破壞您的珍貴照片與日期格點！
+              💡 啟用後會在內頁外側疊加紅虛線裁切導引，且系統會貼心地在長邊/短邊預留 1.5 公分（15mm）的線圈裝訂空白孔安全區，確保孔眼不會破壞您的珍規照片與日期格點！
             </p>
           </div>
         </div>
@@ -2023,7 +2086,7 @@
   <!-- Dedicated Native Print Container (Decoupled from preview stage) -->
   <div id="purePrintHost" class="native-print-host" aria-hidden="true"></div>
 
-  <!-- Print / PDF Instruction Modal -->
+  <!-- Print / PDF Instruction Modal (display: none by default to prevent leaking into the bottom layout!) -->
   <div class="modal-backdrop" id="pdfModal">
     <div class="modal-card">
       <div class="modal-title">
@@ -2045,6 +2108,18 @@
         <button class="btn btn-outline" id="closeModalBtn">返回編輯</button>
         <button class="btn btn-outline" id="downloadPdfDirectBtn">下載 PDF 檔案</button>
         <button class="btn btn-primary" id="confirmPrintPdfBtn">開啟列印存成 PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- High-Fidelity CSS-Animated PDF Loading Spinner Overlay (display:none by default!) -->
+  <div class="modal-backdrop" id="loadingSpinnerOverlay" style="z-index: 200; background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(5px);">
+    <div style="background: white; padding: 32px; border-radius: var(--radius-lg); text-align: center; max-width: 340px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; align-items: center; gap: 16px;">
+      <!-- CSS Spinner Keyframes Animated -->
+      <div class="loading-spinner" style="width: 48px; height: 48px; border: 4px solid var(--primary-light); border-top-color: var(--primary); border-radius: 50%; animation: spin 1s linear infinite;"></div>
+      <div>
+        <h3 style="font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 4px;">正在產生高品質 PDF</h3>
+        <p style="font-size: 12.5px; color: var(--ink-muted); line-height: 1.5; min-width: 200px;" id="loadingOverlayProgress">正在擷取日曆頁面，請稍候...</p>
       </div>
     </div>
   </div>
@@ -2090,7 +2165,7 @@
         '2-25': '官方紀念日',
         '2-28': '228紀念日',
         '3-1': '228補假',
-        '3-8': '婦女節',
+        '3-8': '婦內節',
         '3-12': '植樹節',
         '4-4': '兒童節',
         '4-5': '清明節',
@@ -2135,14 +2210,14 @@
         '在未來，還有很多美好的事物正等待著。',
         '不要害怕，繼續往前走吧。',
         '無論遇到什麼都要加油，不要放棄。',
-        '生活必須繼續往前走，所以也要像這樣繼續堅強下去喔。',
-        '在世界對我們不友善的日子裡……依然有人愛著我們。',
-        '有些人走進你的生命，然後成為了很重要的人。',
-        '在幾乎精疲力竭的日子裡，我們依然是彼此的避風港。',
         '想要跑贏這場比賽，我們就不能偷看旁邊的人。',
         '別忘了好好感謝自己，謝謝自己勇敢跨過了恐懼。',
+        '生活必須繼續往前走，所以也要像這樣繼續堅強下去喔。',
+        '有些人走進你的生命，然後成為了很重要的人。',
+        '在幾乎精疲力竭的日子裡，我們依然是彼此的避風港。',
         '我們不應該把負面的事情留在心裡。',
-        '希望大家都能非常愛自己、對自己溫柔一點。'
+        '希望大家都能非常愛自己、對自己溫柔一點。',
+        '每一次的改變，都讓我們又向前成長了一步。'
       ];
 
       const DEFAULT_SUBTITLES = [
@@ -2160,20 +2235,22 @@
         '暖光冬藏 · 圓滿期許'
       ];
 
-      // Poetic Inspirations array
+      // Poetic Inspirations array (corrected spelling from Doc)
       const INSPIRATIONS = [
         '不要執著於過去，未來還有許多美好的事物。',
-        '在未來，還有 many 好的事物正等待著。',
+        '在未來，還有很多美好的事物正等待著。',
         '不要害怕，繼續往前走吧。',
         '無論遇到什麼都要加油，不要放棄。',
-        '生活必須繼續往前走，所以也要像這樣繼續堅強下去喔。',
-        '在世界對我們不友善的日子裡……依然有人愛著我們。',
-        '有些人走進你的生命，然後成為了很重要的人。',
-        '在幾乎精疲力竭的日子裡，我們依然是彼此的避風港。',
         '想要跑贏這場比賽，我們就不能偷看旁邊的人。',
         '別忘了好好感謝自己，謝謝自己勇敢跨過了恐懼。',
+        '生活必須繼續往前走，所以也要像這樣繼續堅強下去喔。',
+        '有些人走進你的生命，然後成為了很重要的人。',
+        '在幾乎精疲力竭的日子裡，我們依然是彼此的避風港。',
         '我們不應該把負面的事情留在心裡。',
-        '希望大家都能非常愛自己、對自己溫柔一點。'
+        '希望大家都能非常愛自己、對自己溫柔一點。',
+        '每一次的改變，都讓我們又向前成長了一步。',
+        '你沒有權利！',
+        '現在有權利啦！'
       ];
 
       /* =====================================================================
@@ -2227,13 +2304,13 @@
       const state = {
         year: 2027,
         hasBleed: false,
-        size: 'portrait', // Default size: 'landscape' (橫式), 'portrait' (直式), 'postcard' (明信片)
+        size: 'portrait', // Default size: 'portrait'
         fontFamily: "'Noto Sans TC', sans-serif",
-        theme: 'minimal', // Default theme: 'minimal' (極黑白) - USER REQUEST!
+        theme: 'minimal', // Default theme: 'minimal'
         weekStart: 'sun', // 'sun' or 'mon'
         viewMode: 'single', // 'single' or 'all'
         zoomFactor: 1.0,
-        currentPageIndex: 1, // 0 = Cover, 1~12 = Months 1~12 (Starts on January!)
+        currentPageIndex: 1, // 0 = Cover, 1~12 = Months 1~12
         layout: 'classic', // 'classic', 'split', 'full'
         cover: {
           title: '2027 MEMORIES',
@@ -2283,7 +2360,7 @@
       let stickerCenterPoint = null;
 
       /* =====================================================================
-         Fundamental Helper Functions (Restored fully and robustly!)
+         Fundamental Helper Functions
          ===================================================================== */
       function escapeHtml(str) {
         if (!str) return '';
@@ -2425,7 +2502,7 @@
 
         return `
           <div class="cal-sheet cover-sheet ${bleedClass}" id="${isPure ? 'pure-sheet-cover' : 'sheet-cover'}" data-binding="${state.size}">
-            <!-- Giant Hero Card taking up 68% height -->
+            <!-- Giant Hero Card -->
             <div class="cover-hero-card">
               <div class="cover-hero-img" style="background-image: url('${heroMonth.photo}'); background-position: ${heroMonth.objectPositionX}% ${heroMonth.objectPositionY}%; transform: scale(${(heroMonth.photoZoom || 100) / 100}); transform-origin: ${heroMonth.objectPositionX}% ${heroMonth.objectPositionY}%;"></div>
               <div class="cover-hero-overlay"></div>
@@ -2436,7 +2513,7 @@
               </div>
             </div>
 
-            <!-- 11-Month Horizontal Filmstrip Grid taking up 22% height -->
+            <!-- 11-Month Horizontal Filmstrip Grid -->
             <div class="cover-filmstrip-grid">
               ${filmstripItemsHtml}
             </div>
@@ -2656,7 +2733,7 @@
         DOM.currentSizeBadge.textContent = sizeNames[state.size];
         DOM.previewViewport.className = `preview-viewport size-${state.size}`;
 
-        // Segmented UI Sync
+        // Sync UI selectors
         document.querySelectorAll('.segmented-card').forEach(card => {
           card.classList.toggle('active', card.getAttribute('data-size') === state.size);
         });
@@ -2724,9 +2801,9 @@
       }
 
       /* =====================================================================
-         TASK 1: Offscreen Pure Renderer & Decoupled Export Engine
+         Offscreen Pure Renderer & Decoupled Export Engine
          ===================================================================== */
-      let isExporting = false; // (P0: prevent parallel duplicate exports)
+      let isExporting = false;
 
       const CalendarExportEngine = {
         renderAllSheetsPure() {
@@ -2853,7 +2930,6 @@
 
               pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
 
-              // (P0 Memory Management): Force GC of canvas immediately to avoid OOM
               canvas.width = 0;
               canvas.height = 0;
             }
@@ -2976,10 +3052,65 @@
               el.textContent = `「${e.target.value}」`;
             }
           } else {
-            renderApp(); // re-render if elements were not previously present
+            renderApp();
           }
         }
       });
+
+      /* =====================================================================
+         Stickers Manipulation Handlers
+         ===================================================================== */
+      function handleStickerRotateMouseMove(e) {
+        if (isRotatingSticker && rotateStickerId !== null && stickerCenterPoint) {
+          const dx = e.clientX - stickerCenterPoint.x;
+          const dy = e.clientY - stickerCenterPoint.y;
+          let angle = Math.atan2(dy, dx) * (180 / Math.PI);
+          angle = Math.round(angle - 90); // Offsets grab handle orientation pointer offset
+          
+          const sticker = state.stickers.find(s => s.id === rotateStickerId);
+          if (sticker) {
+            sticker.rotation = angle;
+            DOM.stickerRotateSlider.value = angle;
+            DOM.stickerRotateValue.textContent = angle + '°';
+            const el = document.querySelector(`.sticker-container[data-sticker-id="${rotateStickerId}"]`);
+            if (el) el.style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
+          }
+        }
+      }
+
+      function handleStickerRotateMouseUp() {
+        isRotatingSticker = false;
+        rotateStickerId = null;
+        stickerCenterPoint = null;
+        document.removeEventListener('mousemove', handleStickerRotateMouseMove);
+        document.removeEventListener('mouseup', handleStickerRotateMouseUp);
+        renderApp();
+      }
+
+      function handleStickerResizeMouseMove(e) {
+        if (isResizingSticker && resizeStickerId !== null) {
+          const dx = e.clientX - initialMouseX;
+          let newWidth = initialStickerWidth + dx;
+          newWidth = Math.max(30, Math.min(250, newWidth));
+
+          const sticker = state.stickers.find(s => s.id === resizeStickerId);
+          if (sticker) {
+            sticker.width = newWidth;
+            DOM.stickerSizeSlider.value = newWidth;
+            DOM.stickerSizeValue.textContent = newWidth + 'px';
+            const el = document.querySelector(`.sticker-container[data-sticker-id="${resizeStickerId}"]`);
+            if (el) el.style.width = newWidth + 'px';
+          }
+        }
+      }
+
+      function handleStickerResizeMouseUp() {
+        isResizingSticker = false;
+        resizeStickerId = null;
+        document.removeEventListener('mousemove', handleStickerResizeMouseMove);
+        document.removeEventListener('mouseup', handleStickerResizeMouseUp);
+        renderApp();
+      }
 
       /* =====================================================================
          Standard Event Wire-up & Handlers
@@ -3085,10 +3216,12 @@
       });
 
       document.querySelectorAll('.font-card').forEach(card => {
-        card.addEventListener('click', () => {
-          state.fontFamily = card.getAttribute('data-font');
-          renderApp();
-        });
+        if (card.parentElement.id === 'fontSelector') {
+          card.addEventListener('click', () => {
+            state.fontFamily = card.getAttribute('data-font');
+            renderApp();
+          });
+        }
       });
 
       document.querySelectorAll('.theme-chip').forEach(chip => {
@@ -3268,9 +3401,23 @@
         const originalText = btn.textContent;
         btn.disabled = true;
 
+        // P0: Show CSS-Animated Loading Spinner Overlay if PDF generation takes > 1 second (1000ms)
+        const loadingTimer = setTimeout(() => {
+          const spinner = document.getElementById('loadingSpinnerOverlay');
+          if (spinner) {
+            spinner.style.display = 'flex';
+            spinner.getBoundingClientRect();
+            spinner.classList.add('open');
+          }
+        }, 1000);
+
         try {
           await CalendarExportEngine.exportDirectPdf((current, total) => {
             btn.textContent = `產生中 (${current}/${total})...`;
+            const progressText = document.getElementById('loadingOverlayProgress');
+            if (progressText) {
+              progressText.textContent = `正在擷取並渲染第 ${current} / ${total} 頁...`;
+            }
           });
           showToast('🎉 PDF 寫真月曆下載成功！');
         } catch (err) {
@@ -3278,6 +3425,14 @@
           showToast('⚠️ 產生失敗，正在開啟瀏覽器列印視窗...');
           CalendarExportEngine.triggerNativePrint();
         } finally {
+          clearTimeout(loadingTimer);
+          const spinner = document.getElementById('loadingSpinnerOverlay');
+          if (spinner) {
+            spinner.classList.remove('open');
+            setTimeout(() => {
+              spinner.style.display = 'none';
+            }, 200);
+          }
           btn.textContent = originalText;
           btn.disabled = false;
         }
@@ -3464,7 +3619,6 @@
         }
       });
 
-      // Mouse drag listeners for panning photos and dragging stickers
       stageEl.addEventListener('mousedown', (e) => {
         const photoSection = e.target.closest('.sheet-photo-section');
         if (photoSection && state.viewMode === 'single' && state.currentPageIndex > 0) {
@@ -3607,67 +3761,7 @@
         }
       }
 
-      function handleStickerResizeMouseMove(e) {
-        if (isResizingSticker && resizeStickerId !== null) {
-          const deltaX = e.clientX - initialMouseX;
-          let newWidth = initialStickerWidth + deltaX * 2;
-          newWidth = Math.max(30, Math.min(300, newWidth));
-
-          const sticker = state.stickers.find(s => s.id === resizeStickerId);
-          if (sticker) {
-            sticker.width = Math.round(newWidth);
-            const el = document.querySelector(`.sticker-container[data-sticker-id="${resizeStickerId}"]`);
-            if (el) el.style.width = sticker.width + 'px';
-
-            DOM.stickerSizeSlider.value = sticker.width;
-            DOM.stickerSizeValue.textContent = sticker.width + 'px';
-          }
-        }
-      }
-
-      function handleStickerResizeMouseUp() {
-        if (isResizingSticker) {
-          isResizingSticker = false;
-          resizeStickerId = null;
-          document.removeEventListener('mousemove', handleStickerResizeMouseMove);
-          document.removeEventListener('mouseup', handleStickerResizeMouseUp);
-          renderApp();
-        }
-      }
-
-      function handleStickerRotateMouseMove(e) {
-        if (isRotatingSticker && rotateStickerId !== null && stickerCenterPoint) {
-          const dy = e.clientY - stickerCenterPoint.y;
-          const dx = e.clientX - stickerCenterPoint.x;
-          let angle = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
-          
-          if (angle > 180) angle -= 360;
-          if (angle < -180) angle += 360;
-
-          const sticker = state.stickers.find(s => s.id === rotateStickerId);
-          if (sticker) {
-            sticker.rotation = Math.round(angle);
-            const el = document.querySelector(`.sticker-container[data-sticker-id="${rotateStickerId}"]`);
-            if (el) el.style.transform = `translate(-50%, -50%) rotate(${sticker.rotation}deg)`;
-
-            DOM.stickerRotateSlider.value = sticker.rotation;
-            DOM.stickerRotateValue.textContent = sticker.rotation + '°';
-          }
-        }
-      }
-
-      function handleStickerRotateMouseUp() {
-        if (isRotatingSticker) {
-          isRotatingSticker = false;
-          rotateStickerId = null;
-          stickerCenterPoint = null;
-          document.removeEventListener('mousemove', handleStickerRotateMouseMove);
-          document.removeEventListener('mouseup', handleStickerRotateMouseUp);
-          renderApp();
-        }
-      }
-
-      // Throttled Touch dragging for mobile
+      // Touch dragging for mobile stickers & photo panning
       DOM.stage.addEventListener('touchstart', (e) => {
         const photoSection = e.target.closest('.sheet-photo-section');
         if (photoSection && state.viewMode === 'single' && state.currentPageIndex > 0 && e.touches.length === 1) {
@@ -3878,7 +3972,6 @@
         const zoomX = availableWidth / targetWidth;
         const zoomY = availableHeight / targetHeight;
 
-        // Take the minimum of both width & height zoom ratios to fit entirely inside the viewport without scrolling!
         let idealZoom = Math.min(zoomX, zoomY);
         idealZoom = Math.max(0.35, Math.min(1.2, idealZoom));
         idealZoom = Math.round(idealZoom * 20) / 20;
