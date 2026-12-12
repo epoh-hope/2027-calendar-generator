@@ -2193,15 +2193,15 @@
         '2-8': '初三',
         '2-9': '春節補假',
         '2-10': '春節補假',
-        '2-25': 'LingOrm 官方紀念日',
+        '2-25': '官方紀念日',
         '2-28': '228紀念日',
         '3-1': '228補假',
         '3-8': '婦女節',
         '3-12': '植樹節',
         '4-4': '兒童節',
         '4-5': '清明節',
-        '4-6': '兒童節補假',
-        '4-30': '勞動節補假',
+        '4-6': '兒童補假',
+        '4-30': '勞動補假',
         '5-1': '勞動節',
         '5-9': '母親節',
         '5-11': 'Ling 🎂',
@@ -2212,10 +2212,10 @@
         '9-15': '中秋節',
         '9-28': '教師節',
         '10-10': '國慶日',
-        '10-11': '國慶日補假',
+        '10-11': '國慶補假',
         '11-25': '感恩節',
         '12-22': '冬至',
-        '12-24': '行憲紀念日補假',
+        '12-24': '行憲補假',
         '12-25': '行憲紀念日',
         '12-31': '元旦補假'
       };
@@ -2465,7 +2465,7 @@
           let isPersonalMemorial = false;
 
           if (holidayName) {
-            if (holidayKey === '2-25' || holidayKey === '5-11' || holidayKey === '5-27') {
+            if (['2-25', '3-8', '3-12', '9-28', '5-11', '5-27'].includes(holidayKey)) {
               isPersonalMemorial = true;
             } else {
               isNationalHoliday = true;
@@ -3356,8 +3356,9 @@
           try {
             if (typeof tracking === 'undefined' || !tracking.ViolaJones || !tracking.ViolaJones.classifiers || !tracking.ViolaJones.classifiers.face) {
               console.warn('tracking.js face classifier is not loaded yet.');
+              const isVertical = img.height > img.width;
               state.months[monthIndex].objectPositionX = 50;
-              state.months[monthIndex].objectPositionY = 50;
+              state.months[monthIndex].objectPositionY = isVertical ? 22 : 50;
               if (!isSilent) renderApp();
               if (callback) callback();
               return;
@@ -3379,64 +3380,75 @@
             ctx.drawImage(img, 0, 0, detectWidth, detectHeight);
 
             const imageData = ctx.getImageData(0, 0, detectWidth, detectHeight);
-            const results = tracking.ViolaJones.detect(imageData.data, imageData.width, imageData.height, tracker.getInitialScale(), tracker.getStepSize(), tracker.getEdgesDensity(), tracking.ViolaJones.classifiers.face);
             
-            if (results && results.length > 0) {
-              // Get largest face area for priority focusing
-              let largestFace = results[0];
-              for (let i = 1; i < results.length; i++) {
-                if ((results[i].width * results[i].height) > (largestFace.width * largestFace.height)) {
-                  largestFace = results[i];
+            // Standard tracking.js track call with proper grayscale conversion internally
+            tracker.on('track', (event) => {
+              if (event.data && event.data.length > 0) {
+                // Get largest face area for priority focusing
+                let largestFace = event.data[0];
+                for (let i = 1; i < event.data.length; i++) {
+                  if ((event.data[i].width * event.data[i].height) > (largestFace.width * largestFace.height)) {
+                    largestFace = event.data[i];
+                  }
+                }
+
+                // Calculate percentages
+                const faceCenterX = largestFace.x + largestFace.width / 2;
+                const faceCenterY = largestFace.y + largestFace.height / 2;
+
+                let pctX = Math.round((faceCenterX / detectWidth) * 100);
+                let pctY = Math.round((faceCenterY / detectHeight) * 100);
+
+                pctX = Math.max(0, Math.min(100, pctX));
+                pctY = Math.max(0, Math.min(100, pctY));
+
+                state.months[monthIndex].objectPositionX = pctX;
+                state.months[monthIndex].objectPositionY = pctY;
+
+                if (state.currentPageIndex === monthIndex + 1) {
+                  DOM.vOffsetSlider.value = pctY;
+                  DOM.vOffsetValue.textContent = pctY + '%';
+                  DOM.hOffsetSlider.value = pctX;
+                  DOM.hOffsetValue.textContent = pctX + '%';
+                }
+
+                if (!isSilent) {
+                  renderApp();
+                  showToast(`🎯 AI 自動偵測人臉成功，已完美聚焦於面部位置（X: ${pctX}%, Y: ${pctY}%）！`);
+                }
+              } else {
+                // Smart Aspect Ratio Fallback composition!
+                const isVertical = img.height > img.width;
+                const fallbackX = 50;
+                const fallbackY = isVertical ? 22 : 50; // Use 22% for vertical portrait images to center the head!
+
+                state.months[monthIndex].objectPositionX = fallbackX;
+                state.months[monthIndex].objectPositionY = fallbackY;
+                
+                if (state.currentPageIndex === monthIndex + 1) {
+                  DOM.vOffsetSlider.value = fallbackY;
+                  DOM.vOffsetValue.textContent = fallbackY + '%';
+                  DOM.hOffsetSlider.value = fallbackX;
+                  DOM.hOffsetValue.textContent = fallbackX + '%';
+                }
+                
+                renderApp();
+                if (!isSilent) {
+                  showToast(isVertical ? `📷 未偵測到人臉，已自動為直式人像優化對焦置頂 (22%)。` : `📷 未偵測到人臉，已使用預設置中對焦。`);
                 }
               }
+              if (callback) callback();
+            });
 
-              // Calculate percentages
-              const faceCenterX = largestFace.x + largestFace.width / 2;
-              const faceCenterY = largestFace.y + largestFace.height / 2;
-
-              let pctX = Math.round((faceCenterX / detectWidth) * 100);
-              let pctY = Math.round((faceCenterY / detectHeight) * 100);
-
-              pctX = Math.max(0, Math.min(100, pctX));
-              pctY = Math.max(0, Math.min(100, pctY));
-
-              state.months[monthIndex].objectPositionX = pctX;
-              state.months[monthIndex].objectPositionY = pctY;
-
-              if (state.currentPageIndex === monthIndex + 1) {
-                DOM.vOffsetSlider.value = pctY;
-                DOM.vOffsetValue.textContent = pctY + '%';
-                DOM.hOffsetSlider.value = pctX;
-                DOM.hOffsetValue.textContent = pctX + '%';
-              }
-
-              if (!isSilent) {
-                renderApp();
-                showToast(`🎯 AI 自動偵測人臉成功，已完美聚焦於面部位置（X: ${pctX}%, Y: ${pctY}%）！`);
-              }
-            } else {
-              // Fallback default
-              state.months[monthIndex].objectPositionX = 50;
-              state.months[monthIndex].objectPositionY = 50;
-              if (state.currentPageIndex === monthIndex + 1) {
-                DOM.vOffsetSlider.value = 50;
-                DOM.vOffsetValue.textContent = '50%';
-                DOM.hOffsetSlider.value = 50;
-                DOM.hOffsetValue.textContent = '50%';
-              }
-              if (!isSilent) {
-                renderApp();
-                showToast(`📷 此圖片未偵測到明顯人臉，已使用預設置中對焦。`);
-              }
-            }
+            tracker.track(imageData.data, detectWidth, detectHeight);
           } catch (err) {
             console.error('Face detection error:', err);
+            const isVertical = img.height > img.width;
             state.months[monthIndex].objectPositionX = 50;
-            state.months[monthIndex].objectPositionY = 50;
+            state.months[monthIndex].objectPositionY = isVertical ? 22 : 50;
             if (!isSilent) {
               renderApp();
             }
-          } finally {
             if (callback) callback();
           }
         };
