@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>2027 年 JKR 月曆產生器 | 橫式 · 直式 · 明信片 寫真年曆</title>
   <!-- Custom Favicon (Butterfly Icon) -->
-  <link class="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHBhdGggZmlsbD0iIzFDNjM5OSIgZD0iTTIwLjAwNCAyMC4yNDNjLS40MjYgMC0uODU4LjAxLTEuMjk0LjAzMS0uNDM2IDEuMjY4LS40NjggMi43NDcgMCA1LjA5Ny4zMjggMS42NDYgMi42NTkgNi4yOTkgNC41ODQgNy45MzMuNjgzLjU4IDEuNjM4Ljg4NCAyLjY5Ljg4NCAyLjE0NCAwIDQuNjkxLTEuMjY1IDYuMTU3LTQuMDM0IDMuMDAxLTUuNjcxLTMuNDc0LTkuOTExLTEyLjEzNy05LjkxMXoiLz48cGF0aCBmaWxsPSIjMUM2Mzk5IiBkPSJNMzMuNjY2IDEuOTczYy0uMjA0IDAtLjQyNS4wMjEtLjY2My4wNjYtMy4xODIuNjAxLTkuMzAyIDUuMTI2LTE0LjI4NyAxMS43NzEgMCAwLS43ODkgNS4xNi0uNzg5IDYuMTk0IDAgLjMzNiAxLjI2NC41IDMuMDU4LjUgMy43MTcgMCA5LjcwOS0uNzA1IDExLjQyNC0yLjE0MSAxLjg5OC0xLjQ3OSAzLjY1LTkuODA0IDMuNDg4LTE0LjA3OS0uMDQ2LTEuMTc1LS42NjItMi40MTEtMi4yMzEtMi40MTEiLz48L3N2Zz4=">
+  <link class="favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzNiI+PHBhdGggZmlsbD0iIzFDNjM5OSIgZD0iTTIwLjAwNCAyMC4yNDNjLS40MjYgMC0uODU4LjAxLTEuMjk0LjAzMS0uNDM2IDEuMjY4LS40NjggMi43NDcgMCA1LjA5Ny4zMjggMS42NDYgMi42NTkgNi4yOTkgNC41ODQgNy45MzMuNjgzLjU4IDEuNjM4Ljg4NCAyLjY5Ljg4NCAyLjE0NCAwIDQuNjkxLTEuMjY1IDYuMTU3LTQuMDM0IDMuMDAxLTUuNjcxLTMuNDc0LTkuOTExLTEyLjEzNy05LjkxMXoiLz48cGF0aCBmaWxsPSIjMUM2Mzk5IiBkPSJNMzMuNjY2IDEuOTczYy0uMjA0IDAtLjQyNS4wMjEtLjY2My4wNjYtMy4xODIuNjAxLTkuMzAyIDUuMTI2LTE0LjI4NyAxMS43NzEgMCAwLS43ODkgNS4xNi0uNzg5IDYuMTk0IDAgLjMzNiAxLjI2NC41IDMuMDU4LjUgMy43MTcgMCA5LjcwOS0uNzA1IDExLjQyNC0yLjE0MSAxLjg5OC0xLjQ3OSAzLjY1LTkuODA0IDMuNDg4LTE0LjA3OS0uMDQ2LTEuMTc1LS42NjItMi40MTEtMi4yMzEtMi40MTEiLz48L33VnZz4=">
   <!-- Google Fonts: 免費字型選擇 -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -90,7 +90,7 @@
       --theme-accent: #663399;
       --theme-secondary: #f3e8ff;
       --theme-border: #e9d5ff;
-      --theme-holiday: #800080;
+      --theme-holiday: #ef4444;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -944,13 +944,13 @@
     .size-postcard .cover-hero-content .cover-main-title {
       font-size: 20px;
     }
-    .cover-hero-content .cover-subtitle {
+    .cover-subtitle {
       font-size: 12.5px;
       color: rgba(255, 255, 255, 0.9);
       margin-top: 3px;
     }
-    .size-portrait .cover-hero-content .cover-subtitle,
-    .size-postcard .cover-hero-content .cover-subtitle {
+    .size-portrait .cover-subtitle,
+    .size-postcard .cover-subtitle {
       font-size: 10px;
     }
 
@@ -1032,6 +1032,45 @@
     /* ------------------------------------------------------------- */
     /* LAYOUT TEMPLATES CSS RULES: Layout B & C Responsive Support   */
     /* ------------------------------------------------------------- */
+    /* Landscape Layout A & C height optimization to give the calendar grid more space */
+    .size-landscape .cal-sheet:not([data-layout="split"]) .sheet-photo-section {
+      height: 38% !important;
+    }
+    .size-landscape .cal-sheet:not([data-layout="split"]) .sheet-cal-section {
+      height: 62% !important;
+      padding: 12px 20px 10px !important;
+    }
+    .size-landscape .cal-sheet:not([data-layout="split"]) .month-header-row {
+      padding-bottom: 4px !important;
+      margin-bottom: 2px !important;
+    }
+    .size-landscape .cal-sheet:not([data-layout="split"]) .month-quote-box {
+      margin: 1px 0 4px !important;
+      padding: 2px 6px !important;
+    }
+
+    /* Optimization for Landscape Mode day cells to prevent holiday/memorial text clipping */
+    .size-landscape .cal-day-cell {
+      justify-content: flex-start !important;
+      padding: 2px 2px 1px !important;
+    }
+    .size-landscape .cal-day-num {
+      font-size: 11px !important;
+      font-weight: 600 !important;
+      margin-bottom: 1px !important;
+    }
+    .size-landscape .holiday-tag,
+    .size-landscape .memorial-tag {
+      font-size: 8px !important;
+      transform: none !important;
+      line-height: 1.1 !important;
+      white-space: nowrap !important;
+      overflow: hidden !important;
+      text-overflow: ellipsis !important;
+      max-width: 98% !important;
+      display: block !important;
+    }
+
     .cal-sheet[data-layout="split"] {
       flex-direction: row !important;
     }
@@ -1341,7 +1380,7 @@
     }
   </style>
 </head>
-<body data-theme="purple">
+<body data-theme="minimal">
 
   <!-- Top Bar -->
   <header class="app-header">
@@ -1479,9 +1518,9 @@
                     <option value="การที่เราจะวิ่งได้ชนะ " >การที่เราจะวิ่งได้ชนะ (Ling)</option>
                     <option value="อย่าลืมขอบคุณตัวเองมากๆ ที่กล้าก้าวผ่านความกลัว">อย่าลืมขอบคุณตัวเองมากๆ ที่กล้าก้าวผ่านความกลัว (Ling)</option>
                     <option value="เราไม่ควรเก็บเรื่องลบๆ เอาไว้在心裡">我們不應該把負面的事情留在心裡。 (Orm)</option>
-                    <option value="ขอให้ทุกคนรักและใจดีกับตัวเองให้มากๆ นะ">ขอให้ทุกคนรักและใจดีกับตัวเองให้มากๆ นะ (Orm)</option>
+                    <option value="ขอให้ทุกคนรักและใจดี com/ตัวเองให้มากๆ นะ">ขอให้ทุกคนรักและใจดีกับตัวเองให้มากๆ นะ (Orm)</option>
                     <option value="ทุกการเปลี่ยนแปลงทำให้เราเติบโตขึ้นอีกหนึ่งก้าว">ทุกการเปลี่ยนแปลงทำให้เราเติบโตขึ้นอีกหนึ่งก้าว (Orm)</option>
-                    <option value="เสน่ห์ของพี่ก็เหมือนวันที่ 30 กุมภาพันธ์... Because it doesn't exist.">เสน่ห์ของพี่ก็เหมือน... (Ling)</option>
+                    <option value="เสน่ห์ของพี่ก็เหมือนวันที่ 30 กุมภาพันธ์... because it doesn't exist.">เสน่ห์ของพี่ก็เหมือน... (Ling)</option>
                     <option value="ห้ามจีบคนสวยที่สุด在โลก...&#10;不准追我心中全世界最漂亮的女人喔，她是我的！">不准追我心中全世界最漂亮的女人喔，她是我的！ (Orm)</option>
                     <option value="โสดค่ะ">โสดค่ะ (Ling)</option>
                     <option value="ออมก็โสดค่ะ">ออมก็โสดค่ะ (Orm)</option>
@@ -1541,7 +1580,7 @@
                     <option value="เราไม่ควรเก็บเรื่องลบๆ เอาไว้在心裡&#10;我們不應該把負面的事情留在心裡。">เราไม่ควรเก็บเรื่องลบๆ / 我們不應該把負面 (Orm)</option>
                     <option value="ขอให้ทุกคนรักและใจดีกับตัวเองให้มากๆ นะ&#10;希望大家都能非常愛自己、對自己溫柔一點。">ขอให้ทุกคนรักและใจดี / 希望大家都能非常愛自己 (Orm)</option>
                     <option value="ทุกการเปลี่ยนแปลงทำให้เราเติบโตขึ้นอีกหนึ่งก้าว&#10;每一次的改變，都讓我們又向前成長了一步。">ทุกการเปลี่ยนแปลง / 每一次的改變，都讓我 (Orm)</option>
-                    <option value="เสน่ห์ของพี่ก็เหมือนวันที่ 30 กุมภาพันธ์... เพราะมันไม่มีอยู่จริง&#10; his 美就像 2 月 30 號...根本不存在。">เสน่ห์ของพี่ก็เหมือน... / 他的美就像 (Ling)</option>
+                    <option value="เสน่ห์ของพี่ก็เหมือนวันที่ 30 กุมภาพันธ์... because it doesn't exist.&#10; his 美就像 2 月 30 號...根本不存在。">เสน่ห์ของพี่ก็เหมือน... / 他的美就像 (Ling)</option>
                     <option value="ห้ามจีบคนสวยที่สุด在โลก...&#10;不准追我心中全世界最漂亮的女人喔，她是我的！">ห้ามจีบคนสวย... / 不准追我心中全世界最漂亮 (Orm)</option>
                     <option value="โสดค่ะ&#10;我現在單身喔。">โสดค่ะ / 我現在單身喔。 (Ling)</option>
                     <option value="ออมก็โสดค่ะ&#10;我也是單身喔！">ออมก็โสดค่ะ / 我也是單身喔！ (Orm)</option>
@@ -1834,7 +1873,7 @@
               <span>色彩風格</span>
             </label>
             <div class="theme-grid" id="themeSelector">
-              <div class="theme-chip active" data-theme="purple">
+              <div class="theme-chip" data-theme="purple">
                 <div class="theme-preview">
                   <div class="theme-color-1" style="background: #faf5ff;"></div>
                   <div class="theme-color-2" style="background: #663399;"></div>
@@ -1848,7 +1887,7 @@
                 </div>
                 <span>暖煦橘</span>
               </div>
-              <div class="theme-chip" data-theme="minimal">
+              <div class="theme-chip active" data-theme="minimal">
                 <div class="theme-preview">
                   <div class="theme-color-1" style="background: #ffffff;"></div>
                   <div class="theme-color-2" style="background: #18181b;"></div>
@@ -1969,7 +2008,7 @@
 
         <div style="font-size: 12px; color: var(--ink-muted); display: flex; align-items: center; gap: 6px;">
           <span>規格：</span>
-          <span id="currentSizeBadge" style="font-weight: 700; color: var(--primary);">橫式 (190×130mm)</span>
+          <span id="currentSizeBadge" style="font-weight: 700; color: var(--primary);">直式 (110×150mm)</span>
         </div>
       </div>
 
@@ -2190,7 +2229,7 @@
         hasBleed: false,
         size: 'portrait', // Default size: 'landscape' (橫式), 'portrait' (直式), 'postcard' (明信片)
         fontFamily: "'Noto Sans TC', sans-serif",
-        theme: 'purple',
+        theme: 'minimal', // Default theme: 'minimal' (極黑白) - USER REQUEST!
         weekStart: 'sun', // 'sun' or 'mon'
         viewMode: 'single', // 'single' or 'all'
         zoomFactor: 1.0,
@@ -3568,6 +3607,66 @@
         }
       }
 
+      function handleStickerResizeMouseMove(e) {
+        if (isResizingSticker && resizeStickerId !== null) {
+          const deltaX = e.clientX - initialMouseX;
+          let newWidth = initialStickerWidth + deltaX * 2;
+          newWidth = Math.max(30, Math.min(300, newWidth));
+
+          const sticker = state.stickers.find(s => s.id === resizeStickerId);
+          if (sticker) {
+            sticker.width = Math.round(newWidth);
+            const el = document.querySelector(`.sticker-container[data-sticker-id="${resizeStickerId}"]`);
+            if (el) el.style.width = sticker.width + 'px';
+
+            DOM.stickerSizeSlider.value = sticker.width;
+            DOM.stickerSizeValue.textContent = sticker.width + 'px';
+          }
+        }
+      }
+
+      function handleStickerResizeMouseUp() {
+        if (isResizingSticker) {
+          isResizingSticker = false;
+          resizeStickerId = null;
+          document.removeEventListener('mousemove', handleStickerResizeMouseMove);
+          document.removeEventListener('mouseup', handleStickerResizeMouseUp);
+          renderApp();
+        }
+      }
+
+      function handleStickerRotateMouseMove(e) {
+        if (isRotatingSticker && rotateStickerId !== null && stickerCenterPoint) {
+          const dy = e.clientY - stickerCenterPoint.y;
+          const dx = e.clientX - stickerCenterPoint.x;
+          let angle = Math.atan2(dy, dx) * (180 / Math.PI) + 90;
+          
+          if (angle > 180) angle -= 360;
+          if (angle < -180) angle += 360;
+
+          const sticker = state.stickers.find(s => s.id === rotateStickerId);
+          if (sticker) {
+            sticker.rotation = Math.round(angle);
+            const el = document.querySelector(`.sticker-container[data-sticker-id="${rotateStickerId}"]`);
+            if (el) el.style.transform = `translate(-50%, -50%) rotate(${sticker.rotation}deg)`;
+
+            DOM.stickerRotateSlider.value = sticker.rotation;
+            DOM.stickerRotateValue.textContent = sticker.rotation + '°';
+          }
+        }
+      }
+
+      function handleStickerRotateMouseUp() {
+        if (isRotatingSticker) {
+          isRotatingSticker = false;
+          rotateStickerId = null;
+          stickerCenterPoint = null;
+          document.removeEventListener('mousemove', handleStickerRotateMouseMove);
+          document.removeEventListener('mouseup', handleStickerRotateMouseUp);
+          renderApp();
+        }
+      }
+
       // Throttled Touch dragging for mobile
       DOM.stage.addEventListener('touchstart', (e) => {
         const photoSection = e.target.closest('.sheet-photo-section');
@@ -3767,13 +3866,21 @@
         if (!viewport) return;
 
         const availableWidth = viewport.clientWidth - 32;
-        if (availableWidth <= 100) return;
+        const availableHeight = viewport.clientHeight - 32;
+        if (availableWidth <= 100 || availableHeight <= 100) return;
 
         const sheetWidths = { landscape: 570, portrait: 420, postcard: 400 };
+        const sheetHeights = { landscape: 390, portrait: 573, postcard: 592 };
+        
         const targetWidth = sheetWidths[state.size] || 570;
+        const targetHeight = sheetHeights[state.size] || 390;
 
-        let idealZoom = availableWidth / targetWidth;
-        idealZoom = Math.max(0.4, Math.min(1.2, idealZoom));
+        const zoomX = availableWidth / targetWidth;
+        const zoomY = availableHeight / targetHeight;
+
+        // Take the minimum of both width & height zoom ratios to fit entirely inside the viewport without scrolling!
+        let idealZoom = Math.min(zoomX, zoomY);
+        idealZoom = Math.max(0.35, Math.min(1.2, idealZoom));
         idealZoom = Math.round(idealZoom * 20) / 20;
 
         state.zoomFactor = idealZoom;
