@@ -1449,7 +1449,7 @@
             </div>
 
             <div style="display: flex; gap: 6px; margin-bottom: 8px;">
-              <input type="text" class="form-control" id="newMemorialLabel" placeholder="例如：週年紀念、見面會" style="flex: 2.2;">
+              <input type="text" class="form-control" id="newMemorialLabel" placeholder="例如：週年紀念、見面會" style="flex: 2.2;" maxlength="6">
               <input type="text" class="form-control" id="newMemorialEmoji" placeholder="Emoji" style="flex: 1; text-align: center;" value="❤️">
             </div>
 
@@ -3325,11 +3325,24 @@
           <span style="font-weight: 500;">
             ${m.month}月${m.day}日: ${m.label} ${m.emoji || ''}
           </span>
-          <button class="btn btn-outline btn-sm" onclick="deleteCustomMemorial(${idx})" style="padding: 2px 6px; font-size: 11px; color: var(--theme-holiday); border-color: rgba(220,38,38,0.15); background: rgba(220,38,38,0.03);">
+          <button class="btn btn-outline btn-sm delete-memorial-btn" data-index="${idx}" style="padding: 2px 6px; font-size: 11px; color: var(--theme-holiday); border-color: rgba(220,38,38,0.15); background: rgba(220,38,38,0.03);">
             刪除
           </button>
         </div>
       `).join('');
+
+      // Programmatically attach click event listeners to all delete buttons for instant CSP-compliant rendering
+      listEl.querySelectorAll('.delete-memorial-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = parseInt(btn.getAttribute('data-index'));
+          if (idx >= 0 && idx < state.customMemorials.length) {
+            const deleted = state.customMemorials.splice(idx, 1)[0];
+            updateCustomMemorialList();
+            renderApp();
+            showToast(`已刪除紀念日：${deleted.month}月${deleted.day}日「${deleted.label}」`);
+          }
+        });
+      });
     }
 
     // Add new custom memorial day
@@ -3341,6 +3354,11 @@
 
       if (!label) {
         showToast('⚠️ 請輸入紀念日名稱！');
+        return;
+      }
+
+      if (label.length > 6) {
+        showToast('⚠️ 紀念日名稱不能超過 6 個字！');
         return;
       }
 
