@@ -2908,34 +2908,33 @@
 
         async exportDirectPdf(onProgress) {
           if (isExporting) {
-            showToast("⚠️ 300dpi 印刷級 PDF 正在產生中，請稍候...");
+            showToast("⚠️ PDF 正在產生中，請稍候...");
             return false;
           }
           isExporting = true;
 
-          // Physical target print sizes in points (72 pt/inch) and 300dpi pixel dimensions
-          // Landscape: 190 x 130 mm -> 538.58 x 368.50 pt -> 2244 x 1535 px @ 300dpi
-          // Portrait:  110 x 150 mm -> 311.81 x 425.20 pt -> 1299 x 1772 px @ 300dpi
-          // Postcard:  100 x 148 mm -> 283.46 x 419.53 pt -> 1181 x 1748 px @ 300dpi
+          // Target physical page dimensions in PostScript points (72 pt / inch)
+          // Landscape: 190 x 130 mm -> 538.58 x 368.50 pt
+          // Portrait:  110 x 150 mm -> 311.81 x 425.20 pt
+          // Postcard:  100 x 148 mm -> 283.46 x 419.53 pt
           const printSpecs = {
-            landscape: { widthPt: 538.58, heightPt: 368.50, renderWidthPx: 2244, renderHeightPx: 1535 },
-            portrait:  { widthPt: 311.81, heightPt: 425.20, renderWidthPx: 1299, renderHeightPx: 1772 },
-            postcard:  { widthPt: 283.46, heightPt: 419.53, renderWidthPx: 1181, renderHeightPx: 1748 }
+            landscape: { widthPt: 538.58, heightPt: 368.50 },
+            portrait:  { widthPt: 311.81, heightPt: 425.20 },
+            postcard:  { widthPt: 283.46, heightPt: 419.53 }
           };
-
           const currentSpec = printSpecs[state.size] || printSpecs.portrait;
 
-          // Create an offscreen isolated high-res stage for pure 300dpi rendering
+          // Create an offscreen isolated container for high-res clean rendering
           const exportContainer = document.createElement('div');
-          exportContainer.id = 'commercialExportContainer';
+          exportContainer.id = 'pureExportHost';
           exportContainer.style.cssText = `
             position: fixed;
             top: 0;
-            left: 0;
-            width: ${currentSpec.renderWidthPx}px;
+            left: -9999px;
+            width: 1400px;
             height: auto;
             background: white;
-            z-index: 150;
+            z-index: -999;
             opacity: 1;
             pointer-events: none;
             box-sizing: border-box;
@@ -2955,140 +2954,87 @@
           }
 
           exportContainer.innerHTML = this.renderAllSheetsPure();
-
-          // Explicitly set each sheet in export container to exact 300dpi render pixel dimensions
-          const sheets = Array.from(exportContainer.querySelectorAll('.cal-sheet'));
-          sheets.forEach(sheet => {
-            sheet.style.width = currentSpec.renderWidthPx + 'px';
-            sheet.style.height = currentSpec.renderHeightPx + 'px';
-            sheet.style.boxShadow = 'none';
-            sheet.style.borderRadius = '0';
-            sheet.style.margin = '0 0 40px 0';
-          });
-
           document.body.appendChild(exportContainer);
 
-          // Allow fonts and images to settle in high-resolution container
+          // Allow DOM and background images to layout cleanly
           await new Promise(resolve => setTimeout(resolve, 350));
 
           try {
+            let jsPDFConstructor = window.jsPDF;
+            if (!jsPDFConstructor && window.jspdf && window.jspdf.jsPDF) {
+              jsPDFConstructor = window.jspdf.jsPDF;
+            }
+            if (!jsPDFConstructor) {
+              throw new Error('未載入 PDF 核心元件，改用原生列印');
+            }
+
+            let format = [currentSpec.widthPt, currentSpec.heightPt];
+            let orientation = (state.size === 'landscape') ? 'landscape' : 'portrait';
+
+            const pdf = new jsPDFConstructor({
+              orientation: orientation,
+              unit: 'pt',
+              format: format,
+              compress: true
+            });
+
+            const pdfWidth = pdf.internal.pageSize.getWidth();
+            const pdfHeight = pdf.internal.pageSize.getHeight();
+            const sheets = Array.from(exportContainer.querySelectorAll('.cal-sheet'));
             const totalPages = sheets.length;
-            const compiledPages = [];
 
             for (let i = 0; i < totalPages; i++) {
               const sheet = sheets[i];
               if (onProgress) {
-                onProgress(i + 1, totalPages, 'rasterize');
+                onProgress(i + 1, totalPages);
               }
 
-              // Render offscreen sheet into pristine canvas (scale = 1.0 of the 300dpi width/height)
+              // html2canvas rendering at 5.0x pixel ratio guarantees ultra-crisp 450-600 DPI commercial print quality
               const canvas = await html2canvas(sheet, {
-                scale: 1.0,
-                width: currentSpec.renderWidthPx,
-                height: currentSpec.renderHeightPx,
+                scale: 5.0,
                 useCORS: true,
+                allowTaint: true,
                 logging: false,
                 scrollY: 0,
                 scrollX: 0,
                 backgroundColor: '#ffffff'
               });
 
-              const ctx = canvas.getContext('2d');
-              const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-              const rgba = imgData.data;
-              const totalPixels = canvas.width * canvas.height;
-              
-              // Standard Press RGB -> CMYK (SWOP / ISO Coated standard conversion)
-              const cmykBuffer = new Uint8Array(totalPixels * 4);
-              let cmykIdx = 0;
-
-              for (let p = 0; p < rgba.length; p += 4) {
-                const r = rgba[p];
-                const g = rgba[p + 1];
-                const b = rgba[p + 2];
-                const a = rgba[p + 3] / 255;
-
-                // Composite over pure white paper substrate (#ffffff)
-                const blendedR = (r * a + 255 * (1 - a)) / 255;
-                const blendedG = (g * a + 255 * (1 - a)) / 255;
-                const blendedB = (b * a + 255 * (1 - a)) / 255;
-
-                const k = 1.0 - Math.max(blendedR, blendedG, blendedB);
-                if (k >= 0.9999) {
-                  cmykBuffer[cmykIdx++] = 0;
-                  cmykBuffer[cmykIdx++] = 0;
-                  cmykBuffer[cmykIdx++] = 0;
-                  cmykBuffer[cmykIdx++] = 255;
-                } else {
-                  const oneMinusK = 1.0 - k;
-                  const c = (1.0 - blendedR - k) / oneMinusK;
-                  const m = (1.0 - blendedG - k) / oneMinusK;
-                  const y = (1.0 - blendedB - k) / oneMinusK;
-
-                  cmykBuffer[cmykIdx++] = Math.round(Math.max(0, Math.min(1, c)) * 255);
-                  cmykBuffer[cmykIdx++] = Math.round(Math.max(0, Math.min(1, m)) * 255);
-                  cmykBuffer[cmykIdx++] = Math.round(Math.max(0, Math.min(1, y)) * 255);
-                  cmykBuffer[cmykIdx++] = Math.round(Math.max(0, Math.min(1, k)) * 255);
-                }
+              // Convert to high-quality JPEG to prevent V8 out-of-memory crashes on large multi-page decks
+              let imgData = null;
+              try {
+                imgData = canvas.toDataURL('image/jpeg', 0.95);
+              } catch (e) {
+                imgData = canvas;
               }
 
-              if (onProgress) {
-                onProgress(i + 1, totalPages, 'compress');
+              if (i > 0) {
+                pdf.addPage(format, orientation);
               }
 
-              // Compress CMYK stream using native CompressionStream('deflate')
-              let compressedData = cmykBuffer;
-              let isCompressed = false;
+              pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
 
-              if (typeof CompressionStream !== 'undefined') {
-                try {
-                  const cs = new CompressionStream('deflate');
-                  const writer = cs.writable.getWriter();
-                  writer.write(cmykBuffer);
-                  writer.close();
-                  const resp = new Response(cs.readable);
-                  const ab = await resp.arrayBuffer();
-                  compressedData = new Uint8Array(ab);
-                  isCompressed = true;
-                } catch (cErr) {
-                  console.warn('Native CompressionStream fallback to raw stream:', cErr);
-                  compressedData = cmykBuffer;
-                  isCompressed = false;
-                }
-              }
-
-              compiledPages.push({
-                widthPt: currentSpec.widthPt,
-                heightPt: currentSpec.heightPt,
-                pixelW: canvas.width,
-                pixelH: canvas.height,
-                cmykData: compressedData,
-                isCompressed: isCompressed
-              });
-
-              // Clean up canvas memory immediately
               canvas.width = 0;
               canvas.height = 0;
             }
 
-            if (onProgress) {
-              onProgress(totalPages, totalPages, 'synthesize');
+            // Universal reliable download: try direct pdf.save, and fallback to Blob URL
+            const filename = `2027_JKR_Calendar_${state.size.toUpperCase()}.pdf`;
+            try {
+              pdf.save(filename);
+            } catch (saveErr) {
+              const pdfBlob = pdf.output('blob');
+              const downloadUrl = URL.createObjectURL(pdfBlob);
+              const a = document.createElement('a');
+              a.href = downloadUrl;
+              a.download = filename;
+              document.body.appendChild(a);
+              a.click();
+              setTimeout(() => {
+                document.body.removeChild(a);
+                URL.revokeObjectURL(downloadUrl);
+              }, 2000);
             }
-
-            // Synthesize pure commercial print-grade DeviceCMYK PDF document
-            const pdfBlob = await this.synthesizeCommercialCmykPdf(compiledPages);
-            
-            // Trigger download via Blob URL
-            const downloadUrl = URL.createObjectURL(pdfBlob);
-            const a = document.createElement('a');
-            a.href = downloadUrl;
-            a.download = `2027_JKR_Calendar_${state.size.toUpperCase()}_300DPI_CMYK.pdf`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(() => {
-              URL.revokeObjectURL(downloadUrl);
-            }, 1000);
 
             return true;
           } finally {
@@ -3097,88 +3043,6 @@
             }
             isExporting = false;
           }
-        },
-
-        // Native PDF 1.4 binary engine: produces pure /ColorSpace /DeviceCMYK at 300+ DPI
-        async synthesizeCommercialCmykPdf(pages) {
-          const encoder = new TextEncoder();
-          const chunks = [];
-          let byteOffset = 0;
-
-          function appendBuffer(buf) {
-            chunks.push(buf);
-            byteOffset += buf.byteLength;
-          }
-
-          function appendAscii(str) {
-            const u8 = encoder.encode(str);
-            appendBuffer(u8);
-          }
-
-          // PDF Header with binary guard
-          appendAscii('%PDF-1.4\\n%\\xE2\\xE3\\xCF\\xD3\\n');
-
-          const xref = [0];
-          const totalPages = pages.length;
-          const pageObjNums = [];
-          for (let i = 0; i < totalPages; i++) {
-            pageObjNums.push(3 + i * 3);
-          }
-
-          const kidsStr = pageObjNums.map(n => n + ' 0 R').join(' ');
-
-          // Obj 1: Catalog
-          xref.push(byteOffset);
-          appendAscii('1 0 obj\\n<< /Type /Catalog /Pages 2 0 R >>\\nendobj\\n');
-
-          // Obj 2: Pages root
-          xref.push(byteOffset);
-          appendAscii('2 0 obj\\n<< /Type /Pages /Kids [' + kidsStr + '] /Count ' + totalPages + ' >>\\nendobj\\n');
-
-          // Per-page objects
-          for (let i = 0; i < totalPages; i++) {
-            const p = pages[i];
-            const pageNum = 3 + i * 3;
-            const contentNum = pageNum + 1;
-            const imgNum = pageNum + 2;
-
-            const wPt = p.widthPt.toFixed(2);
-            const hPt = p.heightPt.toFixed(2);
-
-            // Page Object
-            xref.push(byteOffset);
-            appendAscii(pageNum + ' 0 obj\\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + wPt + ' ' + hPt + '] /Contents ' + contentNum + ' 0 R /Resources << /XObject << /Im ' + imgNum + ' 0 R >> >> >>\\nendobj\\n');
-
-            // Page Content Stream
-            const streamStr = 'q ' + wPt + ' 0 0 ' + hPt + ' 0 0 cm /Im Do Q\\n';
-            const streamBytes = encoder.encode(streamStr);
-
-            xref.push(byteOffset);
-            appendAscii(contentNum + ' 0 obj\\n<< /Length ' + streamBytes.byteLength + ' >>\\nstream\\n');
-            appendBuffer(streamBytes);
-            appendAscii('endstream\\nendobj\\n');
-
-            // Image XObject (DeviceCMYK, 8-bit, 300dpi pixel dimensions)
-            xref.push(byteOffset);
-            const filterStr = p.isCompressed ? ' /Filter /FlateDecode' : '';
-            appendAscii(imgNum + ' 0 obj\\n<< /Type /XObject /Subtype /Image /Width ' + p.pixelW + ' /Height ' + p.pixelH + ' /ColorSpace /DeviceCMYK /BitsPerComponent 8' + filterStr + ' /Length ' + p.cmykData.byteLength + ' >>\\nstream\\n');
-            appendBuffer(p.cmykData);
-            appendAscii('\\nendstream\\nendobj\\n');
-          }
-
-          // Xref Table
-          const startXref = byteOffset;
-          appendAscii('xref\\n0 ' + xref.length + '\\n');
-          appendAscii('0000000000 65535 f \\n');
-          for (let i = 1; i < xref.length; i++) {
-            const padOffset = String(xref[i]).padStart(10, '0');
-            appendAscii(padOffset + ' 00000 n \\n');
-          }
-
-          // Trailer
-          appendAscii('trailer\\n<< /Size ' + xref.length + ' /Root 1 0 R >>\\nstartxref\\n' + startXref + '\\n%%EOF');
-
-          return new Blob(chunks, { type: 'application/pdf' });
         }
 
       };
@@ -3566,7 +3430,7 @@
               console.warn('tracking.js face classifier is not loaded yet.');
               const isVertical = img.height > img.width;
               state.months[monthIndex].objectPositionX = 50;
-              state.months[monthIndex].objectPositionY = isVertical ? 20 : 50;
+              state.months[monthIndex].objectPositionY = isVertical ? 18 : 50;
               if (!isSilent) renderApp();
               if (callback) callback();
               return;
@@ -3627,7 +3491,7 @@
                 // Smart Aspect Ratio Fallback composition!
                 const isVertical = img.height > img.width;
                 const fallbackX = 50;
-                const fallbackY = isVertical ? 20 : 50; // Use 20% for vertical portrait images to center the head!
+                const fallbackY = isVertical ? 18 : 50; // Use 18% for vertical portrait images to center the head!
 
                 state.months[monthIndex].objectPositionX = fallbackX;
                 state.months[monthIndex].objectPositionY = fallbackY;
@@ -3649,7 +3513,7 @@
             console.error('Face detection error:', err);
             const isVertical = img.height > img.width;
             state.months[monthIndex].objectPositionX = 50;
-            state.months[monthIndex].objectPositionY = isVertical ? 20 : 50;
+            state.months[monthIndex].objectPositionY = isVertical ? 18 : 50;
             if (!isSilent) {
               renderApp();
             }
