@@ -8,7 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Montserrat:wght@400;600;700&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
-  <!-- html2pdf for direct PDF export -->
+  <!-- Standalone html2canvas and jsPDF for bulletproof, fail-safe PDF export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
   <style>
@@ -1100,59 +1102,62 @@
     }
 
     /* Bleed Margin Indicator CSS (Inspired by Gainhow / JD Printing Specs) */
-    .cal-sheet.has-bleed::before {
-      content: "" !important;
-      position: absolute !important;
-      top: 8px !important; /* 2mm safe bleed cut line position! */
-      left: 8px !important;
-      right: 8px !important;
-      bottom: 8px !important;
-      border: 1.5px dashed #ef4444 !important; /* Red cutting guide line */
-      pointer-events: none !important;
-      z-index: 99999 !important; /* Force to absolute highest layer, above any photos, grids, or stickers! */
+    .cal-sheet.has-bleed {
+      outline: 1.5px dashed rgba(239, 68, 68, 0.45) !important;
+      outline-offset: -8px !important; /* Visual guide showing where the cutting knife will fall! */
     }
     .cal-sheet.has-bleed::after {
       content: "✂️ 2mm 裁切線安全導引";
       position: absolute;
-      top: 12px;
-      left: 12px;
+      top: 10px;
+      left: 10px;
       font-size: 8px;
       font-weight: 600;
       color: #ef4444;
-      background: rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.9);
       border: 1px dashed rgba(239, 68, 68, 0.5);
-      padding: 2px 6px;
+      padding: 1px 4px;
       border-radius: 3px;
       font-family: sans-serif;
-      z-index: 100000; /* Place even higher than the dashed cutting line! */
+      z-index: 50;
       pointer-events: none;
       letter-spacing: 0.05em;
     }
 
-    /* Expand sheet dimensions when has-bleed is active to reserve the bleed outer space */
-    .size-a4 .cal-sheet.has-bleed {
-      width: 556px !important; /* 540px + 16px (8px / 2mm bleed on each side) */
-      height: 780px !important; /* 764px + 16px */
+    /* ------------------------------------------------------------- */
+    /* MOBILE RESPONSIVE LAYOUT STYLES                               */
+    /* ------------------------------------------------------------- */
+    @media (max-width: 768px) {
+      .app-workspace {
+        flex-direction: column !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      .app-sidebar {
+        width: 100% !important;
+        height: auto !important;
+        border-right: none !important;
+        border-bottom: 1px solid var(--border) !important;
+      }
+      .app-preview-pane {
+        width: 100% !important;
+        height: auto !important;
+        min-height: 500px !important;
+      }
+      .preview-viewport {
+        padding: 12px !important;
+      }
+      .calendar-stage {
+        transform: scale(0.68) !important;
+        transform-origin: top center !important;
+        margin-bottom: -180px !important;
+      }
     }
-    .size-a5 .cal-sheet.has-bleed {
-      width: 496px !important;
-      height: 695px !important;
-    }
-    .size-a6 .cal-sheet.has-bleed {
-      width: 436px !important;
-      height: 610px !important;
-    }
-    .size-4x6 .cal-sheet.has-bleed {
-      width: 416px !important;
-      height: 608px !important;
-    }
-    
-    /* Ensure content inside has-bleed doesn't get sliced by margin cuts */
-    .cal-sheet.has-bleed {
-      padding: 8px !important; /* Reserve 2mm (8px) bleed border around the content */
-    }
-    .cal-sheet[data-layout="full"].has-bleed .sheet-photo-section {
-      inset: 0 !important; /* Full layout background image expands completely to bleed edges */
+    @media (max-width: 480px) {
+      .calendar-stage {
+        transform: scale(0.55) !important;
+        margin-bottom: -240px !important;
+      }
     }
 
     /* PDF Export styles to prevent page drift, gaps, & layout shifting */
@@ -1188,14 +1193,14 @@
       <!-- Batch Photo Upload Quick Button -->
       <label class="btn btn-outline btn-sm" title="一次選取 12 張相片自動依序填入 1~12 月">
         <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-        <span>一鍵批次匯入 12 張照片</span>
+        <span>一次選取 12 張照片</span>
         <input type="file" id="batchUploadInput" multiple accept="image/*" style="display: none;">
       </label>
 
       <!-- Print to PDF / Export Button -->
       <button class="btn btn-primary" id="exportPdfBtn" title="匯出高解析度 PDF">
         <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-        <span>預設存成 PDF</span>
+        <span>儲存輸出為 PDF</span>
       </button>
     </div>
   </header>
@@ -1731,7 +1736,7 @@
           <!-- 5. Professional Print Settings (Inspired by Gainhow / JD Specs) -->
           <div class="form-group" style="margin-top: 20px; border-top: 1px solid var(--border); padding-top: 16px;">
             <label class="form-label">
-              <span>🖨️ 印刷合版確認</span>
+              <span>🖨️ 專業合版印刷設定</span>
             </label>
             <div style="display: flex; align-items: center; gap: 8px; background: #f8fafc; padding: 10px; border-radius: var(--radius-md); border: 1px solid var(--border);">
               <input type="checkbox" id="bleedCheckbox" style="width: 16px; height: 16px; cursor: pointer;">
