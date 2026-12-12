@@ -872,7 +872,7 @@
       opacity: 0.85;
     }
 
-    /* COVER PAGE LAYOUT (12-Photo Collage Grid with Adaptive Height) */
+    /* COVER PAGE LAYOUT (Proposal 1: Editorial Hero & Strip) */
     .cal-sheet.cover-sheet {
       padding: 28px 24px 20px;
       display: flex;
@@ -920,19 +920,108 @@
       margin-top: 3px;
     }
 
-    /* 12-Month Collage Grid on Cover: Beautiful Symmetrical 3x4 Layout */
-    .cover-collage-grid {
+    /* Giant Hero Card */
+    .cover-hero-card {
+      position: relative;
       flex: 1 1 0;
       min-height: 0;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #e2e8f0;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid rgba(0,0,0,0.03);
+    }
+    .cover-hero-img {
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-repeat: no-repeat;
+      transition: transform 0.1s ease-out;
+    }
+    .cover-hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.05) 40%, rgba(0,0,0,0.45) 100%);
+      pointer-events: none;
+    }
+    .cover-hero-content {
+      position: absolute;
+      bottom: 18px;
+      left: 20px;
+      right: 20px;
+      text-align: left;
+      color: white;
+      text-shadow: 0 1.5px 3px rgba(0,0,0,0.4);
+      z-index: 5;
+      pointer-events: none;
+    }
+    .size-a6 .cover-hero-content,
+    .size-4x6 .cover-hero-content {
+      bottom: 12px;
+      left: 14px;
+      right: 14px;
+    }
+    .cover-hero-content .cover-year-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      color: white;
+      border: 1px solid rgba(255,255,255,0.8);
+      background: rgba(255,255,255,0.12);
+      padding: 1px 8px;
+      border-radius: 20px;
+      margin-bottom: 6px;
+    }
+    .size-a6 .cover-hero-content .cover-year-badge,
+    .size-4x6 .cover-hero-content .cover-year-badge {
+      font-size: 8px;
+      padding: 1px 6px;
+      margin-bottom: 4px;
+    }
+    .cover-hero-content .cover-main-title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+      color: white;
+    }
+    .size-a6 .cover-hero-content .cover-main-title,
+    .size-4x6 .cover-hero-content .cover-main-title {
+      font-size: 20px;
+    }
+    .cover-hero-content .cover-subtitle {
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.9);
+      margin-top: 3px;
+    }
+    .size-a6 .cover-hero-content .cover-subtitle,
+    .size-4x6 .cover-hero-content .cover-subtitle {
+      font-size: 10px;
+    }
+
+    /* 11-Month Filmstrip Grid */
+    .cover-filmstrip-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: repeat(4, 1fr);
-      gap: 8px;
-      margin: 8px 0 12px;
-      padding: 8px;
+      grid-template-columns: repeat(11, 1fr);
+      gap: 6px;
+      height: 90px;
+      margin: 12px 0 10px;
+      padding: 6px;
       border-radius: var(--radius-md);
       background: var(--theme-secondary);
       box-sizing: border-box;
+      flex-shrink: 0;
+    }
+    .size-a5 .cover-filmstrip-grid {
+      height: 80px;
+    }
+    .size-a6 .cover-filmstrip-grid,
+    .size-4x6 .cover-filmstrip-grid {
+      height: 64px;
+      margin: 8px 0 6px;
+      gap: 4px;
+      padding: 4px;
     }
     .collage-item {
       position: relative;
@@ -2214,13 +2303,16 @@
     // Render Cover Sheet HTML
     function renderCoverSheet(options = {}) {
       const isPure = options.isPure || false;
-      let collageItemsHtml = '';
-      for (let i = 0; i < 12; i++) {
+      
+      const heroMonth = state.months[0]; // Month 1 acts as the Hero Picture
+      
+      let filmstripItemsHtml = '';
+      for (let i = 1; i < 12; i++) {
         const m = state.months[i];
-        collageItemsHtml += `
+        filmstripItemsHtml += `
           <div class="collage-item">
             <div class="collage-img" style="background-image: url('${m.photo}'); background-size: cover; background-position: ${m.objectPositionX}% ${m.objectPositionY}%; width: 100%; height: 100%;"></div>
-            <span class="collage-month-badge">${i+1}月</span>
+            <span class="collage-month-badge" style="font-size: 8px; padding: 1px 4px; bottom: 2px; left: 2px;">${i+1}月</span>
           </div>
         `;
       }
@@ -2229,16 +2321,23 @@
 
       return `
         <div class="cal-sheet cover-sheet ${bleedClass}" id="${isPure ? 'pure-sheet-cover' : 'sheet-cover'}">
-          <div class="cover-header">
-            <div class="cover-year-badge">ANNUAL CALENDAR · 2027</div>
-            <h1 class="cover-main-title">${escapeHtml(state.cover.title)}</h1>
-            <p class="cover-subtitle">${escapeHtml(state.cover.subtitle)}</p>
+          <!-- Giant Hero Card taking up 68% height -->
+          <div class="cover-hero-card">
+            <div class="cover-hero-img" style="background-image: url('${heroMonth.photo}'); background-position: ${heroMonth.objectPositionX}% ${heroMonth.objectPositionY}%; transform: scale(${(heroMonth.photoZoom || 100) / 100}); transform-origin: ${heroMonth.objectPositionX}% ${heroMonth.objectPositionY}%;"></div>
+            <div class="cover-hero-overlay"></div>
+            <div class="cover-hero-content">
+              <div class="cover-year-badge">ANNUAL CALENDAR · 2027</div>
+              <h1 class="cover-main-title">${escapeHtml(state.cover.title)}</h1>
+              <p class="cover-subtitle">${escapeHtml(state.cover.subtitle)}</p>
+            </div>
           </div>
 
-          <div class="cover-collage-grid">
-            ${collageItemsHtml}
+          <!-- 11-Month Horizontal Filmstrip Grid taking up 22% height -->
+          <div class="cover-filmstrip-grid">
+            ${filmstripItemsHtml}
           </div>
 
+          <!-- Footer Card -->
           <div class="cover-footer">
             <span>${escapeHtml(state.cover.footer)}</span>
           </div>
@@ -2927,14 +3026,31 @@
       }
     });
 
+    // Helper to check if device is mobile
+    function isMobileDevice() {
+      return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || (window.innerWidth <= 768);
+    }
+
     // Single Photo Upload
     document.getElementById('singlePhotoInput').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (file && state.currentPageIndex > 0) {
-        resizeImage(file, 1000, (resizedBase64) => {
-          state.months[state.currentPageIndex - 1].photo = resizedBase64;
-          renderApp();
-        });
+        const idx = state.currentPageIndex - 1;
+        if (isMobileDevice()) {
+          // Mobile: compress to 1200px max side to prevent browser memory crash
+          resizeImage(file, 1200, (resizedBase64) => {
+            state.months[idx].photo = resizedBase64;
+            renderApp();
+          });
+        } else {
+          // Desktop: 100% original full-resolution uncompressed image for pristine offset printing!
+          const reader = new FileReader();
+          reader.onload = (event) => {
+            state.months[idx].photo = event.target.result;
+            renderApp();
+          };
+          reader.readAsDataURL(file);
+        }
       }
     });
 
@@ -2952,18 +3068,35 @@
       const files = Array.from(e.target.files).slice(0, 12);
       if (files.length === 0) return;
 
+      const isMobile = isMobileDevice();
       let loadedCount = 0;
+
       files.forEach((file, index) => {
-        resizeImage(file, 1000, (resizedBase64) => {
-          if (index < 12) {
+        if (index >= 12) return;
+        
+        if (isMobile) {
+          // Mobile: compress to 1200px max side to save memory
+          resizeImage(file, 1200, (resizedBase64) => {
             state.months[index].photo = resizedBase64;
-          }
-          loadedCount++;
-          if (loadedCount === files.length) {
-            renderApp();
-            showToast(`已成功將 ${files.length} 張相片優化壓縮，並依序填入 1~${files.length} 月，封面相片合集已即時更新！`);
-          }
-        });
+            loadedCount++;
+            if (loadedCount === files.length) {
+              renderApp();
+              showToast(`已成功依序填入 1~${files.length} 月（手機端自動優化壓縮，防閃退）！`);
+            }
+          });
+        } else {
+          // Desktop: 100% original full-resolution uncompressed image!
+          const reader = new FileReader();
+          reader.onload = (event) => {
+            state.months[index].photo = event.target.result;
+            loadedCount++;
+            if (loadedCount === files.length) {
+              renderApp();
+              showToast(`🎉 成功上傳 ${files.length} 張原創高畫質大圖，100% 無損保留，適配印刷！`);
+            }
+          };
+          reader.readAsDataURL(file);
+        }
       });
     });
 
