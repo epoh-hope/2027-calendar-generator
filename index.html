@@ -2668,10 +2668,12 @@
     document.getElementById('singlePhotoInput').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (file && state.currentPageIndex > 0) {
-        resizeImage(file, 1600, (resizedBase64) => {
-          state.months[state.currentPageIndex - 1].photo = resizedBase64;
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          state.months[state.currentPageIndex - 1].photo = event.target.result;
           renderApp();
-        });
+        };
+        reader.readAsDataURL(file);
       }
     });
 
@@ -2691,16 +2693,18 @@
 
       let loadedCount = 0;
       files.forEach((file, index) => {
-        resizeImage(file, 1600, (resizedBase64) => {
+        const reader = new FileReader();
+        reader.onload = (event) => {
           if (index < 12) {
-            state.months[index].photo = resizedBase64;
+            state.months[index].photo = event.target.result;
           }
           loadedCount++;
           if (loadedCount === files.length) {
             renderApp();
             showToast(`已成功將 ${files.length} 張相片依序填入 1~${files.length} 月，封面相片合集已即時更新！`);
           }
-        });
+        };
+        reader.readAsDataURL(file);
       });
     });
 
