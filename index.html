@@ -1611,10 +1611,6 @@
                 </div>
                 <input type="range" id="photoZoomSlider" min="100" max="250" value="100" style="width: 100%; height: 6px; cursor: pointer; outline: none; margin: 4px 0;">
               </div>
-
-              <div style="display: flex; gap: 6px; margin-top: 10px;">
-                <button class="btn btn-sm btn-outline" id="autoFocusFaceBtn" style="width: 100%;" title="使用 AI 偵測並對焦圖片人臉位置">🎯 智慧人臉對焦</button>
-              </div>
             </div>
 
             <!-- Section B: Monthly Personal Quote -->
@@ -1638,9 +1634,9 @@
                     <option value="อย่าลืมขอบคุณตัวเองมากๆ ที่กล้าก้าวผ่านความกลัว">อย่าลืมขอบคุณตัวเองมากๆ ที่กล้าก้าวผ่านความกลัว (Ling)</option>
                     <option value="ชีวิตต้องเดินต่อไป (Orm)">ชีวิตต้องเดินต่อไป... (Orm)</option>
                     <option value="บางคนเข้ามาแล้วกลายเป็นคนสำคัญ">บางคนเข้ามาแล้วกลายเป็นคนสำคัญ (Orm)</option>
-                    <option value="วันที่เกือบหมดแรง เรายังเป็นเซฟโซนของกันและกัน">วันที่เกือบหมดแรง... (Orm)</option>
-                    <option value="เราไม่ควรเก็บเรื่องลบๆ เอาไว้ในใจ">เราไม่ควรเก็บเรื่องลบๆ เอาไว้在ใจ (Orm)</option>
-                    <option value="ขอให้ทุกคนรักและใจดีกับตัวเองให้มากๆ นะ">ขอให้ทุกคนรักและใจดีกับตัวเองให้มากๆ นะ (Orm)</option>
+                    <option value="วันที่เกือบหมดแรง 我們依然เป็นเซฟโซนของกันและกัน">วันที่เกือบหมดแรง (Orm)</option>
+                    <option value="เราไม่ควรเก็บเรื่องลบๆ เอาไว้ในใจ">เราไม่ควรเก็บเรื่องลบๆ เอาไว้ในใจ (Orm)</option>
+                    <option value="ขอให้ทุกคนรักและใจดีกับตัวเองให้มากๆ นะ">ขอให้ทุกคนรักและใจดี com/ตัวเองให้มากๆ นะ (Orm)</option>
                     <option value="ทุกการเปลี่ยนแปลงทำให้เราเติบโตขึ้นอีกหนึ่งก้าว">ทุกการเปลี่ยนแปลงทำให้เราเติบโตขึ้นอีกหนึ่งก้าว (Orm)</option>
                     <option value="คุณไม่มีสิทธิ์">คุณไม่มีสิทธิ์ (Orm)</option>
                     <option value="มีสิทธิ์แล้วค่ะ">มีสิทธิ์แล้วค่ะ (Ling)</option>
@@ -1653,7 +1649,7 @@
                     <option value="無論遇到什麼都要加油，不要放棄。">無論遇到什麼都要加油，不要放棄。 (Ling)</option>
                     <option value="想要跑贏這場比賽，我們就不能偷看旁邊的人。">想要跑贏這場比賽，我們就不能偷看旁邊的人。 (Ling)</option>
                     <option value="別忘了好好感謝自己，謝謝自己勇敢跨過了恐懼。">別忘了好好感謝自己，謝謝自己勇敢跨過了恐懼。 (Ling)</option>
-                    <option value="生活必須繼續往前走，所以也要像這樣繼續堅強下去喔。">生活必須繼續往前走，所以也要像這樣繼續堅強下去喔. (Orm)</option>
+                    <option value="生活必須繼續往前走，所以也要像這樣繼續堅強下去喔。">生活必須繼續往前走，所以也要像這樣繼續堅強下去喔。 (Orm)</option>
                     <option value="有些人走進你的生命，然後成為了很重要的人。">有些人走進你的生命，然後成為了很重要的人。 (Orm)</option>
                     <option value="在幾乎精疲力竭的日子裡，我們依然是彼此的避風港。">在幾乎精疲力竭的日子裡，我們依然是彼此的避風港。 (Orm)</option>
                     <option value="我們不應該把負面的事情留在心裡。">我們不應該把負面的事情留在心裡。 (Orm)</option>
@@ -1732,7 +1728,7 @@
                 <span>封面圖片合集說明</span>
               </label>
               <div style="padding: 10px; background: #f1f5f9; border-radius: var(--radius-sm); font-size: 12px; color: var(--ink-muted); line-height: 1.5;">
-                💡 <strong>封面自動合集機制</strong>：封面圖片是由您為 1~12 個月份選定的 12 張圖片動態拼貼而成！只要您更換 any 份的圖片，封面格陣便會即時同步更新。
+                💡 <strong>封面自動合集機制</strong>：封面圖片是由您為 1~12 個月份選定的 12 張圖片動態拼貼而成！存在更改任意一份圖片時，封面格陣便會即時同步更新。
               </div>
             </div>
           </div>
@@ -1831,7 +1827,7 @@
               </div>
 
               <div style="margin-bottom: 6px;">
-                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted); margin-bottom: 4px;">
+                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted);">
                   <label for="stickerXSlider">水平位置 (X)</label>
                   <span id="stickerXValue">50%</span>
                 </div>
@@ -1839,7 +1835,7 @@
               </div>
 
               <div style="margin-bottom: 6px;">
-                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted); margin-bottom: 4px;">
+                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted);">
                   <label for="stickerYSlider">垂直位置 (Y)</label>
                   <span id="stickerYValue">50%</span>
                 </div>
@@ -1847,7 +1843,7 @@
               </div>
 
               <div style="margin-bottom: 6px;">
-                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted); margin-bottom: 4px;">
+                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted);">
                   <label for="stickerRotateSlider">旋轉角度</label>
                   <span id="stickerRotateValue">0°</span>
                 </div>
@@ -1855,7 +1851,7 @@
               </div>
 
               <div>
-                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted); margin-bottom: 4px;">
+                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-muted);">
                   <label for="stickerSizeSlider">貼圖大小 (寬度)</label>
                   <span id="stickerSizeValue">80px</span>
                 </div>
@@ -2062,7 +2058,7 @@
               </label>
             </div>
             <p style="font-size: 11px; color: var(--ink-muted); margin-top: 6px; line-height: 1.4;">
-              💡 啟用後會在內頁外側疊加紅虛線裁切導引，且系統會貼心地在長邊/短邊預留 1.5 公分（15mm）的線圈裝訂空白孔安全區，確保孔眼不會破壞您的珍規圖片與日期格點！
+              💡 啟用後會在此頁外側疊加紅虛線裁切導引，且系統會貼心地在長邊/短邊預留 1.5 公分（15mm）的線圈裝訂空白孔安全區，確保孔眼不會破壞您的珍規圖片與日期格點！
             </p>
           </div>
         </div>
@@ -2546,7 +2542,7 @@
               </div>
             </div>
 
-            <!-- 11-Month Horizontal Filmstrip Grid -->
+            <!-- 11-Month Filmstrip Grid -->
             <div class="cover-filmstrip-grid">
               ${filmstripItemsHtml}
             </div>
@@ -2886,17 +2882,39 @@
           }
           isExporting = true;
 
-          // Save current view state
-          const savedZoom = state.zoomFactor;
-          const savedViewMode = state.viewMode;
-          const savedPageIndex = state.currentPageIndex;
+          // Create a fixed-width visible container placed behind the loading spinner overlay (which has z-index 200)
+          const exportContainer = document.createElement('div');
+          exportContainer.id = 'premiumExportContainer';
+          exportContainer.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 1200px;
+            height: auto;
+            background: white;
+            z-index: 150; /* behind loading spinner overlay */
+            opacity: 1;
+            pointer-events: none;
+            box-sizing: border-box;
+          `;
+          
+          exportContainer.setAttribute('data-theme', state.theme);
+          exportContainer.style.setProperty('--cal-font', state.fontFamily);
+          if (state.theme === 'custom') {
+            const primaryColor = document.getElementById('customPrimaryColor').value;
+            const bgColor = document.getElementById('customBgColor').value;
+            exportContainer.style.setProperty('--theme-bg', bgColor);
+            exportContainer.style.setProperty('--theme-accent', primaryColor);
+            exportContainer.style.setProperty('--theme-text', getContrastColor(bgColor));
+            exportContainer.style.setProperty('--theme-secondary', hexToRgba(primaryColor, 0.08));
+            exportContainer.style.setProperty('--theme-border', hexToRgba(primaryColor, 0.15));
+            exportContainer.style.setProperty('--theme-holiday', '#ef4444');
+          }
 
-          // Temporarily set viewMode to 'all' and zoom to 1.0 to render all pages in viewport for full subpixel anti-aliasing!
-          state.viewMode = 'all';
-          state.zoomFactor = 1.0;
-          renderApp();
+          exportContainer.innerHTML = this.renderAllSheetsPure();
+          document.body.appendChild(exportContainer);
 
-          // Wait 300ms for browser DOM to paint full-size sheets
+          // Wait 300ms for browser DOM to paint and decode images in high quality
           await new Promise(resolve => setTimeout(resolve, 300));
 
           try {
@@ -2925,14 +2943,13 @@
               orientation: orientation,
               unit: 'pt',
               format: format,
-              compress: false
+              compress: false // Disables compression completely to preserve pristine image quality!
             });
 
             const pdfWidth = pdf.internal.pageSize.getWidth();
             const pdfHeight = pdf.internal.pageSize.getHeight();
 
-            // Fetch on-screen rendered sheets
-            const sheets = Array.from(DOM.stage.querySelectorAll('.cal-sheet'));
+            const sheets = Array.from(exportContainer.querySelectorAll('.cal-sheet'));
             const totalPages = sheets.length;
 
             for (let i = 0; i < totalPages; i++) {
@@ -2941,15 +2958,16 @@
                 onProgress(i + 1, totalPages);
               }
 
-              // html2canvas captures visible DOM sheets with 4.0x multiplier for flawless 300+ DPI commercial quality
+              // html2canvas captures visible DOM sheets with 5.0x multiplier for pristine high-DPI quality
               const canvas = await html2canvas(sheet, {
-                scale: 4.0,
+                scale: 5.0, // Flawless high-definition scaling
                 useCORS: true,
                 logging: false,
                 scrollY: 0,
                 scrollX: 0
               });
 
+              // Convert to PNG (lossless format) for pixel-perfect quality!
               const imgData = canvas.toDataURL('image/png');
 
               if (i > 0) {
@@ -2965,11 +2983,9 @@
             pdf.save(`2027_Calendar_${state.size.toUpperCase()}.pdf`);
             return true;
           } finally {
-            // Restore original state
-            state.zoomFactor = savedZoom;
-            state.viewMode = savedViewMode;
-            state.currentPageIndex = savedPageIndex;
-            renderApp();
+            if (exportContainer.parentNode) {
+              exportContainer.parentNode.removeChild(exportContainer);
+            }
             isExporting = false;
           }
         }
@@ -3414,7 +3430,6 @@
 
                 if (!isSilent) {
                   renderApp();
-                  showToast(`🎯 AI 自動偵測人臉成功，已完美聚焦於面部位置（X: ${pctX}%, Y: ${pctY}%）！`);
                 }
               } else {
                 // Smart Aspect Ratio Fallback composition!
@@ -3433,9 +3448,6 @@
                 }
                 
                 renderApp();
-                if (!isSilent) {
-                  showToast(isVertical ? `📷 未偵測到人臉，已自動為直式人像優化對焦置頂 (22%)。` : `📷 未偵測到人臉，已使用預設置中對焦。`);
-                }
               }
               if (callback) callback();
             });
@@ -3460,7 +3472,6 @@
         const file = e.target.files[0];
         if (file && state.currentPageIndex > 0) {
           const idx = state.currentPageIndex - 1;
-          showToast(`⏳ 正在上傳並進行 AI 人臉識別對焦中...`);
           if (isMobileDevice()) {
             resizeImage(file, MOBILE_MAX_IMAGE_SIDE, (resizedBase64) => {
               state.months[idx].photo = resizedBase64;
@@ -3495,8 +3506,6 @@
         const isMobile = isMobileDevice();
         let processedCount = 0;
 
-        showToast(`⏳ AI 正在批次識別並自動對焦 ${files.length} 張圖片中...`);
-
         files.forEach((file, index) => {
           if (index >= TOTAL_MONTH_PAGES) return;
           
@@ -3507,7 +3516,6 @@
                 processedCount++;
                 if (processedCount === files.length) {
                   renderApp();
-                  showToast(`🎉 已成功依序填入 1~${files.length} 月並自動完成 AI 人臉識別與對焦！`);
                 }
               });
             });
@@ -3519,23 +3527,12 @@
                 processedCount++;
                 if (processedCount === files.length) {
                   renderApp();
-                  showToast(`🎉 成功批次上傳 ${files.length} 張圖片，並自動完成 AI 人臉對焦定位！`);
                 }
               });
             };
             reader.readAsDataURL(file);
           }
         });
-      });
-
-      // Manual AI Auto Focus Button Trigger
-      document.getElementById('autoFocusFaceBtn').addEventListener('click', () => {
-        if (state.currentPageIndex > 0) {
-          const idx = state.currentPageIndex - 1;
-          const currentPhoto = state.months[idx].photo;
-          showToast(`⏳ AI 正在為 ${state.currentPageIndex} 月份圖片進行人臉對焦偵測中...`);
-          autoDetectFace(currentPhoto, idx);
-        }
       });
 
       const pdfModal = document.getElementById('pdfModal');
