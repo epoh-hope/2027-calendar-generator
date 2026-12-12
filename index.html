@@ -1552,7 +1552,6 @@
           <div class="form-group">
             <label class="form-label">
               <span>款式規格選擇</span>
-              <span class="form-hint">比例與排版自動調整</span>
             </label>
             <div class="segmented-grid" id="sizeSelector">
               <div class="segmented-card active" data-size="a4">
@@ -1577,8 +1576,7 @@
           <!-- 1.2 Desktop Calendar Templates -->
           <div class="form-group">
             <label class="form-label">
-              <span>桌曆版型範本 (相容官方公版規格)</span>
-              <span class="form-hint">一鍵變更全冊內頁排版格式</span>
+              <span>版型範本</span>
             </label>
             <div style="display: flex; flex-direction: column; gap: 6px;" id="layoutSelector">
               <div class="font-card active" data-layout="classic" style="padding: 10px 12px;">
@@ -1608,7 +1606,6 @@
           <div class="form-group">
             <label class="form-label">
               <span>免費字型選擇 (Google Fonts)</span>
-              <span class="form-hint">全曆即時套用</span>
             </label>
             <div class="font-select-list" id="fontSelector">
               <div class="font-card active" data-font="'Noto Sans TC', sans-serif">
@@ -2100,7 +2097,7 @@
 
         collageItemsHtml += `
           <div class="collage-item ${spanClass}">
-            <img class="collage-img" crossorigin="anonymous" src="${m.photo}" alt="${i+1}月相片" style="object-position: ${m.objectPositionX}% ${m.objectPositionY}%" loading="lazy">
+            <div class="collage-img" style="background-image: url('${m.photo}'); background-size: cover; background-position: ${m.objectPositionX}% ${m.objectPositionY}%; width: 100%; height: 100%;"></div>
             <span class="collage-month-badge">${i+1}月</span>
           </div>
         `;
@@ -2175,8 +2172,7 @@
       return `
         <div class="cal-sheet month-sheet ${state.hasBleed ? 'has-bleed' : ''}" id="sheet-month-${monthNum}" data-layout="${state.layout}">
           <!-- Photo Area (Top 50%) -->
-          <div class="sheet-photo-section">
-            <img class="sheet-photo-img" crossorigin="anonymous" src="${data.photo}" alt="${monthNum}月照片" style="object-position: ${data.objectPositionX}% ${data.objectPositionY}%">
+          <div class="sheet-photo-section" style="background-image: url('${data.photo}'); background-size: cover; background-position: ${data.objectPositionX}% ${data.objectPositionY}%; background-repeat: no-repeat;">
           </div>
 
           <!-- Calendar Area (Bottom 50%) -->
@@ -2601,9 +2597,9 @@
         document.getElementById('vOffsetValue').textContent = val + '%';
         
         // Direct DOM manipulation for lag-free sliding preview
-        const img = document.querySelector(`#sheet-month-${state.currentPageIndex} .sheet-photo-img`);
-        if (img) {
-          img.style.objectPosition = `${state.months[state.currentPageIndex - 1].objectPositionX}% ${val}%`;
+        const section = document.querySelector(`#sheet-month-${state.currentPageIndex} .sheet-photo-section`);
+        if (section) {
+          section.style.backgroundPosition = `${state.months[state.currentPageIndex - 1].objectPositionX}% ${val}%`;
         }
       }
     });
@@ -2615,9 +2611,9 @@
         document.getElementById('hOffsetValue').textContent = val + '%';
         
         // Direct DOM manipulation for lag-free sliding preview
-        const img = document.querySelector(`#sheet-month-${state.currentPageIndex} .sheet-photo-img`);
-        if (img) {
-          img.style.objectPosition = `${val}% ${state.months[state.currentPageIndex - 1].objectPositionY}%`;
+        const section = document.querySelector(`#sheet-month-${state.currentPageIndex} .sheet-photo-section`);
+        if (section) {
+          section.style.backgroundPosition = `${val}% ${state.months[state.currentPageIndex - 1].objectPositionY}%`;
         }
       }
     });
