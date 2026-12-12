@@ -2368,53 +2368,77 @@
       }, 300);
     });
 
-    // Direct Download PDF using html2pdf.js
-    document.getElementById('downloadPdfDirectBtn').addEventListener('click', () => {
+    // Direct Download PDF using custom page-by-page html2canvas + jsPDF rendering
+    document.getElementById('downloadPdfDirectBtn').addEventListener('click', async () => {
       pdfModal.classList.remove('open');
       prepareDomForPrint();
-      
-      // Force flat PDF-optimized container styles to prevent page drift or spacing gaps
-      stageEl.classList.add('is-exporting-pdf');
 
-      const element = document.getElementById('calendarStage');
-      const opt = {
-        margin: 0,
-        filename: `2027_Calendar_${state.size.toUpperCase()}.pdf`,
-        image: { type: 'jpeg', quality: 1.0 },
-        html2canvas: { 
-          scale: 2, 
-          useCORS: true, 
-          logging: false,
-          scrollY: 0,
-          scrollX: 0
-        },
-        jsPDF: { unit: 'mm', format: state.size, orientation: 'portrait', compress: true },
-        pagebreak: { mode: 'avoid-all', before: '.cal-sheet' }
-      };
+      const btn = document.getElementById('downloadPdfDirectBtn');
+      const originalText = btn.textContent;
+      btn.textContent = '產生 PDF 中...';
+      btn.disabled = true;
 
-      if (window.html2pdf) {
-        const btn = document.getElementById('downloadPdfDirectBtn');
-        const originalText = btn.textContent;
-        btn.textContent = '產生 PDF 中...';
-        btn.disabled = true;
+      try {
+        // Force flat PDF-optimized container styles to prevent page drift or spacing gaps
+        stageEl.classList.add('is-exporting-pdf');
 
-        window.html2pdf().set(opt).from(element).save().then(() => {
-          stageEl.classList.remove('is-exporting-pdf');
-          btn.textContent = originalText;
-          btn.disabled = false;
-          if (state.viewMode === 'single') {
-            renderApp();
-          }
-        }).catch((err) => {
-          console.warn('html2pdf fallback to print:', err);
-          stageEl.classList.remove('is-exporting-pdf');
-          btn.textContent = originalText;
-          btn.disabled = false;
-          window.print();
+        const sheets = Array.from(document.querySelectorAll('#calendarStage .cal-sheet'));
+        if (sheets.length === 0) throw new Error('找不到月曆分頁元件');
+
+        // Resolve jsPDF constructor defensively
+        let jsPDFConstructor = window.jsPDF;
+        if (!jsPDFConstructor && window.jspdf && window.jspdf.jsPDF) {
+          jsPDFConstructor = window.jspdf.jsPDF;
+        }
+        if (!jsPDFConstructor) {
+          throw new Error('未載入 PDF 核心元件，將使用備用列印');
+        }
+
+        const format = state.size; // 'a4', 'a5', 'a6'
+        const pdf = new jsPDFConstructor({
+          orientation: 'portrait',
+          unit: 'pt',
+          format: format,
+          compress: true
         });
-      } else {
-        stageEl.classList.remove('is-exporting-pdf');
+
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = pdf.internal.pageSize.getHeight();
+
+        // Sequential page rendering to prevent browser memory overflow
+        for (let i = 0; i < sheets.length; i++) {
+          const sheet = sheets[i];
+
+          const canvas = await html2canvas(sheet, {
+            scale: 2,
+            useCORS: true,
+            logging: false,
+            scrollY: 0,
+            scrollX: 0
+          });
+
+          const imgData = canvas.toDataURL('image/jpeg', 0.95);
+
+          if (i > 0) {
+            pdf.addPage(format, 'portrait');
+          }
+
+          pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
+        }
+
+        pdf.save(`2027_Calendar_${state.size.toUpperCase()}.pdf`);
+        showToast('🎉 PDF 寫真月曆下載成功！');
+      } catch (err) {
+        console.error('PDF generation failed, falling back to print window:', err);
+        showToast('⚠️ 產生失敗，正在開啟瀏覽器列印視窗...');
         window.print();
+      } finally {
+        stageEl.classList.remove('is-exporting-pdf');
+        btn.textContent = originalText;
+        btn.disabled = false;
+        if (state.viewMode === 'single') {
+          renderApp();
+        }
       }
     });
 
