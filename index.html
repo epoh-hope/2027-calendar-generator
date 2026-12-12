@@ -2651,7 +2651,7 @@
 
               ${data.quote && data.quote.trim() !== '' ? `
               <div class="month-quote-box">
-                <div class="month-quote-text">「${escapeHtml(data.quote)}」</div>
+                <div class="month-quote-text">${escapeHtml(data.quote)}</div>
               </div>
               ` : ''}
 
@@ -3015,19 +3015,25 @@
                 backgroundColor: '#ffffff'
               });
 
-              // Convert to high-quality JPEG to prevent V8 out-of-memory crashes on large multi-page decks
+              // Lossless PNG conversion preserves vector-like sharpness matching browser print exactly!
               let imgData = null;
+              let imgFormat = 'PNG';
               try {
-                imgData = canvas.toDataURL('image/jpeg', 0.95);
+                imgData = canvas.toDataURL('image/png');
               } catch (e) {
-                imgData = canvas;
+                try {
+                  imgData = canvas.toDataURL('image/jpeg', 0.98);
+                  imgFormat = 'JPEG';
+                } catch (e2) {
+                  imgData = canvas;
+                }
               }
 
               if (i > 0) {
                 pdf.addPage(format, orientation);
               }
 
-              pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
+              pdf.addImage(imgData, imgFormat, 0, 0, pdfWidth, pdfHeight, undefined, 'NONE');
 
               canvas.width = 0;
               canvas.height = 0;
@@ -3166,7 +3172,7 @@
               if (wrapper) wrapper.style.display = 'none';
             } else {
               if (wrapper) wrapper.style.display = 'block';
-              el.textContent = `「${e.target.value}」`;
+              el.textContent = e.target.value;
             }
           } else {
             renderApp();
@@ -3445,7 +3451,7 @@
               console.warn('tracking.js face classifier is not loaded yet.');
               const isVertical = img.height > img.width;
               state.months[monthIndex].objectPositionX = 50;
-              state.months[monthIndex].objectPositionY = isVertical ? 15 : 50;
+              state.months[monthIndex].objectPositionY = isVertical ? 10 : 50;
               if (!isSilent) renderApp();
               if (callback) callback();
               return;
@@ -3506,7 +3512,7 @@
                 // Smart Aspect Ratio Fallback composition!
                 const isVertical = img.height > img.width;
                 const fallbackX = 50;
-                const fallbackY = isVertical ? 15 : 50; // Use 15% for vertical portrait images to center the head!
+                const fallbackY = isVertical ? 10 : 50; // Use 10% for vertical portrait images to center the head!
 
                 state.months[monthIndex].objectPositionX = fallbackX;
                 state.months[monthIndex].objectPositionY = fallbackY;
@@ -3528,7 +3534,7 @@
             console.error('Face detection error:', err);
             const isVertical = img.height > img.width;
             state.months[monthIndex].objectPositionX = 50;
-            state.months[monthIndex].objectPositionY = isVertical ? 15 : 50;
+            state.months[monthIndex].objectPositionY = isVertical ? 10 : 50;
             if (!isSilent) {
               renderApp();
             }
