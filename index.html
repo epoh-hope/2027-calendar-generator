@@ -11,9 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Montserrat:wght@400;600;700&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
   
-  <!-- jsPDF & html2canvas & tracking.js for rendering and face detection -->
+  <!-- jsPDF & tracking.js for rendering and face detection -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tracking.js/1.1.3/tracking-min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tracking.js/1.1.3/data/face-min.js"></script>
 
@@ -143,16 +142,6 @@
       color: var(--ink);
       letter-spacing: -0.02em;
     }
-    .badge-hybrid {
-      font-size: 10.5px;
-      font-weight: 600;
-      background: #eff6ff;
-      color: #2563eb;
-      border: 1px solid #bfdbfe;
-      padding: 2px 8px;
-      border-radius: 12px;
-      margin-left: 6px;
-    }
     .header-actions {
       display: flex;
       align-items: center;
@@ -187,13 +176,6 @@
     .btn-primary:hover {
       background: var(--primary-hover);
       box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
-    }
-    .btn-accent {
-      background: #0f172a;
-      color: white;
-    }
-    .btn-accent:hover {
-      background: #1e293b;
     }
     .btn-sm {
       padding: 5px 10px;
@@ -2177,36 +2159,6 @@
         '每一次的改變，都讓我們又向前成長了一步。'
       ];
 
-      const DEFAULT_SUBTITLES = [
-        '踏雪啟程 · 新的篇章',
-        '年節微溫 · 欣喜盼春',
-        '新芽初展 · 芬芳如初',
-        '春和景明 · 悠然漫步',
-        '翠綠成蔭 · 靜心生長',
-        '晴空初夏 · 萬物明朗',
-        '盛夏光年 · 雲舒天藍',
-        '金黃微醺 · 歲月溫柔',
-        '初秋微風 · 恬淡寧靜',
-        '秋楓滿徑 · 詩意長存',
-        '歲月凝香 · 沉澱積累',
-        '暖光冬藏 · 圓滿期許'
-      ];
-
-      const INSPIRATIONS = [
-        '不要執著於過去，未來還有許多美好的事物。',
-        '在未來，還有很多美好的事物正等待著。',
-        '不要害怕，繼續往前走吧。',
-        '無論遇到什麼都要加油，不要放棄。',
-        '想要跑贏這場比賽，我們就不能偷看旁邊的人。',
-        '別忘了好好感謝自己，謝謝自己勇敢跨過了恐懼。',
-        '生活必須繼續往前走，所以也要像這樣繼續堅強下去喔。',
-        '有些人走進你的生命，然後成為了很重要的人。',
-        '在幾乎精疲力竭的日子裡，我們依然是彼此的避風港。',
-        '我們不應該把負面的事情留在心裡。',
-        '希望大家都能非常愛自己、對自己溫柔一點。',
-        '每一次的改變，都讓我們又向前成長了一步。'
-      ];
-
       /* =====================================================================
          DOM Cache
          ===================================================================== */
@@ -2249,8 +2201,6 @@
         stickerSizeValue: document.getElementById('stickerSizeValue')
       };
 
-      const stageEl = DOM.stage;
-
       /* =====================================================================
          State Model
          ===================================================================== */
@@ -2282,7 +2232,6 @@
           month: i + 1,
           photo: PRESET_PHOTOS[i],
           quote: DEFAULT_QUOTES[i],
-          subtitle: DEFAULT_SUBTITLES[i],
           objectPositionX: 50,
           objectPositionY: 50,
           photoZoom: 100
@@ -3524,7 +3473,7 @@
         if (isRotatingSticker && rotateStickerId !== null && stickerCenterPoint) {
           const dx = e.clientX - stickerCenterPoint.x;
           const dy = e.clientY - stickerCenterPoint.y;
-          let angle = Math.span = Math.atan2(dy, dx) * (180 / Math.PI);
+          let angle = Math.atan2(dy, dx) * (180 / Math.PI);
           angle = Math.round(angle - 90);
           
           const sticker = state.stickers.find(s => s.id === rotateStickerId);
@@ -3823,7 +3772,7 @@
 
       document.getElementById('applyInspirationalQuoteBtn').addEventListener('click', () => {
         if (state.currentPageIndex > 0) {
-          const rand = INSPIRATIONS[Math.floor(Math.random() * INSPIRATIONS.length)];
+          const rand = DEFAULT_QUOTES[Math.floor(Math.random() * DEFAULT_QUOTES.length)];
           state.months[state.currentPageIndex - 1].quote = rand;
           DOM.monthlyQuoteInput.value = rand;
           renderApp();
@@ -4215,7 +4164,7 @@
         }
       });
 
-      stageEl.addEventListener('mousedown', (e) => {
+      DOM.stage.addEventListener('mousedown', (e) => {
         const photoSection = e.target.closest('.sheet-photo-section');
         if (photoSection && state.viewMode === 'single' && state.currentPageIndex > 0) {
           if (!e.target.closest('.sticker-container')) {
@@ -4535,7 +4484,6 @@
                 month: m.month,
                 photo: photoData,
                 quote: m.quote,
-                subtitle: m.subtitle,
                 objectPositionX: m.objectPositionX,
                 objectPositionY: m.objectPositionY,
                 photoZoom: m.photoZoom
@@ -4643,7 +4591,6 @@
                   month: m.month || (idx + 1),
                   photo: photoUrl,
                   quote: m.quote !== undefined ? m.quote : (DEFAULT_QUOTES[idx] || ''),
-                  subtitle: m.subtitle || (DEFAULT_SUBTITLES[idx] || ''),
                   objectPositionX: m.objectPositionX !== undefined ? m.objectPositionX : 50,
                   objectPositionY: m.objectPositionY !== undefined ? m.objectPositionY : 50,
                   photoZoom: m.photoZoom || 100
@@ -4773,7 +4720,6 @@
               month: i + 1,
               photo: PRESET_PHOTOS[i],
               quote: DEFAULT_QUOTES[i],
-              subtitle: DEFAULT_SUBTITLES[i],
               objectPositionX: 50,
               objectPositionY: 50,
               photoZoom: 100
