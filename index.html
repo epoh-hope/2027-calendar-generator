@@ -1325,6 +1325,7 @@
       position: absolute;
       transform: translate(-50%, -50%);
       transition: outline 0.1s ease;
+      touch-action: none; /* 關鍵：阻止手機預設手勢（如頁面滾動），確保觸控能直接被 JavaScript 移動捕獲 */
     }
     .sticker-container.selected-sticker {
       outline: 2px solid #2563eb;
@@ -1974,6 +1975,16 @@
                   <button class="btn btn-sm btn-outline" id="duplicateStickerBtn" style="padding: 1px 6px; font-size: 10px;">複製</button>
                   <button class="btn btn-sm btn-outline" id="deleteStickerBtn" style="padding: 1px 6px; font-size: 10px; color: var(--theme-holiday);">刪除</button>
                 </div>
+              </div>
+
+              <!-- Layer Order Controls -->
+              <div style="margin-bottom: 8px; display: flex; gap: 6px;">
+                <button class="btn btn-outline btn-sm" id="stickerBringToFrontBtn" style="flex: 1; font-size: 11px; padding: 5px;" title="移至最上層 (疊在其他貼圖上方)">
+                  ⇧ 移至最上層
+                </button>
+                <button class="btn btn-outline btn-sm" id="stickerSendToBackBtn" style="flex: 1; font-size: 11px; padding: 5px;" title="移至最下層 (作為背景或其他貼圖下方)">
+                  ⇩ 移至最下層
+                </button>
               </div>
 
               <div style="margin-bottom: 6px;">
@@ -4548,6 +4559,33 @@
         }
       });
 
+      // Layer Order Controls (項目 3)
+      document.getElementById('stickerBringToFrontBtn').addEventListener('click', () => {
+        if (state.selectedStickerId !== null) {
+          const idx = state.stickers.findIndex(s => s.id === state.selectedStickerId);
+          if (idx !== -1) {
+            const [sticker] = state.stickers.splice(idx, 1);
+            state.stickers.push(sticker); // 移動到數組最後面即為最上層
+            renderApp();
+            showToast('⇧ 貼圖已移至最上層！');
+            triggerAutoSave();
+          }
+        }
+      });
+
+      document.getElementById('stickerSendToBackBtn').addEventListener('click', () => {
+        if (state.selectedStickerId !== null) {
+          const idx = state.stickers.findIndex(s => s.id === state.selectedStickerId);
+          if (idx !== -1) {
+            const [sticker] = state.stickers.splice(idx, 1);
+            state.stickers.unshift(sticker); // 移動到數組最前面即為最下層
+            renderApp();
+            showToast('⇩ 貼圖已移至最下層！');
+            triggerAutoSave();
+          }
+        }
+      });
+
       const resetStickerBtn = document.getElementById('resetStickerBtn');
       if (resetStickerBtn) {
         resetStickerBtn.addEventListener('click', () => {
@@ -4920,9 +4958,33 @@
       let touchStartX = 0;
       let touchStartY = 0;
 
+      // 貼圖在手機端的 Touch 事件追蹤變數
+      let isTouchDraggingSticker = false;
+      let touchDragStickerId = null;
+      let touchStickerStartRect = null;
+
       DOM.stage.addEventListener('touchstart', (e) => {
         const photoSection = e.target.closest('.sheet-photo-section');
         const stickerContainer = e.target.closest('.sticker-container');
+
+        // 手機端點選自訂貼圖互動處理 (除錯優化點 1: 新增與選取貼圖)
+        if (stickerContainer && e.touches.length === 1) {
+          const id = parseFloat(stickerContainer.getAttribute('data-sticker-id'));
+          state.selectedStickerId = id;
+          isTouchDraggingSticker = true;
+          touchDragStickerId = id;
+          
+          const sheet = stickerContainer.closest('.cal-sheet');
+          touchStickerStartRect = sheet.getBoundingClientRect();
+          
+          renderApp();
+          
+          const activeEl = document.querySelector(`.sticker-container[data-sticker-id="${id}"]`);
+          if (activeEl) {
+            activeEl.focus();
+          }
+          return; // 優先處理貼圖點選
+        }
 
         if (photoSection && state.viewMode === 'single' && state.currentPageIndex > 0 && e.touches.length === 1) {
           if (!stickerContainer) {
@@ -5000,15 +5062,50 @@
         }
 
         // 當不在拖曳貼圖、且不在拖曳相片、且為單頁檢視時，記錄起始觸控點以判定左右翻頁滑動
-        if (state.viewMode === 'single' && !isDraggingPhoto && !isDraggingSticker && e.touches.length === 1) {
+        if (state.viewMode === 'single' && !isDraggingPhoto && !isTouchDraggingSticker && e.touches.length === 1) {
           const firstTouch = e.touches[0];
           touchStartX = firstTouch.clientX;
           touchStartY = firstTouch.clientY;
         }
       }, { passive: true });
 
+      // 手機端 TouchMove 事件處理 (除錯優化點 2: 手指滑動拖曳貼圖)
+      DOM.stage.addEventListener('touchmove', (e) => {
+        if (isTouchDraggingSticker && touchDragStickerId !== null && touchStickerStartRect) {
+          const touch = e.touches[0];
+          let xPercent = Math.max(0, Math.min(100, ((touch.clientX - touchStickerStartRect.left) / touchStickerStartRect.width) * 100));
+          let yPercent = Math.max(0, Math.min(100, ((touch.clientY - touchStickerStartRect.top) / touchStickerStartRect.height) * 100));
+
+          const sticker = state.stickers.find(s => s.id === touchDragStickerId);
+          if (sticker) {
+            sticker.x = Math.round(xPercent);
+            sticker.y = Math.round(yPercent);
+            
+            const el = document.querySelector(`.sticker-container[data-sticker-id="${touchDragStickerId}"]`);
+            if (el) {
+              el.style.left = sticker.x + '%';
+              el.style.top = sticker.y + '%';
+            }
+            DOM.stickerXSlider.value = sticker.x;
+            DOM.stickerXValue.textContent = sticker.x + '%';
+            DOM.stickerYSlider.value = sticker.y;
+            DOM.stickerYValue.textContent = sticker.y + '%';
+          }
+        }
+      }, { passive: true });
+
       DOM.stage.addEventListener('touchend', (e) => {
-        if (state.viewMode === 'single' && !isDraggingPhoto && !isDraggingSticker && touchStartX !== 0) {
+        // 結束手機貼圖拖曳狀態
+        if (isTouchDraggingSticker) {
+          isTouchDraggingSticker = false;
+          touchDragStickerId = null;
+          touchStickerStartRect = null;
+          renderApp();
+          triggerAutoSave();
+          return;
+        }
+
+        if (state.viewMode === 'single' && !isDraggingPhoto && !isTouchDraggingSticker && touchStartX !== 0) {
           const touch = e.changedTouches[0];
           const diffX = touch.clientX - touchStartX;
           const diffY = touch.clientY - touchStartY;
