@@ -2596,8 +2596,17 @@
           const customMatch = state.customMemorials.find(m => m.month === (monthZeroIndexed + 1) && m.day === d);
           if (customMatch) {
             isPersonalMemorial = true;
-            const userLabel = customMatch.emoji ? `${customMatch.label} ${customMatch.emoji}` : customMatch.label;
-            holidayName = holidayName ? `${holidayName}·${userLabel}` : userLabel;
+            let userLabel = '';
+            if (customMatch.label && customMatch.emoji) {
+              userLabel = `${customMatch.label} ${customMatch.emoji}`;
+            } else if (customMatch.label) {
+              userLabel = customMatch.label;
+            } else if (customMatch.emoji) {
+              userLabel = customMatch.emoji;
+            }
+            if (userLabel) {
+              holidayName = holidayName ? `${holidayName}·${userLabel}` : userLabel;
+            }
           }
 
           cells.push({
@@ -4545,8 +4554,8 @@
           const label = quickModalLabel.value.trim();
           const emoji = quickModalEmoji.value.trim();
 
-          if (!label) {
-            showToast('⚠️ 請輸入紀念日名稱標籤！');
+          if (!label && !emoji) {
+            showToast('⚠️ 請輸入紀念日名稱標籤或選擇 Emoji！');
             return;
           }
 
@@ -4570,7 +4579,7 @@
           updateCustomMemorialList();
           renderApp();
           triggerAutoSave();
-          showToast(`🎉 已成功儲存 ${currentQuickDate.month}月${currentQuickDate.day}日「${label}」！`);
+          showToast(`🎉 已成功儲存 ${currentQuickDate.month}月${currentQuickDate.day}日${label ? `「${label}」` : emoji}！`);
           closeQuickDayModal();
         });
       }
@@ -4903,8 +4912,8 @@
         const label = DOM.newMemorialLabel.value.trim();
         const emoji = DOM.newMemorialEmoji.value.trim();
 
-        if (label === '') {
-          showToast('⚠️ 請輸入紀念日名稱標籤！');
+        if (!label && !emoji) {
+          showToast('⚠️ 請輸入紀念日名稱標籤或選擇 Emoji！');
           return;
         }
 
@@ -4918,7 +4927,7 @@
         DOM.newMemorialLabel.value = '';
         updateCustomMemorialList();
         renderApp();
-        showToast(`🎉 成功新增紀念日：${month}月${day}日「${label}」`);
+        showToast(`🎉 成功新增紀念日：${month}月${day}日${label ? `「${label}」` : emoji}`);
         triggerAutoSave();
       });
 
