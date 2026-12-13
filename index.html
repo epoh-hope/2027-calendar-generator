@@ -1495,8 +1495,11 @@
         <div class="tab-pane active" id="tab-monthly">
           <div id="monthEditFields" style="display: block;">
             <div class="form-group">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                <span class="form-label" style="margin-bottom: 0;">月份主圖片設定</span>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 4px;">
+                <span class="form-label" style="margin-bottom: 0;">
+                  月份主圖片設定 
+                  <span id="currentSizeBadge" style="font-weight: 700; color: var(--primary); font-size: 11px; margin-left: 6px;">直式 (110×150mm)</span>
+                </span>
                 <button class="btn btn-sm btn-outline" id="resetCurrentPhotoBtn">重設預設圖</button>
               </div>
               <input type="file" id="singlePhotoInput" accept="image/*" style="display: none;">
@@ -2014,11 +2017,6 @@
             下一頁
             <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
           </button>
-        </div>
-
-        <div style="font-size: 12px; color: var(--ink-muted); display: flex; align-items: center; gap: 6px;">
-          <span>規格：</span>
-          <span id="currentSizeBadge" style="font-weight: 700; color: var(--primary);">直式 (110×150mm)</span>
         </div>
       </div>
 
@@ -3877,15 +3875,17 @@
             
             tracker.on('track', (event) => {
               if (event.data && event.data.length > 0) {
-                let largestFace = event.data[0];
-                for (let i = 1; i < event.data.length; i++) {
-                  if ((event.data[i].width * event.data[i].height) > (largestFace.width * largestFace.height)) {
-                    largestFace = event.data[i];
-                  }
+                let chosenFace;
+                if (event.data.length >= 2) {
+                  // 若有多人/雙人：依水平 X 座標排序，優先抓取左側人臉
+                  const sortedByLeft = [...event.data].sort((a, b) => a.x - b.x);
+                  chosenFace = sortedByLeft[0];
+                } else {
+                  chosenFace = event.data[0];
                 }
 
-                const faceCenterX = largestFace.x + largestFace.width / 2;
-                const faceCenterY = largestFace.y + largestFace.height / 2;
+                const faceCenterX = chosenFace.x + chosenFace.width / 2;
+                const faceCenterY = chosenFace.y + chosenFace.height / 2;
 
                 let pctX = Math.max(0, Math.min(100, Math.round((faceCenterX / detectWidth) * 100)));
                 let pctY = Math.max(0, Math.min(100, Math.round((faceCenterY / detectHeight) * 100)));
@@ -3981,7 +3981,9 @@
           const maxDim = isMobileDevice() ? 1800 : 2400; // 300 DPI high-res cap
           resizeImage(file, maxDim, (resizedBase64) => {
             state.months[idx].photo = resizedBase64;
-            autoDetectFace(resizedBase64, idx);
+            autoDetectFace(resizedBase64, idx, false, () => {
+              triggerAutoSave();
+            });
           });
         }
       });
@@ -3994,6 +3996,7 @@
           state.months[idx].objectPositionY = 50;
           state.months[idx].photoZoom = 100;
           renderApp();
+          triggerAutoSave();
         }
       });
 
@@ -4013,6 +4016,7 @@
               if (processedCount === files.length) {
                 renderApp();
                 showToast(`🎉 成功批次匯入 ${files.length} 張高畫質照片！`);
+                triggerAutoSave();
               }
             });
           });
@@ -4120,6 +4124,7 @@
             if (loadedCount === files.length) {
               renderApp();
               showToast("🎉 已成功上傳自訂貼圖！");
+              triggerAutoSave();
             }
           });
         });
@@ -4185,6 +4190,7 @@
             state.selectedStickerId = null;
             renderApp();
             showToast('已刪除選定的貼圖！');
+            triggerAutoSave();
           }
         }
       });
@@ -4206,6 +4212,7 @@
             state.selectedStickerId = clone.id;
             renderApp();
             showToast('📋 已複製貼圖！');
+            triggerAutoSave();
           }
         }
       });
@@ -4420,6 +4427,7 @@
               updateCustomMemorialList();
               renderApp();
               showToast(`已刪除紀念日：${deleted.month}月${deleted.day}日「${deleted.label}」`);
+              triggerAutoSave();
             }
           });
         });
@@ -4449,6 +4457,7 @@
         updateCustomMemorialList();
         renderApp();
         showToast(`🎉 成功新增紀念日：${month}月${day}日「${label}」`);
+        triggerAutoSave();
       });
 
       function autoFitZoom() {
@@ -4693,7 +4702,7 @@
         clearTimeout(autoSaveTimer);
         autoSaveTimer = setTimeout(() => {
           ProjectStorage.saveProject(true);
-        }, 1200);
+        }, 600);
       }
 
       // Reset Project Guard
@@ -4803,15 +4812,24 @@
       });
 
       // Mobile-First Touch Gestures & Targets Optimized
-      // System Bootstrap
-      updateCustomMemorialList();
-      updateMemorialDayDropdown();
-      autoFitZoom();
-      renderApp();
-
-      setTimeout(() => {
-        ProjectStorage.loadProject(true);
-      }, 200);
+      // System Bootstrap: 先非同步嘗試還原進度，無論成功與否再執行標準初始化渲染
+      (async () => {
+        try {
+          const restored = await ProjectStorage.loadProject(true);
+          if (!restored) {
+            updateCustomMemorialList();
+            updateMemorialDayDropdown();
+            autoFitZoom();
+            renderApp();
+          }
+        } catch (e) {
+          console.warn('Initial load fallback:', e);
+          updateCustomMemorialList();
+          updateMemorialDayDropdown();
+          autoFitZoom();
+          renderApp();
+        }
+      })();
     })();
   </script>
 </body>
