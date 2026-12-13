@@ -832,23 +832,6 @@
       text-align: center;
     }
 
-    .cal-sheet[data-layout="split"] .holiday-tag,
-    .cal-sheet[data-layout="split"] .memorial-tag {
-      font-size: 10px;
-      transform: scale(0.75);
-      transform-origin: center top;
-      white-space: nowrap;
-      margin-top: 1px;
-      width: 133% !important;
-      max-width: 133% !important;
-      margin-left: -16.5%;
-      overflow: visible;
-      text-overflow: clip;
-    }
-
-    .cal-sheet[data-layout="split"] .cal-day-cell {
-      overflow: visible !important;
-    }
     .size-portrait .holiday-tag,
     .size-portrait .memorial-tag {
       font-size: 8px;
@@ -1099,12 +1082,19 @@
       padding: 10px 12px 8px !important;
     }
     .cal-sheet[data-layout="split"] .calendar-grid-wrapper {
-      height: 60% !important;
-      flex: none !important;
-      margin-top: auto !important;
+      flex: 1 1 0 !important;
+      min-height: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      width: 100% !important;
+      margin-top: 4px !important;
+    }
+    .cal-sheet[data-layout="split"] .calendar-days-matrix {
+      flex: 1 1 0 !important;
+      min-height: 0 !important;
     }
     .cal-sheet[data-layout="split"] .month-quote-box {
-      margin: 14px auto auto !important;
+      margin: 10px auto 8px !important;
       border-left: none !important;
       border-top: 1.5px solid var(--theme-border);
       border-bottom: 1.5px solid var(--theme-border);
@@ -1112,13 +1102,20 @@
       background: transparent !important;
       text-align: center !important;
       max-width: 92% !important;
-      padding: 8px 12px !important;
+      padding: 6px 8px !important;
       align-self: center !important;
       flex-shrink: 0 !important;
     }
     .cal-sheet[data-layout="split"] .month-quote-text {
       text-align: center !important;
       display: block !important;
+    }
+    .cal-sheet[data-layout="split"] .holiday-tag,
+    .cal-sheet[data-layout="split"] .memorial-tag {
+      font-size: 7.5px !important;
+      transform: scale(0.9);
+      transform-origin: center top;
+      max-width: 100% !important;
     }
     
     /* Layout Full (C) */
