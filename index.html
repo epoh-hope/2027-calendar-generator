@@ -999,6 +999,29 @@
       box-shadow: 0 4px 10px rgba(0,0,0,0.15);
       border-color: var(--primary);
     }
+    .collage-item:hover .collage-edit-hover-badge {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .collage-edit-hover-badge {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      background: rgba(15, 23, 42, 0.85);
+      color: white;
+      border-radius: 4px;
+      padding: 1px 4px;
+      font-size: 8px;
+      font-weight: 700;
+      opacity: 0;
+      transform: scale(0.85);
+      transition: all 0.15s ease;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      pointer-events: auto;
+    }
     .collage-img {
       width: 100%;
       height: 100%;
@@ -2555,9 +2578,13 @@
           if (i === heroIdx) continue;
           const m = state.months[i];
           filmstripItemsHtml += `
-            <div class="collage-item" data-month-index="${i}" title="點擊設為封面主視覺">
+            <div class="collage-item" data-month-index="${i}" title="單擊：設為封面主圖 / 雙擊或點鉛筆：直接編輯該月">
               <div class="collage-img" style="background-image: url('${m.photo}'); background-size: cover; background-position: ${m.objectPositionX}% ${m.objectPositionY}%; width: 100%; height: 100%; transform: scale(${(m.photoZoom || 100) / 100}); transform-origin: ${m.objectPositionX}% ${m.objectPositionY}%;"></div>
               <span class="collage-month-badge" style="font-size: 8px; padding: 1px 4px; bottom: 2px; left: 2px;">${enShortMonths[i]}</span>
+              <div class="collage-edit-hover-badge" data-action="edit-month" data-month-index="${i}" title="直接編輯此月份">
+                <svg width="9" height="9" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+                <span>編輯</span>
+              </div>
             </div>
           `;
         }
@@ -4391,13 +4418,45 @@
         }
       });
 
+      let lastThumbnailClickTime = 0;
+      let lastThumbnailTargetIndex = -1;
+
       DOM.stage.addEventListener('mousedown', (e) => {
-        // 點擊封面下方的月份照片縮圖，直接切換封面主視覺
+        // 點擊「編輯」快捷徽章，或雙擊月份照片縮圖
+        const editBadge = e.target.closest('[data-action="edit-month"]');
         const collageItem = e.target.closest('.collage-item');
-        if (collageItem && collageItem.hasAttribute('data-month-index')) {
-          e.preventDefault();
-          const targetIndex = parseInt(collageItem.getAttribute('data-month-index'), 10);
+
+        if (editBadge || (collageItem && collageItem.hasAttribute('data-month-index'))) {
+          const targetIndex = parseInt((editBadge || collageItem).getAttribute('data-month-index'), 10);
+          
           if (!isNaN(targetIndex) && targetIndex >= 0 && targetIndex < TOTAL_MONTH_PAGES) {
+            const now = Date.now();
+            const isDoubleClick = (now - lastThumbnailClickTime < 350) && (lastThumbnailTargetIndex === targetIndex);
+
+            // 若點擊編輯按鈕或在 350ms 內連續兩次點擊同一個縮圖：觸發跳轉編輯
+            if (editBadge || isDoubleClick) {
+              e.preventDefault();
+              e.stopPropagation();
+              lastThumbnailClickTime = 0;
+              lastThumbnailTargetIndex = -1;
+
+              state.currentPageIndex = targetIndex + 1;
+              if (state.viewMode === 'all') {
+                state.viewMode = 'single';
+                document.getElementById('singlePageViewBtn').classList.add('active');
+                document.getElementById('allPagesViewBtn').classList.remove('active');
+              }
+              renderApp();
+              showToast(`✏️ 已跳轉至 ${targetIndex + 1} 月編輯畫布！`);
+              trackAppEvent('jump_to_month_from_cover', { month: targetIndex + 1 });
+              return;
+            }
+
+            // 單擊：更新記錄時間戳，並設為封面主視覺
+            lastThumbnailClickTime = now;
+            lastThumbnailTargetIndex = targetIndex;
+
+            e.preventDefault();
             state.cover.heroMonthIndex = targetIndex;
             DOM.coverHeroMonthSelect.value = targetIndex;
             renderApp();
@@ -4511,10 +4570,15 @@
       });
 
       // Mobile Touch support
+      let touchStartX = 0;
+      let touchStartY = 0;
+
       DOM.stage.addEventListener('touchstart', (e) => {
         const photoSection = e.target.closest('.sheet-photo-section');
+        const stickerContainer = e.target.closest('.sticker-container');
+
         if (photoSection && state.viewMode === 'single' && state.currentPageIndex > 0 && e.touches.length === 1) {
-          if (!e.target.closest('.sticker-container')) {
+          if (!stickerContainer) {
             activePhotoSection = photoSection;
             isDraggingPhoto = true;
             photoDragMoved = false;
@@ -4587,7 +4651,44 @@
             return;
           }
         }
-      });
+
+        // 當不在拖曳貼圖、且不在拖曳相片、且為單頁檢視時，記錄起始觸控點以判定左右翻頁滑動
+        if (state.viewMode === 'single' && !isDraggingPhoto && !isDraggingSticker && e.touches.length === 1) {
+          const firstTouch = e.touches[0];
+          touchStartX = firstTouch.clientX;
+          touchStartY = firstTouch.clientY;
+        }
+      }, { passive: true });
+
+      DOM.stage.addEventListener('touchend', (e) => {
+        if (state.viewMode === 'single' && !isDraggingPhoto && !isDraggingSticker && touchStartX !== 0) {
+          const touch = e.changedTouches[0];
+          const diffX = touch.clientX - touchStartX;
+          const diffY = touch.clientY - touchStartY;
+
+          // 判斷是否為明顯的水平滑動（水平滑動距離大於 80px 且垂直位移小於水平位移的一半，防止斜滑誤觸）
+          if (Math.abs(diffX) > 80 && Math.abs(diffY) < Math.abs(diffX) * 0.5) {
+            if (diffX < 0) {
+              // 向左滑動 ➔ 下一頁 (下一月)
+              if (state.currentPageIndex < TOTAL_MONTH_PAGES) {
+                state.currentPageIndex++;
+                renderApp();
+                showToast(`📅 翻到 ${state.currentPageIndex === 0 ? '封面' : state.currentPageIndex + ' 月'}`);
+              }
+            } else {
+              // 向右滑動 ➔ 上一頁 (上一月)
+              if (state.currentPageIndex > 0) {
+                state.currentPageIndex--;
+                renderApp();
+                showToast(`📅 翻到 ${state.currentPageIndex === 0 ? '封面' : state.currentPageIndex + ' 月'}`);
+              }
+            }
+          }
+        }
+        // 重置觸控記錄點
+        touchStartX = 0;
+        touchStartY = 0;
+      }, { passive: true });
 
       function updateCustomMemorialList() {
         if (state.customMemorials.length === 0) {
