@@ -810,6 +810,15 @@
       box-sizing: border-box;
       overflow: hidden;
       gap: 1px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+    .cal-day-cell:hover:not(.other-month) {
+      background-color: var(--theme-secondary);
+      border-radius: 4px;
+    }
+    .cal-day-cell.other-month {
+      cursor: default;
     }
     .cal-day-num {
       font-size: 12px;
@@ -2216,6 +2225,59 @@
     </div>
   </div>
 
+  <!-- Quick Day Memorial Modal (直接點擊日期新增紀念日彈窗) -->
+  <div class="modal-backdrop" id="quickDayModal">
+    <div class="modal-card" style="max-width: 380px; padding: 22px;">
+      <div class="modal-title" style="font-size: 16px; margin-bottom: 8px; color: var(--primary);">
+        <span>📅 設定紀念日（<span id="quickModalDateText">1月1日</span>）</span>
+      </div>
+      <div style="font-size: 12px; color: var(--ink-muted); margin-bottom: 14px;">
+        為這一天添加特別的專屬紀念或生日標籤
+      </div>
+
+      <div style="display: flex; gap: 6px; margin-bottom: 10px;">
+        <input type="text" class="form-control" id="quickModalLabel" placeholder="例如：生日、見面會、週年" style="flex: 2.2;" maxlength="6">
+        <input type="text" class="form-control" id="quickModalEmoji" placeholder="Emoji" style="flex: 1; text-align: center;" value="❤️">
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 14px; background: #f8fafc; padding: 6px; border-radius: var(--radius-sm); border: 1px solid var(--border);">
+        <button class="btn btn-sm btn-outline quick-modal-emoji-btn" style="width: 28px; height: 28px; padding: 0; font-size: 13px;">🎂</button>
+        <button class="btn btn-sm btn-outline quick-modal-emoji-btn" style="width: 28px; height: 28px; padding: 0; font-size: 13px;">⭐</button>
+        <button class="btn btn-sm btn-outline quick-modal-emoji-btn" style="width: 28px; height: 28px; padding: 0; font-size: 13px;">❤️</button>
+        <button class="btn btn-sm btn-outline quick-modal-emoji-btn" style="width: 28px; height: 28px; padding: 0; font-size: 13px;">🎉</button>
+        <button class="btn btn-sm btn-outline quick-modal-emoji-btn" style="width: 28px; height: 28px; padding: 0; font-size: 13px;">✨</button>
+        <button class="btn btn-sm btn-outline quick-modal-emoji-btn" style="width: 28px; height: 28px; padding: 0; font-size: 13px;">🐾</button>
+        <button class="btn btn-sm btn-outline quick-modal-emoji-btn" style="width: 28px; height: 28px; padding: 0; font-size: 13px;">🌸</button>
+        <button class="btn btn-sm btn-outline quick-modal-emoji-btn" style="width: 28px; height: 28px; padding: 0; font-size: 13px;">💖</button>
+        <button class="btn btn-sm btn-outline quick-modal-emoji-btn" style="width: 28px; height: 28px; padding: 0; font-size: 13px;">🎁</button>
+        <button class="btn btn-sm btn-outline quick-modal-emoji-btn" style="width: 28px; height: 28px; padding: 0; font-size: 13px;">🎈</button>
+        <button class="btn btn-sm btn-outline quick-modal-emoji-btn" style="width: 28px; height: 28px; padding: 0; font-size: 13px;">📸</button>
+        <button class="btn btn-sm btn-outline quick-modal-emoji-btn" style="width: 28px; height: 28px; padding: 0; font-size: 13px;">☕</button>
+        <button class="btn btn-sm btn-outline quick-modal-emoji-btn" style="width: 28px; height: 28px; padding: 0; font-size: 13px;">🎶</button>
+        <button class="btn btn-sm btn-outline quick-modal-emoji-btn" style="width: 28px; height: 28px; padding: 0; font-size: 13px;">🍀</button>
+        <button class="btn btn-sm btn-outline quick-modal-emoji-btn" style="width: 28px; height: 28px; padding: 0; font-size: 13px;">🦮</button>
+        <button class="btn btn-sm btn-outline quick-modal-emoji-btn" style="width: 28px; height: 28px; padding: 0; font-size: 13px;">🦋</button>
+        <button class="btn btn-sm btn-outline quick-modal-emoji-btn" style="width: 28px; height: 28px; padding: 0; font-size: 13px;">💜</button>
+        <button class="btn btn-sm btn-outline quick-modal-emoji-btn" style="width: 28px; height: 28px; padding: 0; font-size: 13px;">🩶</button>
+        <button class="btn btn-sm btn-outline quick-modal-emoji-btn" style="width: 28px; height: 28px; padding: 0; font-size: 13px;">🐻</button>
+        <button class="btn btn-sm btn-outline quick-modal-emoji-btn" style="width: 28px; height: 28px; padding: 0; font-size: 13px;">🍮</button>
+        <button class="btn btn-sm btn-outline quick-modal-emoji-btn" style="width: 28px; height: 28px; padding: 0; font-size: 13px;">🌶️</button>
+        <button class="btn btn-sm btn-outline quick-modal-emoji-btn" style="width: 28px; height: 28px; padding: 0; font-size: 13px;">🫑</button>
+        <button class="btn btn-sm btn-outline quick-modal-emoji-btn" style="width: 28px; height: 28px; padding: 0; font-size: 13px;">🍅</button>
+        <button class="btn btn-sm btn-outline quick-modal-emoji-btn" style="width: 28px; height: 28px; padding: 0; font-size: 13px;">💅</button>
+        <button class="btn btn-sm btn-outline quick-modal-emoji-btn" style="width: 28px; height: 28px; padding: 0; font-size: 13px;">✌️</button>
+        <button class="btn btn-sm btn-outline quick-modal-emoji-btn" style="width: 28px; height: 28px; padding: 0; font-size: 13px;">🥚</button>
+        <button class="btn btn-sm btn-outline quick-modal-emoji-btn" style="width: 28px; height: 28px; padding: 0; font-size: 13px;">🍳</button>
+      </div>
+
+      <div class="modal-actions" style="margin-top: 12px;">
+        <button class="btn btn-outline btn-sm" id="quickModalCancelBtn">取消</button>
+        <button class="btn btn-outline btn-sm" id="quickModalDeleteBtn" style="color: var(--theme-holiday); display: none;">刪除紀念日</button>
+        <button class="btn btn-primary btn-sm" id="quickModalSaveBtn">儲存設定</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Loading Spinner Overlay -->
   <div class="modal-backdrop" id="loadingSpinnerOverlay" style="z-index: 200; background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(5px);">
     <div style="background: white; padding: 32px; border-radius: var(--radius-lg); text-align: center; max-width: 360px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; align-items: center; gap: 16px;">
@@ -2649,7 +2711,7 @@
           const holidayHtml = cell.holiday ? `<span class="${tagClass}" title="${escapeHtml(cell.holiday)}">${escapeHtml(cell.holiday)}</span>` : '';
 
           return `
-            <div class="cal-day-cell ${sundayClass} ${saturdayClass} ${holidayClass} ${memorialClass}">
+            <div class="cal-day-cell ${sundayClass} ${saturdayClass} ${holidayClass} ${memorialClass}" data-action="click-day" data-month="${monthNum}" data-day="${cell.day}" title="點擊設定此日紀念日">
               <span class="cal-day-num">${cell.day}</span>
               ${holidayHtml}
             </div>
@@ -2694,12 +2756,13 @@
       function getStickersHtml(pageIndex, isPure = false) {
         const pageStickers = state.stickers.filter(s => s.month === pageIndex);
         return pageStickers.map(s => {
-          const isSelected = !isPure && state.selectedStickerId === s.id;
+          const isSelected = !isPure && String(state.selectedStickerId) === String(s.id);
           const activeClass = isSelected ? 'selected-sticker' : '';
           return `
             <div class="sticker-container ${activeClass}" 
                  data-sticker-id="${s.id}"
-                 style="left: ${s.x}%; top: ${s.y}%; width: ${s.width}px; position: absolute; z-index: 100; cursor: ${isPure ? 'default' : 'move'}; user-select: none; transform: translate(-50%, -50%) rotate(${s.rotation || 0}deg);">
+                 tabindex="0"
+                 style="left: ${s.x}%; top: ${s.y}%; width: ${s.width}px; position: absolute; z-index: 100; cursor: ${isPure ? 'default' : 'move'}; user-select: none; outline: none; transform: translate(-50%, -50%) rotate(${s.rotation || 0}deg);">
               <img src="${s.src}" style="width: 100%; display: block; pointer-events: none;">
               ${!isPure ? '<div class="sticker-border-guide"></div>' : ''}
               ${isSelected ? `
@@ -4421,7 +4484,109 @@
       let lastThumbnailClickTime = 0;
       let lastThumbnailTargetIndex = -1;
 
+      // Quick Memorial Modal State & Handlers
+      let currentQuickDate = { month: 1, day: 1 };
+      const quickDayModal = document.getElementById('quickDayModal');
+      const quickModalDateText = document.getElementById('quickModalDateText');
+      const quickModalLabel = document.getElementById('quickModalLabel');
+      const quickModalEmoji = document.getElementById('quickModalEmoji');
+      const quickModalCancelBtn = document.getElementById('quickModalCancelBtn');
+      const quickModalDeleteBtn = document.getElementById('quickModalDeleteBtn');
+      const quickModalSaveBtn = document.getElementById('quickModalSaveBtn');
+
+      function openQuickDayModal(month, day) {
+        currentQuickDate = { month, day };
+        quickModalDateText.textContent = `${month}月${day}日`;
+        
+        // 檢查該日期是否已有自訂紀念日
+        const existing = state.customMemorials.find(m => m.month === month && m.day === day);
+        if (existing) {
+          quickModalLabel.value = existing.label || '';
+          quickModalEmoji.value = existing.emoji || '❤️';
+          quickModalDeleteBtn.style.display = 'inline-flex';
+        } else {
+          quickModalLabel.value = '';
+          quickModalEmoji.value = '❤️';
+          quickModalDeleteBtn.style.display = 'none';
+        }
+
+        quickDayModal.classList.add('open');
+        setTimeout(() => quickModalLabel.focus(), 150);
+      }
+
+      function closeQuickDayModal() {
+        quickDayModal.classList.remove('open');
+      }
+
+      if (quickModalCancelBtn) quickModalCancelBtn.addEventListener('click', closeQuickDayModal);
+
+      document.querySelectorAll('.quick-modal-emoji-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          quickModalEmoji.value = btn.textContent;
+        });
+      });
+
+      if (quickModalDeleteBtn) {
+        quickModalDeleteBtn.addEventListener('click', () => {
+          const idx = state.customMemorials.findIndex(m => m.month === currentQuickDate.month && m.day === currentQuickDate.day);
+          if (idx !== -1) {
+            state.customMemorials.splice(idx, 1);
+            updateCustomMemorialList();
+            renderApp();
+            triggerAutoSave();
+            showToast(`已移除 ${currentQuickDate.month}月${currentQuickDate.day}日 紀念日！`);
+          }
+          closeQuickDayModal();
+        });
+      }
+
+      if (quickModalSaveBtn) {
+        quickModalSaveBtn.addEventListener('click', () => {
+          const label = quickModalLabel.value.trim();
+          const emoji = quickModalEmoji.value.trim();
+
+          if (!label) {
+            showToast('⚠️ 請輸入紀念日名稱標籤！');
+            return;
+          }
+
+          const existingIdx = state.customMemorials.findIndex(m => m.month === currentQuickDate.month && m.day === currentQuickDate.day);
+          if (existingIdx !== -1) {
+            state.customMemorials[existingIdx] = {
+              month: currentQuickDate.month,
+              day: currentQuickDate.day,
+              label,
+              emoji
+            };
+          } else {
+            state.customMemorials.push({
+              month: currentQuickDate.month,
+              day: currentQuickDate.day,
+              label,
+              emoji
+            });
+          }
+
+          updateCustomMemorialList();
+          renderApp();
+          triggerAutoSave();
+          showToast(`🎉 已成功儲存 ${currentQuickDate.month}月${currentQuickDate.day}日「${label}」！`);
+          closeQuickDayModal();
+        });
+      }
+
       DOM.stage.addEventListener('mousedown', (e) => {
+        // 點擊日期格子直接喚醒設定紀念日對話框
+        const dayCell = e.target.closest('[data-action="click-day"]');
+        if (dayCell && !e.target.closest('.sticker-container')) {
+          const month = parseInt(dayCell.getAttribute('data-month'), 10);
+          const day = parseInt(dayCell.getAttribute('data-day'), 10);
+          if (!isNaN(month) && !isNaN(day)) {
+            e.preventDefault();
+            openQuickDayModal(month, day);
+            return;
+          }
+        }
         // 點擊「編輯」快捷徽章，或雙擊月份照片縮圖
         const editBadge = e.target.closest('[data-action="edit-month"]');
         const collageItem = e.target.closest('.collage-item');
@@ -4558,13 +4723,22 @@
           const sheet = container.closest('.cal-sheet');
           dragStartRect = sheet.getBoundingClientRect();
           
-          updateControlsState();
+          renderApp();
+
+          // 重新聚焦貼圖 DOM 元素，確保鍵盤事件 100% 傳達
+          const activeEl = document.querySelector(`.sticker-container[data-sticker-id="${id}"]`);
+          if (activeEl) {
+            activeEl.focus();
+          }
+
           document.addEventListener('mousemove', handleStickerMouseMove);
           document.addEventListener('mouseup', handleStickerMouseUp);
         } else {
-          if (e.target.closest('.cal-sheet')) {
-            state.selectedStickerId = null;
-            updateControlsState();
+          if (e.target.closest('.cal-sheet') && !e.target.closest('[data-action="click-day"]') && !e.target.closest('.collage-item')) {
+            if (state.selectedStickerId !== null) {
+              state.selectedStickerId = null;
+              renderApp();
+            }
           }
         }
       });
@@ -5295,6 +5469,65 @@
           showTourStep(currentTourStep);
         }
       });
+
+      /* =====================================================================
+         Keyboard Shortcuts Engine (項目 10：選中貼圖時鍵盤微調與刪除)
+         ===================================================================== */
+      window.addEventListener('keydown', (e) => {
+        // 如果使用者目前正在輸入文字（如輸入語錄或自訂紀念日），不觸發貼圖快捷鍵
+        const activeTag = document.activeElement ? document.activeElement.tagName : '';
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(activeTag) || (document.activeElement && document.activeElement.isContentEditable)) {
+          return;
+        }
+
+        if (state.selectedStickerId !== null) {
+          const s = state.stickers.find(st => st.id === state.selectedStickerId);
+          if (!s) return;
+
+          const container = document.querySelector(`.sticker-container[data-sticker-id="${s.id}"]`);
+
+          // 判斷按鍵
+          if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+            e.preventDefault();
+            e.stopPropagation();
+            const stepPercent = e.shiftKey ? 2 : 0.5; // 按住 Shift 移動 2%，否則微調 0.5%
+            
+            if (e.key === 'ArrowUp') s.y = Math.max(0, Math.min(100, Math.round((s.y - stepPercent) * 10) / 10));
+            if (e.key === 'ArrowDown') s.y = Math.max(0, Math.min(100, Math.round((s.y + stepPercent) * 10) / 10));
+            if (e.key === 'ArrowLeft') s.x = Math.max(0, Math.min(100, Math.round((s.x - stepPercent) * 10) / 10));
+            if (e.key === 'ArrowRight') s.x = Math.max(0, Math.min(100, Math.round((s.x + stepPercent) * 10) / 10));
+
+            // 即時反應至 DOM
+            if (container) {
+              container.style.left = s.x + '%';
+              container.style.top = s.y + '%';
+            }
+
+            // 即時連動左側調整 Slider
+            DOM.stickerXSlider.value = s.x;
+            DOM.stickerXValue.textContent = Math.round(s.x) + '%';
+            DOM.stickerYSlider.value = s.y;
+            DOM.stickerYValue.textContent = Math.round(s.y) + '%';
+
+            triggerAutoSave();
+            return;
+          }
+
+          if (e.key === 'Delete' || e.key === 'Backspace') {
+            e.preventDefault();
+            e.stopPropagation();
+            const idx = state.stickers.findIndex(st => st.id === s.id);
+            if (idx !== -1) {
+              state.stickers.splice(idx, 1);
+              state.selectedStickerId = null;
+              renderApp();
+              showToast('🗑️ 已透過鍵盤刪除貼圖！');
+              triggerAutoSave();
+            }
+            return;
+          }
+        }
+      }, true);
 
 
     })();
