@@ -2029,7 +2029,7 @@
   <!-- Dedicated Native Print Container -->
   <div id="purePrintHost" class="native-print-host" aria-hidden="true"></div>
 
-  <!-- PDF Export Modal (Solution B Hybrid Engine) -->
+  <!-- PDF Export Modal (Hybrid Engine) -->
   <div class="modal-backdrop" id="pdfModal">
     <div class="modal-card">
       <div class="modal-title" style="color: var(--primary);">
@@ -2084,7 +2084,7 @@
     <div style="background: white; padding: 32px; border-radius: var(--radius-lg); text-align: center; max-width: 360px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; align-items: center; gap: 16px;">
       <div class="loading-spinner" style="width: 48px; height: 48px; border: 4px solid var(--primary-light); border-top-color: var(--primary); border-radius: 50%; animation: spin 1s linear infinite;"></div>
       <div>
-        <h3 style="font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 4px;">正在以方案 B 產生 300 DPI PDF</h3>
+        <h3 style="font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 4px;">正在產生 300 DPI PDF</h3>
         <p style="font-size: 12.5px; color: var(--ink-muted); line-height: 1.5; min-width: 220px;" id="loadingOverlayProgress">正在處理高畫質照片與向量排版...</p>
       </div>
     </div>
@@ -4057,7 +4057,7 @@
               progressText.textContent = `正在以 300 DPI 向量渲染第 ${current} / ${total} 頁...`;
             }
           });
-          showToast('🎉 方案 B 高解析 PDF 下載完成！');
+          showToast('🎉 高解析 PDF 下載完成！');
         } catch (err) {
           console.error('PDF generation error:', err);
           showToast('⚠️ 產生失敗，正在開啟瀏覽器列印視窗備援...');
