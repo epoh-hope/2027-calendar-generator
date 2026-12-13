@@ -3512,9 +3512,7 @@
           document.removeEventListener('mousemove', handlePhotoMouseMove);
           document.removeEventListener('mouseup', handlePhotoMouseUp);
 
-          if (!photoDragMoved) {
-            document.getElementById('singlePhotoInput').click();
-          } else {
+          if (photoDragMoved) {
             renderApp();
           }
           activePhotoSection = null;
@@ -4459,9 +4457,7 @@
                 document.removeEventListener('touchmove', handlePhotoTouchMove);
                 document.removeEventListener('touchend', handlePhotoTouchEnd);
 
-                if (!photoDragMoved) {
-                  document.getElementById('singlePhotoInput').click();
-                } else {
+                if (photoDragMoved) {
                   renderApp();
                 }
                 activePhotoSection = null;
