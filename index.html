@@ -16,24 +16,9 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tracking.js/1.1.3/tracking-min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tracking.js/1.1.3/data/face-min.js"></script>
 
-  <!-- Google Analytics (gtag.js) -->
-  <script async src="about:invalid#zPythonSafez"></script>
   <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-CXQSZE9ZE0');
-
-    // 封裝自訂事件追蹤
-    function trackAppEvent(eventName, params = {}) {
-      if (typeof gtag === 'function') {
-        try {
-          gtag('event', eventName, params);
-        } catch (e) {
-          console.warn('GA Event Error:', e);
-        }
-      }
-    }
+    // 封裝安全自訂事件空追蹤，防止 ReferenceError
+    function trackAppEvent(eventName, params = {}) {}
   </script>
 
   <style>
