@@ -1541,6 +1541,24 @@
       </div>
     </div>
     <div class="header-actions">
+      <!-- Auto Save Status Indicator -->
+      <div id="saveStatusIndicator" style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-muted); padding: 4px 10px; background: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius-md);" title="系統會即時自動儲存所有編輯進度至瀏覽器本機資料庫">
+        <span id="saveStatusDot" style="width: 8px; height: 8px; border-radius: 50%; background: #10b981; display: inline-block;"></span>
+        <span id="saveStatusText">已自動存檔</span>
+      </div>
+
+      <!-- Save & Load Controls -->
+      <button class="btn btn-outline btn-sm" id="manualSaveBtn" title="手動立即儲存專案">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+        <span>立即儲存</span>
+      </button>
+
+      <label for="backupFileInput" class="btn btn-outline btn-sm" title="載入電腦中的備份檔案 (.json)" style="cursor: pointer;">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+        <span>載入存檔</span>
+      </label>
+      <input type="file" id="backupFileInput" accept=".json" style="display: none;">
+
       <!-- Batch Photo Upload Quick Button -->
       <label for="batchUploadInput" class="btn btn-outline btn-sm" title="批次上傳圖片自動依序填入 1~12 月" style="cursor: pointer;">
         <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
@@ -1645,7 +1663,7 @@
             <!-- Section B: Monthly Personal Quote -->
             <div class="form-group">
               <label class="form-label" for="monthlyQuoteInput">
-                <span>給自己的一句話</span>
+                <span>自訂每月對話</span>
                 <span class="form-hint">自由編修</span>
               </label>
               <textarea class="form-control" id="monthlyQuoteInput" rows="3" placeholder="寫下一句給這個月的期許、回憶或座右銘..."></textarea>
@@ -4229,11 +4247,283 @@
         renderApp();
       });
 
+      /* =====================================================================
+         Project Storage Engine (Auto-Save, Manual Save & Local JSON Backup)
+         ===================================================================== */
+      const ProjectStorage = {
+        DB_NAME: 'JKR_Calendar_DB',
+        STORE_NAME: 'project_data',
+        DB_VERSION: 1,
+
+        async openDb() {
+          return new Promise((resolve, reject) => {
+            if (!window.indexedDB) {
+              reject(new Error('IndexedDB not supported'));
+              return;
+            }
+            const req = indexedDB.open(this.DB_NAME, this.DB_VERSION);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(this.STORE_NAME)) {
+                db.createObjectStore(this.STORE_NAME);
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+          });
+        },
+
+        async saveProject(isAuto = false) {
+          const dot = document.getElementById('saveStatusDot');
+          const text = document.getElementById('saveStatusText');
+          if (dot) dot.style.background = '#f59e0b';
+          if (text) text.textContent = '儲存中...';
+
+          try {
+            const db = await this.openDb();
+            // Convert any blob: URLs into real Blob objects for permanent storage
+            const monthsToSave = await Promise.all(state.months.map(async (m) => {
+              let photoData = m.photo;
+              if (typeof m.photo === 'string' && m.photo.startsWith('blob:')) {
+                try {
+                  const resp = await fetch(m.photo);
+                  photoData = await resp.blob();
+                } catch (e) {
+                  photoData = m.photo;
+                }
+              }
+              return {
+                month: m.month,
+                photo: photoData,
+                quote: m.quote,
+                subtitle: m.subtitle,
+                objectPositionX: m.objectPositionX,
+                objectPositionY: m.objectPositionY,
+                photoZoom: m.photoZoom
+              };
+            }));
+
+            const stickersToSave = await Promise.all(state.stickers.map(async (s) => {
+              let srcData = s.src;
+              if (typeof s.src === 'string' && s.src.startsWith('blob:')) {
+                try {
+                  const resp = await fetch(s.src);
+                  srcData = await resp.blob();
+                } catch (e) {
+                  srcData = s.src;
+                }
+              }
+              return {
+                id: s.id,
+                src: srcData,
+                x: s.x,
+                y: s.y,
+                width: s.width,
+                rotation: s.rotation,
+                month: s.month
+              };
+            }));
+
+            const projectData = {
+              savedAt: new Date().toISOString(),
+              version: 1,
+              year: state.year,
+              hasBleed: state.hasBleed,
+              size: state.size,
+              fontFamily: state.fontFamily,
+              theme: state.theme,
+              weekStart: state.weekStart,
+              layout: state.layout,
+              cover: { ...state.cover },
+              months: monthsToSave,
+              customMemorials: [...state.customMemorials],
+              stickers: stickersToSave
+            };
+
+            await new Promise((resolve, reject) => {
+              const tx = db.transaction(this.STORE_NAME, 'readwrite');
+              const store = tx.objectStore(this.STORE_NAME);
+              const putReq = store.put(projectData, 'current_state');
+              putReq.onsuccess = () => resolve();
+              putReq.onerror = () => reject(putReq.error);
+            });
+
+            try {
+              localStorage.setItem('JKR_HAS_AUTOSAVE', 'true');
+              localStorage.setItem('JKR_LAST_SAVE_TIME', projectData.savedAt);
+            } catch (e) {}
+
+            if (dot) dot.style.background = '#10b981';
+            if (text) text.textContent = '已自動存檔';
+
+            if (!isAuto) {
+              showToast('💾 專案已立即存檔！即便網頁重整、斷線也能完整恢復！');
+            }
+            return true;
+          } catch (err) {
+            console.error('Save error:', err);
+            if (dot) dot.style.background = '#ef4444';
+            if (text) text.textContent = '存檔失敗';
+            if (!isAuto) {
+              showToast('⚠️ 儲存失敗：' + err.message);
+            }
+            return false;
+          }
+        },
+
+        async loadProject(isSilent = false) {
+          try {
+            const db = await this.openDb();
+            const projectData = await new Promise((resolve, reject) => {
+              const tx = db.transaction(this.STORE_NAME, 'readonly');
+              const store = tx.objectStore(this.STORE_NAME);
+              const getReq = store.get('current_state');
+              getReq.onsuccess = () => resolve(getReq.result);
+              getReq.onerror = () => reject(getReq.error);
+            });
+
+            if (!projectData) {
+              if (!isSilent) showToast('ℹ️ 目前尚無儲存的專案紀錄');
+              return false;
+            }
+
+            state.year = projectData.year || 2027;
+            state.hasBleed = !!projectData.hasBleed;
+            state.size = projectData.size || 'portrait';
+            state.fontFamily = projectData.fontFamily || "'Noto Sans TC', sans-serif";
+            state.theme = projectData.theme || 'minimal';
+            state.weekStart = projectData.weekStart || 'sun';
+            state.layout = projectData.layout || 'classic';
+            if (projectData.cover) state.cover = { ...projectData.cover };
+            if (Array.isArray(projectData.customMemorials)) state.customMemorials = [...projectData.customMemorials];
+
+            state.months.forEach(m => releaseObjectUrl(m.photo));
+            state.stickers.forEach(s => releaseObjectUrl(s.src));
+
+            if (Array.isArray(projectData.months)) {
+              state.months = projectData.months.map((m, idx) => {
+                let photoUrl = PRESET_PHOTOS[idx];
+                if (m.photo instanceof Blob) {
+                  photoUrl = URL.createObjectURL(m.photo);
+                } else if (typeof m.photo === 'string') {
+                  photoUrl = m.photo;
+                }
+                return {
+                  month: m.month || (idx + 1),
+                  photo: photoUrl,
+                  quote: m.quote !== undefined ? m.quote : (DEFAULT_QUOTES[idx] || ''),
+                  subtitle: m.subtitle || (DEFAULT_SUBTITLES[idx] || ''),
+                  objectPositionX: m.objectPositionX !== undefined ? m.objectPositionX : 50,
+                  objectPositionY: m.objectPositionY !== undefined ? m.objectPositionY : 50,
+                  photoZoom: m.photoZoom || 100
+                };
+              });
+            }
+
+            if (Array.isArray(projectData.stickers)) {
+              state.stickers = projectData.stickers.map((s) => {
+                let srcUrl = '';
+                if (s.src instanceof Blob) {
+                  srcUrl = URL.createObjectURL(s.src);
+                } else if (typeof s.src === 'string') {
+                  srcUrl = s.src;
+                }
+                return {
+                  id: s.id,
+                  src: srcUrl,
+                  x: s.x,
+                  y: s.y,
+                  width: s.width,
+                  rotation: s.rotation || 0,
+                  month: s.month
+                };
+              });
+            }
+
+            updateCustomMemorialList();
+            updateMemorialDayDropdown();
+            autoFitZoom();
+            renderApp();
+
+            const dot = document.getElementById('saveStatusDot');
+            const text = document.getElementById('saveStatusText');
+            if (dot) dot.style.background = '#10b981';
+            if (text) text.textContent = '已還原進度';
+
+            if (!isSilent) {
+              showToast('📂 已成功還原上次編輯存檔！');
+            }
+            return true;
+          } catch (err) {
+            console.error('Load error:', err);
+            if (!isSilent) showToast('⚠️ 載入失敗：' + err.message);
+            return false;
+          }
+        }
+      };
+
+      // Debounce Auto-Save Function
+      let autoSaveTimer = null;
+      function triggerAutoSave() {
+        const dot = document.getElementById('saveStatusDot');
+        const text = document.getElementById('saveStatusText');
+        if (dot) dot.style.background = '#f59e0b';
+        if (text) text.textContent = '變更中...';
+
+        clearTimeout(autoSaveTimer);
+        autoSaveTimer = setTimeout(() => {
+          ProjectStorage.saveProject(true);
+        }, 1200);
+      }
+
+      // Wire up Manual Save and Backup File buttons
+      document.getElementById('manualSaveBtn').addEventListener('click', () => {
+        ProjectStorage.saveProject(false);
+      });
+
+      document.getElementById('backupFileInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async (evt) => {
+          try {
+            const data = JSON.parse(evt.target.result);
+            if (data && data.months) {
+              const db = await ProjectStorage.openDb();
+              const tx = db.transaction(ProjectStorage.STORE_NAME, 'readwrite');
+              tx.objectStore(ProjectStorage.STORE_NAME).put(data, 'current_state');
+              await ProjectStorage.loadProject(false);
+              showToast('🎉 成功從備份檔案載入月曆！');
+            } else {
+              showToast('⚠️ 備份檔案格式不正確！');
+            }
+          } catch (err) {
+            showToast('⚠️ 解析備份檔案失敗：' + err.message);
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      // Automatically trigger save on key state modifications
+      ['input', 'change'].forEach(evt => {
+        window.addEventListener(evt, (e) => {
+          if (e.target.closest('.app-sidebar') || e.target.closest('.preview-toolbar')) {
+            triggerAutoSave();
+          }
+        });
+      });
+
       // Initial system bootstrap
       updateCustomMemorialList();
       updateMemorialDayDropdown();
       autoFitZoom();
       renderApp();
+
+      // Automatically restore previous edit progress on startup if present
+      setTimeout(() => {
+        ProjectStorage.loadProject(true);
+      }, 200);
     })();
   </script>
 </body>
