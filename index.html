@@ -991,6 +991,13 @@
       background: #e2e8f0;
       box-shadow: 0 2px 4px rgba(0,0,0,0.04);
       border: 1px solid rgba(0,0,0,0.03);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .collage-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      border-color: var(--primary);
     }
     .collage-img {
       width: 100%;
@@ -2548,7 +2555,7 @@
           if (i === heroIdx) continue;
           const m = state.months[i];
           filmstripItemsHtml += `
-            <div class="collage-item">
+            <div class="collage-item" data-month-index="${i}" title="點擊設為封面主視覺">
               <div class="collage-img" style="background-image: url('${m.photo}'); background-size: cover; background-position: ${m.objectPositionX}% ${m.objectPositionY}%; width: 100%; height: 100%; transform: scale(${(m.photoZoom || 100) / 100}); transform-origin: ${m.objectPositionX}% ${m.objectPositionY}%;"></div>
               <span class="collage-month-badge" style="font-size: 8px; padding: 1px 4px; bottom: 2px; left: 2px;">${enShortMonths[i]}</span>
             </div>
@@ -4385,6 +4392,21 @@
       });
 
       DOM.stage.addEventListener('mousedown', (e) => {
+        // 點擊封面下方的月份照片縮圖，直接切換封面主視覺
+        const collageItem = e.target.closest('.collage-item');
+        if (collageItem && collageItem.hasAttribute('data-month-index')) {
+          e.preventDefault();
+          const targetIndex = parseInt(collageItem.getAttribute('data-month-index'), 10);
+          if (!isNaN(targetIndex) && targetIndex >= 0 && targetIndex < TOTAL_MONTH_PAGES) {
+            state.cover.heroMonthIndex = targetIndex;
+            DOM.coverHeroMonthSelect.value = targetIndex;
+            renderApp();
+            showToast(`✨ 已將 ${targetIndex + 1} 月設為封面主視覺！`);
+            triggerAutoSave();
+            return;
+          }
+        }
+
         const photoSection = e.target.closest('.sheet-photo-section');
         if (photoSection && state.viewMode === 'single' && state.currentPageIndex > 0) {
           if (!e.target.closest('.sticker-container')) {
