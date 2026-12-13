@@ -2171,6 +2171,25 @@
 
             <!-- Custom Color Picker -->
             <div id="customColorPanel" style="display: none; margin-top: 10px; padding: 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius-md); font-size: 13px;">
+              <!-- Quick circular color swatches (項目 11) -->
+              <div style="margin-bottom: 12px; border-bottom: 1px dashed var(--border); padding-bottom: 10px;">
+                <label class="form-label" style="font-size: 11px; color: var(--ink-muted); margin-bottom: 6px;">快速風格推薦色票 (單手點擊直接套用)：</label>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px;" id="quickSwatchesContainer">
+                  <button class="btn btn-outline" data-swatch-primary="#2563eb" data-swatch-bg="#ffffff" title="經典科技藍" style="width: 28px; height: 28px; border-radius: 50%; padding: 0; background: conic-gradient(#2563eb 50%, #ffffff 50%); border: 1px solid var(--border); cursor: pointer; display: inline-block;"></button>
+                  <button class="btn btn-outline" data-swatch-primary="#e76f51" data-swatch-bg="#fdfbf7" title="暖煦亮橘" style="width: 28px; height: 28px; border-radius: 50%; padding: 0; background: conic-gradient(#e76f51 50%, #fdfbf7 50%); border: 1px solid var(--border); cursor: pointer; display: inline-block;"></button>
+                  <button class="btn btn-outline" data-swatch-primary="#2d6a4f" data-swatch-bg="#f7faf8" title="森林 Sage 綠" style="width: 28px; height: 28px; border-radius: 50%; padding: 0; background: conic-gradient(#2d6a4f 50%, #f7faf8 50%); border: 1px solid var(--border); cursor: pointer; display: inline-block;"></button>
+                  <button class="btn btn-outline" data-swatch-primary="#be185d" data-swatch-bg="#fff9fa" title="丹楓染粉紅" style="width: 28px; height: 28px; border-radius: 50%; padding: 0; background: conic-gradient(#be185d 50%, #fff9fa 50%); border: 1px solid var(--border); cursor: pointer; display: inline-block;"></button>
+                  <button class="btn btn-outline" data-swatch-primary="#0B486B" data-swatch-bg="#f4f8fa" title="沈穩 Navy 藍" style="width: 28px; height: 28px; border-radius: 50%; padding: 0; background: conic-gradient(#0B486B 50%, #f4f8fa 50%); border: 1px solid var(--border); cursor: pointer; display: inline-block;"></button>
+                  <button class="btn btn-outline" data-swatch-primary="#663399" data-swatch-bg="#faf5ff" title="應援經典紫" style="width: 28px; height: 28px; border-radius: 50%; padding: 0; background: conic-gradient(#663399 50%, #faf5ff 50%); border: 1px solid var(--border); cursor: pointer; display: inline-block;"></button>
+                  <button class="btn btn-outline" data-swatch-primary="#ec4899" data-swatch-bg="#ffffff" title="玫瑰少女粉" style="width: 28px; height: 28px; border-radius: 50%; padding: 0; background: conic-gradient(#ec4899 50%, #ffffff 50%); border: 1px solid var(--border); cursor: pointer; display: inline-block;"></button>
+                  <button class="btn btn-outline" data-swatch-primary="#f59e0b" data-swatch-bg="#fffbeb" title="蜂蜜澄黃" style="width: 28px; height: 28px; border-radius: 50%; padding: 0; background: conic-gradient(#f59e0b 50%, #fffbeb 50%); border: 1px solid var(--border); cursor: pointer; display: inline-block;"></button>
+                  <button class="btn btn-outline" data-swatch-primary="#10b981" data-swatch-bg="#f0fdf4" title="翡翠嫩綠" style="width: 28px; height: 28px; border-radius: 50%; padding: 0; background: conic-gradient(#10b981 50%, #f0fdf4 50%); border: 1px solid var(--border); cursor: pointer; display: inline-block;"></button>
+                  <button class="btn btn-outline" data-swatch-primary="#14b8a6" data-swatch-bg="#f0fdfa" title="薄荷湖水綠" style="width: 28px; height: 28px; border-radius: 50%; padding: 0; background: conic-gradient(#14b8a6 50%, #f0fdfa 50%); border: 1px solid var(--border); cursor: pointer; display: inline-block;"></button>
+                  <button class="btn btn-outline" data-swatch-primary="#6366f1" data-swatch-bg="#f5f3ff" title="星空深邃靛" style="width: 28px; height: 28px; border-radius: 50%; padding: 0; background: conic-gradient(#6366f1 50%, #f5f3ff 50%); border: 1px solid var(--border); cursor: pointer; display: inline-block;"></button>
+                  <button class="btn btn-outline" data-swatch-primary="#708090" data-swatch-bg="#f4f4f4" title="莫蘭迪煙灰" style="width: 28px; height: 28px; border-radius: 50%; padding: 0; background: conic-gradient(#708090 50%, #f4f4f4 50%); border: 1px solid var(--border); cursor: pointer; display: inline-block;"></button>
+                </div>
+              </div>
+
               <div style="display: flex; gap: 12px; align-items: center;">
                 <div style="flex: 1;">
                   <label class="form-label" style="font-size: 11px; margin-bottom: 4px;" for="customPrimaryColor">月曆主色</label>
@@ -3843,8 +3862,25 @@
       }
 
       /* =====================================================================
-         Sticker Manipulation Handlers
+         Sticker Gesture Engine (Refactored: Solutions A, B, C, D)
          ===================================================================== */
+      let activeGestureStickerId = null;
+      let isPinched = false;
+
+      // Temporary drag and transform states
+      let startX = 0, startY = 0;
+      let startLeft = 0, startTop = 0;
+      let startWidth = 80;
+      let startRotation = 0;
+
+      // Two-finger touch distance and angle
+      let startDist = 0;
+      let startAngle = 0;
+
+      // Last tap timestamp for double-tap detection (Solution D)
+      let lastTapTime = 0;
+
+      // Mouse drag states
       let isDraggingSticker = false;
       let dragStickerId = null;
       let dragStartRect = null;
@@ -3857,6 +3893,20 @@
       let isRotatingSticker = false;
       let rotateStickerId = null;
       let stickerCenterPoint = null;
+
+      // Helper function to calculate distance between two touch points (Solution B)
+      function getTouchDistance(t1, t2) {
+        const dx = t1.clientX - t2.clientX;
+        const dy = t1.clientY - t2.clientY;
+        return Math.sqrt(dx * dx + dy * dy);
+      }
+
+      // Helper function to calculate angle between two touch points (Solution C)
+      function getTouchAngle(t1, t2) {
+        const dx = t2.clientX - t1.clientX;
+        const dy = t2.clientY - t1.clientY;
+        return Math.atan2(dy, dx) * (180 / Math.PI);
+      }
 
       function handleStickerRotateMouseMove(e) {
         if (isRotatingSticker && rotateStickerId !== null && stickerCenterPoint) {
@@ -4105,6 +4155,24 @@
       });
       document.getElementById('customBgColor').addEventListener('input', () => {
         if (state.theme === 'custom') renderApp();
+      });
+
+      // Quick Swatches Click Interaction (項目 11)
+      document.querySelectorAll('[data-swatch-primary]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          const primary = btn.getAttribute('data-swatch-primary');
+          const bg = btn.getAttribute('data-swatch-bg');
+          
+          const inputPrimary = document.getElementById('customPrimaryColor');
+          const inputBg = document.getElementById('customBgColor');
+          if (inputPrimary) inputPrimary.value = primary;
+          if (inputBg) inputBg.value = bg;
+
+          renderApp();
+          triggerAutoSave();
+          showToast(`🎨 已成功套用推薦色票配色！`);
+        });
       });
 
       document.getElementById('weekStartSunBtn').addEventListener('click', () => {
@@ -4968,23 +5036,63 @@
         const photoSection = e.target.closest('.sheet-photo-section');
         const stickerContainer = e.target.closest('.sticker-container');
 
-        // 手機端點選自訂貼圖互動處理 (除錯優化點 1: 新增與選取貼圖)
-        if (stickerContainer && e.touches.length === 1) {
+        // Solutions A, B, C, D Multi-touch Sticker engine
+        if (stickerContainer) {
           const id = parseFloat(stickerContainer.getAttribute('data-sticker-id'));
+          const sticker = state.stickers.find(s => s.id === id);
+          if (!sticker) return;
+
           state.selectedStickerId = id;
-          isTouchDraggingSticker = true;
-          touchDragStickerId = id;
-          
+          activeGestureStickerId = id;
+
+          // Double tap to Reset / Delete (Solution D)
+          const now = Date.now();
+          if (now - lastTapTime < 300) {
+            e.preventDefault();
+            e.stopPropagation();
+            sticker.x = 50;
+            sticker.y = 50;
+            sticker.width = 80;
+            sticker.rotation = 0;
+            renderApp();
+            showToast('✨ 貼圖已還原至預設位置與大小！');
+            triggerAutoSave();
+            lastTapTime = 0;
+            return;
+          }
+          lastTapTime = now;
+
           const sheet = stickerContainer.closest('.cal-sheet');
           touchStickerStartRect = sheet.getBoundingClientRect();
-          
+
+          if (e.touches.length === 1) {
+            // Solution A: Single finger drag
+            isTouchDraggingSticker = true;
+            touchDragStickerId = id;
+            isPinched = false;
+
+            const touch = e.touches[0];
+            startX = touch.clientX;
+            startY = touch.clientY;
+            startLeft = sticker.x;
+            startTop = sticker.y;
+          } else if (e.touches.length === 2) {
+            // Solutions B & C: Two-finger Pinch & Rotate
+            isTouchDraggingSticker = false;
+            isPinched = true;
+
+            startDist = getTouchDistance(e.touches[0], e.touches[1]);
+            startAngle = getTouchAngle(e.touches[0], e.touches[1]);
+            startWidth = sticker.width;
+            startRotation = sticker.rotation || 0;
+          }
+
           renderApp();
-          
           const activeEl = document.querySelector(`.sticker-container[data-sticker-id="${id}"]`);
           if (activeEl) {
             activeEl.focus();
           }
-          return; // 優先處理貼圖點選
+          return;
         }
 
         if (photoSection && state.viewMode === 'single' && state.currentPageIndex > 0 && e.touches.length === 1) {
@@ -5070,19 +5178,26 @@
         }
       }, { passive: true });
 
-      // 手機端 TouchMove 事件處理 (除錯優化點 2: 手指滑動拖曳貼圖)
+      // Touch Move Handler
       DOM.stage.addEventListener('touchmove', (e) => {
-        if (isTouchDraggingSticker && touchDragStickerId !== null && touchStickerStartRect) {
-          const touch = e.touches[0];
-          let xPercent = Math.max(0, Math.min(100, ((touch.clientX - touchStickerStartRect.left) / touchStickerStartRect.width) * 100));
-          let yPercent = Math.max(0, Math.min(100, ((touch.clientY - touchStickerStartRect.top) / touchStickerStartRect.height) * 100));
+        if (activeGestureStickerId !== null) {
+          const sticker = state.stickers.find(s => s.id === activeGestureStickerId);
+          if (!sticker) return;
 
-          const sticker = state.stickers.find(s => s.id === touchDragStickerId);
-          if (sticker) {
-            sticker.x = Math.round(xPercent);
-            sticker.y = Math.round(yPercent);
-            
-            const el = document.querySelector(`.sticker-container[data-sticker-id="${touchDragStickerId}"]`);
+          if (isTouchDraggingSticker && e.touches.length === 1 && touchStickerStartRect) {
+            // Solution A: Single finger dragging with safety boundaries
+            const touch = e.touches[0];
+            const dx = touch.clientX - startX;
+            const dy = touch.clientY - startY;
+
+            let pctX = startLeft + (dx / touchStickerStartRect.width) * 100;
+            let pctY = startTop + (dy / touchStickerStartRect.height) * 100;
+
+            // Clamping boundaries to prevent dragging completely off-canvas (Solution A Boundary Clamping)
+            sticker.x = Math.round(Math.max(-10, Math.min(110, pctX)));
+            sticker.y = Math.round(Math.max(-10, Math.min(110, pctY)));
+
+            const el = document.querySelector(`.sticker-container[data-sticker-id="${activeGestureStickerId}"]`);
             if (el) {
               el.style.left = sticker.x + '%';
               el.style.top = sticker.y + '%';
@@ -5091,16 +5206,43 @@
             DOM.stickerXValue.textContent = sticker.x + '%';
             DOM.stickerYSlider.value = sticker.y;
             DOM.stickerYValue.textContent = sticker.y + '%';
+          } else if (isPinched && e.touches.length === 2) {
+            // Solution B: Two-finger Pinch Scaling
+            const currentDist = getTouchDistance(e.touches[0], e.touches[1]);
+            const scale = currentDist / startDist;
+            let newWidth = Math.round(startWidth * scale);
+            sticker.width = Math.max(30, Math.min(250, newWidth));
+
+            // Solution C: Two-finger rotation
+            const currentAngle = getTouchAngle(e.touches[0], e.touches[1]);
+            let angleDiff = currentAngle - startAngle;
+            let newRotation = Math.round((startRotation + angleDiff) % 360);
+            if (newRotation > 180) newRotation -= 360;
+            if (newRotation < -180) newRotation += 360;
+            sticker.rotation = newRotation;
+
+            const el = document.querySelector(`.sticker-container[data-sticker-id="${activeGestureStickerId}"]`);
+            if (el) {
+              el.style.width = sticker.width + 'px';
+              el.style.transform = `translate(-50%, -50%) rotate(${sticker.rotation}deg)`;
+            }
+
+            DOM.stickerSizeSlider.value = sticker.width;
+            DOM.stickerSizeValue.textContent = sticker.width + 'px';
+            DOM.stickerRotateSlider.value = sticker.rotation;
+            DOM.stickerRotateValue.textContent = sticker.rotation + '°';
           }
         }
       }, { passive: true });
 
       DOM.stage.addEventListener('touchend', (e) => {
         // 結束手機貼圖拖曳狀態
-        if (isTouchDraggingSticker) {
+        if (activeGestureStickerId !== null) {
+          activeGestureStickerId = null;
           isTouchDraggingSticker = false;
           touchDragStickerId = null;
           touchStickerStartRect = null;
+          isPinched = false;
           renderApp();
           triggerAutoSave();
           return;
