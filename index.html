@@ -1768,6 +1768,7 @@
               <div style="font-size: 11px; font-weight: 700; color: var(--primary); margin-bottom: 6px; display: flex; justify-content: space-between; gap: 4px;">
                 <span>🎯 調整選定貼圖</span>
                 <div style="display: flex; gap: 4px;">
+                  <button class="btn btn-sm btn-outline" id="resetStickerBtn" style="padding: 1px 6px; font-size: 10px;">回復</button>
                   <button class="btn btn-sm btn-outline" id="duplicateStickerBtn" style="padding: 1px 6px; font-size: 10px;">複製</button>
                   <button class="btn btn-sm btn-outline" id="deleteStickerBtn" style="padding: 1px 6px; font-size: 10px; color: var(--theme-holiday);">刪除</button>
                 </div>
@@ -4161,14 +4162,20 @@
         let loadedCount = 0;
         files.forEach((file, index) => {
           resizeImage(file, 400, (resizedBase64) => {
+            const initX = 50 + (index * 4);
+            const initY = 50 + (index * 4);
             const newSticker = {
               id: Math.floor(Date.now() + index + Math.random() * 10000),
               src: resizedBase64,
-              x: 50 + (index * 4),
-              y: 50 + (index * 4),
+              x: initX,
+              y: initY,
               width: 80,
               rotation: 0,
-              month: state.currentPageIndex
+              month: state.currentPageIndex,
+              initialX: initX,
+              initialY: initY,
+              initialWidth: 80,
+              initialRotation: 0
             };
             state.stickers.push(newSticker);
             state.selectedStickerId = newSticker.id;
@@ -4233,6 +4240,25 @@
           }
         }
       });
+
+      const resetStickerBtn = document.getElementById('resetStickerBtn');
+      if (resetStickerBtn) {
+        resetStickerBtn.addEventListener('click', () => {
+          if (state.selectedStickerId !== null) {
+            const s = state.stickers.find(st => st.id === state.selectedStickerId);
+            if (s) {
+              s.x = s.initialX !== undefined ? s.initialX : 50;
+              s.y = s.initialY !== undefined ? s.initialY : 50;
+              s.width = s.initialWidth !== undefined ? s.initialWidth : 80;
+              s.rotation = s.initialRotation !== undefined ? s.initialRotation : 0;
+
+              renderApp();
+              showToast('已回復至貼圖初始位置與大小！');
+              triggerAutoSave();
+            }
+          }
+        });
+      }
 
       document.getElementById('deleteStickerBtn').addEventListener('click', () => {
         if (state.selectedStickerId !== null) {
