@@ -612,8 +612,55 @@
       justify-content: center;
       cursor: grab;
     }
-    .sheet-photo-section:active {
-      cursor: grabbing;
+    .sheet-photo-section:active,
+    .sheet-photo-section.is-panning {
+      cursor: grabbing !important;
+    }
+    .sheet-photo-section.boundary-hit {
+      box-shadow: inset 0 0 0 2px rgba(239, 68, 68, 0.45);
+      transition: box-shadow 0.15s ease;
+    }
+
+    /* Crosshair Alignment Guides on Dragging */
+    .photo-crosshair-guide {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      z-index: 8;
+    }
+    .sheet-photo-section.is-panning .photo-crosshair-guide {
+      opacity: 1;
+    }
+    .crosshair-line-h {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.6);
+      box-shadow: 0 0.5px 2px rgba(0, 0, 0, 0.5);
+    }
+    .crosshair-line-v {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: rgba(255, 255, 255, 0.6);
+      box-shadow: 0 0.5px 2px rgba(0, 0, 0, 0.5);
+    }
+    .crosshair-center-dot {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: white;
+      box-shadow: 0 0 3px rgba(0,0,0,0.8);
     }
     .sheet-photo-bg {
       position: absolute;
@@ -636,6 +683,18 @@
     }
     .sheet-photo-section:hover .photo-action-overlay {
       opacity: 1;
+    }
+    .sheet-photo-section.drag-over {
+      outline: 3px dashed var(--primary) !important;
+      outline-offset: -6px !important;
+    }
+    .sheet-photo-section.drag-over .photo-action-overlay {
+      opacity: 1 !important;
+      background: rgba(37, 99, 235, 0.25) !important;
+    }
+    .sheet-photo-section.drag-over .photo-action-badge {
+      background: var(--primary) !important;
+      transform: scale(1.08);
     }
     .photo-action-badge {
       background: rgba(15, 23, 42, 0.85);
@@ -1602,8 +1661,8 @@
             <span>選擇編輯頁面</span>
           </label>
           <div class="month-pills-grid" id="monthPillsSelect">
-            <button class="month-pill cover-pill" data-month-target="cover">★ 封面 (12個月圖片精選合集)</button>
-            <button class="month-pill active" data-month-target="1">1 月</button>
+            <button class="month-pill cover-pill active" data-month-target="cover">★ 封面 (12個月圖片精選合集)</button>
+            <button class="month-pill" data-month-target="1">1 月</button>
             <button class="month-pill" data-month-target="2">2 月</button>
             <button class="month-pill" data-month-target="3">3 月</button>
             <button class="month-pill" data-month-target="4">4 月</button>
@@ -2448,7 +2507,7 @@
         weekStart: 'sun',
         viewMode: 'single',
         zoomFactor: 1.0,
-        currentPageIndex: 1, // 0 = Cover, 1~12 = Months 1~12
+        currentPageIndex: 0, // 0 = Cover, 1~12 = Months 1~12
         layout: 'classic', // 'classic', 'split', 'full'
         cover: {
           title: '2027 MEMORIES',
@@ -2731,6 +2790,19 @@
           <div class="cal-sheet month-sheet ${state.hasBleed ? 'has-bleed' : ''}" id="${isPure ? 'pure-sheet-month-' + monthNum : 'sheet-month-' + monthNum}" data-layout="${state.layout}" data-binding="${state.size}">
             <div class="sheet-photo-section">
               <div class="sheet-photo-bg" style="background-image: url('${data.photo}'); background-position: ${data.objectPositionX}% ${data.objectPositionY}%; transform: scale(${(data.photoZoom || 100) / 100}); transform-origin: ${data.objectPositionX}% ${data.objectPositionY}%;"></div>
+              ${!isPure ? `
+              <div class="photo-crosshair-guide">
+                <div class="crosshair-line-h"></div>
+                <div class="crosshair-line-v"></div>
+                <div class="crosshair-center-dot"></div>
+              </div>
+              <div class="photo-action-overlay">
+                <div class="photo-action-badge">
+                  <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                  <span>拖曳照片至此更換</span>
+                </div>
+              </div>
+              ` : ''}
             </div>
 
             <div class="sheet-cal-section">
@@ -3668,6 +3740,9 @@
           
           if (Math.abs(deltaX) > 4 || Math.abs(deltaY) > 4) {
             photoDragMoved = true;
+            if (!activePhotoSection.classList.contains('is-panning')) {
+              activePhotoSection.classList.add('is-panning');
+            }
           }
 
           if (!ticking) {
@@ -3681,8 +3756,22 @@
               const pctX = (deltaX / rect.width) * 100;
               const pctY = (deltaY / rect.height) * 100;
 
-              let newX = Math.max(0, Math.min(100, Math.round(photoStartOffsetX - pctX)));
-              let newY = Math.max(0, Math.min(100, Math.round(photoStartOffsetY - pctY)));
+              let rawX = Math.round(photoStartOffsetX - pctX);
+              let rawY = Math.round(photoStartOffsetY - pctY);
+
+              let hitBoundary = false;
+              if (rawX <= 0 || rawX >= 100 || rawY <= 0 || rawY >= 100) {
+                hitBoundary = true;
+              }
+
+              if (hitBoundary) {
+                activePhotoSection.classList.add('boundary-hit');
+              } else {
+                activePhotoSection.classList.remove('boundary-hit');
+              }
+
+              let newX = Math.max(0, Math.min(100, rawX));
+              let newY = Math.max(0, Math.min(100, rawY));
 
               const monthData = state.months[state.currentPageIndex - 1];
               monthData.objectPositionX = newX;
@@ -4584,6 +4673,58 @@
         });
       }
 
+      // Drag & Drop to upload photo onto preview canvas (項目 6)
+      DOM.stage.addEventListener('dragenter', (e) => {
+        const photoSection = e.target.closest('.sheet-photo-section');
+        if (photoSection && state.currentPageIndex > 0) {
+          e.preventDefault();
+          photoSection.classList.add('drag-over');
+        }
+      });
+
+      DOM.stage.addEventListener('dragover', (e) => {
+        const photoSection = e.target.closest('.sheet-photo-section');
+        if (photoSection && state.currentPageIndex > 0) {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'copy';
+          photoSection.classList.add('drag-over');
+        }
+      });
+
+      DOM.stage.addEventListener('dragleave', (e) => {
+        const photoSection = e.target.closest('.sheet-photo-section');
+        if (photoSection && !photoSection.contains(e.relatedTarget)) {
+          photoSection.classList.remove('drag-over');
+        }
+      });
+
+      DOM.stage.addEventListener('drop', (e) => {
+        const photoSection = e.target.closest('.sheet-photo-section');
+        if (photoSection && state.currentPageIndex > 0) {
+          e.preventDefault();
+          photoSection.classList.remove('drag-over');
+
+          const files = e.dataTransfer.files;
+          if (files && files.length > 0) {
+            const file = files[0];
+            if (file.type.startsWith('image/')) {
+              const idx = state.currentPageIndex - 1;
+              const maxDim = isMobileDevice() ? 1800 : 2400;
+              resizeImage(file, maxDim, (resizedBase64) => {
+                state.months[idx].photo = resizedBase64;
+                autoDetectFace(resizedBase64, idx, false, () => {
+                  triggerAutoSave();
+                  showToast(`🎉 成功拖曳更換 ${state.currentPageIndex} 月主相片！`);
+                  trackAppEvent('drag_drop_single_photo', { month: state.currentPageIndex });
+                });
+              });
+            } else {
+              showToast('⚠️ 請拖曳圖片檔案（PNG、JPG 或 WebP）！');
+            }
+          }
+        }
+      });
+
       DOM.stage.addEventListener('mousedown', (e) => {
         // 點擊日期格子直接喚醒設定紀念日對話框
         const dayCell = e.target.closest('[data-action="click-day"]');
@@ -5229,7 +5370,7 @@
           state.fontFamily = "'Noto Sans TC', sans-serif";
           state.theme = 'minimal';
           state.weekStart = 'sun';
-          state.currentPageIndex = 1;
+          state.currentPageIndex = 0;
           state.layout = 'classic';
           state.cover = {
             title: '2027 MEMORIES',
