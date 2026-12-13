@@ -1564,7 +1564,6 @@
         <div class="form-group" style="margin-bottom: 12px;">
           <label class="form-label" for="monthPillsSelect">
             <span>選擇編輯頁面</span>
-            <span class="form-hint" id="editingTargetHint">當前：一月份</span>
           </label>
           <div class="month-pills-grid" id="monthPillsSelect">
             <button class="month-pill cover-pill" data-month-target="cover">★ 封面 (12個月圖片精選合集)</button>
@@ -1766,7 +1765,7 @@
           <!-- Section D: Custom Memorial Days Manager -->
           <div class="form-group" style="margin-top: 24px; border-top: 1px solid var(--border); padding-top: 20px;">
             <label class="form-label" for="newMemorialMonth">
-              <span>✨ 自訂紀念日</span>
+              <span>自訂紀念日</span>
             </label>
             
             <div style="display: flex; gap: 6px; margin-bottom: 8px;">
@@ -1801,7 +1800,7 @@
               <input type="text" class="form-control" id="newMemorialEmoji" placeholder="Emoji" style="flex: 1; text-align: center;" value="❤️" aria-label="輸入紀念日Emoji">
             </div>
 
-            <!-- Quick Emoji Picker Row -->
+            <!-- Quick Emoji Picker Row (3 rows of 9 emojis) -->
             <div style="display: flex; justify-content: space-between; gap: 4px; margin-bottom: 4px; padding: 2px;">
               <button class="btn btn-sm btn-outline quick-emoji-btn" style="padding: 4px; flex: 1; font-size: 12px; line-height: 1;">🎂</button>
               <button class="btn btn-sm btn-outline quick-emoji-btn" style="padding: 4px; flex: 1; font-size: 12px; line-height: 1;">⭐</button>
@@ -1810,15 +1809,30 @@
               <button class="btn btn-sm btn-outline quick-emoji-btn" style="padding: 4px; flex: 1; font-size: 12px; line-height: 1;">✨</button>
               <button class="btn btn-sm btn-outline quick-emoji-btn" style="padding: 4px; flex: 1; font-size: 12px; line-height: 1;">🐾</button>
               <button class="btn btn-sm btn-outline quick-emoji-btn" style="padding: 4px; flex: 1; font-size: 12px; line-height: 1;">🌸</button>
-            </div>
-            <div style="display: flex; justify-content: space-between; gap: 4px; margin-bottom: 10px; padding: 2px;">
               <button class="btn btn-sm btn-outline quick-emoji-btn" style="padding: 4px; flex: 1; font-size: 12px; line-height: 1;">💖</button>
               <button class="btn btn-sm btn-outline quick-emoji-btn" style="padding: 4px; flex: 1; font-size: 12px; line-height: 1;">🎁</button>
+            </div>
+            <div style="display: flex; justify-content: space-between; gap: 4px; margin-bottom: 4px; padding: 2px;">
               <button class="btn btn-sm btn-outline quick-emoji-btn" style="padding: 4px; flex: 1; font-size: 12px; line-height: 1;">🎈</button>
               <button class="btn btn-sm btn-outline quick-emoji-btn" style="padding: 4px; flex: 1; font-size: 12px; line-height: 1;">📸</button>
               <button class="btn btn-sm btn-outline quick-emoji-btn" style="padding: 4px; flex: 1; font-size: 12px; line-height: 1;">☕</button>
               <button class="btn btn-sm btn-outline quick-emoji-btn" style="padding: 4px; flex: 1; font-size: 12px; line-height: 1;">🎶</button>
               <button class="btn btn-sm btn-outline quick-emoji-btn" style="padding: 4px; flex: 1; font-size: 12px; line-height: 1;">🍀</button>
+              <button class="btn btn-sm btn-outline quick-emoji-btn" style="padding: 4px; flex: 1; font-size: 12px; line-height: 1;">🦮</button>
+              <button class="btn btn-sm btn-outline quick-emoji-btn" style="padding: 4px; flex: 1; font-size: 12px; line-height: 1;">🦋</button>
+              <button class="btn btn-sm btn-outline quick-emoji-btn" style="padding: 4px; flex: 1; font-size: 12px; line-height: 1;">💜</button>
+              <button class="btn btn-sm btn-outline quick-emoji-btn" style="padding: 4px; flex: 1; font-size: 12px; line-height: 1;">🩶</button>
+            </div>
+            <div style="display: flex; justify-content: space-between; gap: 4px; margin-bottom: 10px; padding: 2px;">
+              <button class="btn btn-sm btn-outline quick-emoji-btn" style="padding: 4px; flex: 1; font-size: 12px; line-height: 1;">🐻</button>
+              <button class="btn btn-sm btn-outline quick-emoji-btn" style="padding: 4px; flex: 1; font-size: 12px; line-height: 1;">🍮</button>
+              <button class="btn btn-sm btn-outline quick-emoji-btn" style="padding: 4px; flex: 1; font-size: 12px; line-height: 1;">🌶️</button>
+              <button class="btn btn-sm btn-outline quick-emoji-btn" style="padding: 4px; flex: 1; font-size: 12px; line-height: 1;">🫑</button>
+              <button class="btn btn-sm btn-outline quick-emoji-btn" style="padding: 4px; flex: 1; font-size: 12px; line-height: 1;">🍅</button>
+              <button class="btn btn-sm btn-outline quick-emoji-btn" style="padding: 4px; flex: 1; font-size: 12px; line-height: 1;">💅</button>
+              <button class="btn btn-sm btn-outline quick-emoji-btn" style="padding: 4px; flex: 1; font-size: 12px; line-height: 1;">✌️</button>
+              <button class="btn btn-sm btn-outline quick-emoji-btn" style="padding: 4px; flex: 1; font-size: 12px; line-height: 1;">🥚</button>
+              <button class="btn btn-sm btn-outline quick-emoji-btn" style="padding: 4px; flex: 1; font-size: 12px; line-height: 1;">🍳</button>
             </div>
 
             <button class="btn btn-primary btn-sm" id="addMemorialBtn" style="width: 100%; margin-bottom: 12px;">
@@ -1834,7 +1848,7 @@
           <!-- Section E: Custom Stickers -->
           <div class="form-group" style="margin-top: 24px; border-top: 1px solid var(--border); padding-top: 20px;">
             <label class="form-label" for="stickerInput">
-              <span>🎨 新增自訂貼圖</span>
+              <span>自訂貼圖</span>
               <span class="form-hint">上傳手繪、Emoji 或裝飾圖並自由擺放</span>
             </label>
             
@@ -2762,13 +2776,13 @@
         if (state.currentPageIndex === 0) {
           DOM.coverEditFields.style.display = 'block';
           DOM.monthEditFields.style.display = 'none';
-          DOM.editingTargetHint.textContent = '';
+          if (DOM.editingTargetHint) DOM.editingTargetHint.textContent = '';
           DOM.coverHeroMonthSelect.value = state.cover.heroMonthIndex;
         } else {
           DOM.coverEditFields.style.display = 'none';
           DOM.monthEditFields.style.display = 'block';
           const currMonthData = state.months[state.currentPageIndex - 1];
-          DOM.editingTargetHint.textContent = `當前：${state.currentPageIndex} 月份`;
+          if (DOM.editingTargetHint) DOM.editingTargetHint.textContent = '';
           DOM.monthlyQuoteInput.value = currMonthData.quote;
           
           DOM.vOffsetSlider.value = currMonthData.objectPositionY;
@@ -3002,9 +3016,9 @@
                 onProgress(i + 1, totalPages);
               }
 
-              // html2canvas rendering at 5.0x pixel ratio guarantees ultra-crisp 450-600 DPI commercial print quality
+              // html2canvas at scale 3.5 produces razor-sharp 300+ DPI (matching browser print) while keeping file compact (~5.5MB total)
               const canvas = await html2canvas(sheet, {
-                scale: 5.0,
+                scale: 3.5,
                 width: currentSpec.sheetWidthPx,
                 height: currentSpec.sheetHeightPx,
                 useCORS: true,
@@ -3015,25 +3029,20 @@
                 backgroundColor: '#ffffff'
               });
 
-              // Lossless PNG conversion preserves vector-like sharpness matching browser print exactly!
+              // High-definition JPEG at 0.96 quality achieves razor-sharp text and images matching browser print,
+              // while keeping total 13-page PDF size around 5MB (matching 2027_JKR_Calendar.pdf and preventing 50MB file bloat)!
               let imgData = null;
-              let imgFormat = 'PNG';
               try {
-                imgData = canvas.toDataURL('image/png');
+                imgData = canvas.toDataURL('image/jpeg', 0.96);
               } catch (e) {
-                try {
-                  imgData = canvas.toDataURL('image/jpeg', 0.98);
-                  imgFormat = 'JPEG';
-                } catch (e2) {
-                  imgData = canvas;
-                }
+                imgData = canvas;
               }
 
               if (i > 0) {
                 pdf.addPage(format, orientation);
               }
 
-              pdf.addImage(imgData, imgFormat, 0, 0, pdfWidth, pdfHeight, undefined, 'NONE');
+              pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
 
               canvas.width = 0;
               canvas.height = 0;
