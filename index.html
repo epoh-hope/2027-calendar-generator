@@ -2881,10 +2881,11 @@
               <img src="${s.src}" style="width: 100%; display: block; pointer-events: none;">
               ${!isPure ? '<div class="sticker-border-guide"></div>' : ''}
               ${isSelected ? `
-                <div class="sticker-delete-handle" style="position: absolute; left: -6px; top: -6px; width: 14px; height: 14px; background: #ef4444; color: white; border: 1.5px solid white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: bold; cursor: pointer; z-index: 115;" title="刪除此貼圖">×</div>
-                <div class="sticker-resize-handle" style="position: absolute; right: -6px; bottom: -6px; width: 12px; height: 12px; background: #2563eb; border: 2px solid white; border-radius: 50%; cursor: se-resize; z-index: 110;"></div>
-                <div class="sticker-rotate-handle" style="position: absolute; left: 50%; top: -20px; transform: translateX(-50%); width: 12px; height: 12px; background: #e76f51; border: 2px solid white; border-radius: 50%; cursor: grab; z-index: 110;" title="拖曳以旋轉貼圖">
-                  <div style="position: absolute; left: 50%; top: 10px; width: 1.5px; height: 10px; background: #2563eb; transform: translateX(-50%);"></div>
+                <div class="sticker-delete-handle" style="position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; background: #ef4444; color: white; border: 2px solid white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: bold; cursor: pointer; z-index: 115; box-shadow: var(--shadow-md);" title="刪除此貼圖">×</div>
+                <div class="sticker-resize-handle" style="position: absolute; right: -14px; bottom: -14px; width: 28px; height: 28px; background: #2563eb; border: 2px solid white; border-radius: 50%; cursor: se-resize; z-index: 110; box-shadow: var(--shadow-md); display: flex; align-items: center; justify-content: center; color: white; font-size: 12px; font-weight: bold;">⤡</div>
+                <div class="sticker-rotate-handle" style="position: absolute; left: 50%; top: -32px; transform: translateX(-50%); width: 28px; height: 28px; background: #e76f51; border: 2px solid white; border-radius: 50%; cursor: grab; z-index: 110; box-shadow: var(--shadow-md); display: flex; align-items: center; justify-content: center; color: white; font-size: 12px; font-weight: bold;" title="拖曳以旋轉貼圖">
+                  ⟳
+                  <div style="position: absolute; left: 50%; top: 26px; width: 1.5px; height: 8px; background: #e76f51; transform: translateX(-50%);"></div>
                 </div>
               ` : ''}
             </div>
