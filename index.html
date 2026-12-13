@@ -2950,24 +2950,29 @@
           };
           const currentSpec = printSpecs[state.size] || printSpecs.portrait;
 
-          // Create an offscreen isolated container that has the exact size class (e.g. size-portrait / size-landscape)
+          // Position export container in the active viewport (behind loading overlay z-index 200)
+          // Placing it in the active viewport ensures Chrome/Safari GPU compositor decodes full-res images and applies subpixel font antialiasing!
           const exportContainer = document.createElement('div');
           exportContainer.id = 'pureExportHost';
           exportContainer.className = `size-${state.size}`;
           exportContainer.style.cssText = `
             position: fixed;
             top: 0;
-            left: -9999px;
-            width: ${currentSpec.sheetWidthPx + 60}px;
+            left: 0;
+            width: ${currentSpec.sheetWidthPx + 40}px;
             height: auto;
             background: #ffffff;
-            z-index: -999;
+            z-index: 150;
             opacity: 1;
             pointer-events: none;
             box-sizing: border-box;
             display: flex;
             flex-direction: column;
             align-items: center;
+            text-rendering: optimizeLegibility;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            image-rendering: high-quality;
           `;
           
           exportContainer.setAttribute('data-theme', state.theme);
