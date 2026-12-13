@@ -1523,7 +1523,7 @@
                   月份主圖片設定 
                   <span id="currentSizeBadge" style="font-weight: 700; color: var(--primary); font-size: 11px; margin-left: 6px;">直式 (110×150mm)</span>
                 </span>
-                <button class="btn btn-sm btn-outline" id="resetCurrentPhotoBtn">重設預設圖</button>
+                <button class="btn btn-sm btn-outline" id="resetCurrentPhotoBtn">回復</button>
               </div>
               <input type="file" id="singlePhotoInput" accept="image/*" style="display: none;">
             </div>
@@ -2280,7 +2280,10 @@
           quote: DEFAULT_QUOTES[i],
           objectPositionX: 50,
           objectPositionY: 50,
-          photoZoom: 100
+          photoZoom: 100,
+          initialPositionX: 50,
+          initialPositionY: 50,
+          initialZoom: 100
         });
       }
 
@@ -3917,12 +3920,18 @@
 
                 state.months[monthIndex].objectPositionX = pctX;
                 state.months[monthIndex].objectPositionY = pctY;
+                state.months[monthIndex].photoZoom = 100;
+                state.months[monthIndex].initialPositionX = pctX;
+                state.months[monthIndex].initialPositionY = pctY;
+                state.months[monthIndex].initialZoom = 100;
 
                 if (state.currentPageIndex === monthIndex + 1) {
                   DOM.vOffsetSlider.value = pctY;
                   DOM.vOffsetValue.textContent = pctY + '%';
                   DOM.hOffsetSlider.value = pctX;
                   DOM.hOffsetValue.textContent = pctX + '%';
+                  DOM.photoZoomSlider.value = 100;
+                  DOM.photoZoomValue.textContent = '100%';
                 }
 
                 if (!isSilent) renderApp();
@@ -3933,12 +3942,18 @@
 
                 state.months[monthIndex].objectPositionX = fallbackX;
                 state.months[monthIndex].objectPositionY = fallbackY;
+                state.months[monthIndex].photoZoom = 100;
+                state.months[monthIndex].initialPositionX = fallbackX;
+                state.months[monthIndex].initialPositionY = fallbackY;
+                state.months[monthIndex].initialZoom = 100;
                 
                 if (state.currentPageIndex === monthIndex + 1) {
                   DOM.vOffsetSlider.value = fallbackY;
                   DOM.vOffsetValue.textContent = fallbackY + '%';
                   DOM.hOffsetSlider.value = fallbackX;
                   DOM.hOffsetValue.textContent = fallbackX + '%';
+                  DOM.photoZoomSlider.value = 100;
+                  DOM.photoZoomValue.textContent = '100%';
                 }
                 
                 renderApp();
@@ -3949,8 +3964,14 @@
             tracker.track(imageData.data, detectWidth, detectHeight);
           } catch (err) {
             const isVertical = img.height > img.width;
-            state.months[monthIndex].objectPositionX = 50;
-            state.months[monthIndex].objectPositionY = isVertical ? 15 : 50;
+            const fallbackX = 50;
+            const fallbackY = isVertical ? 15 : 50;
+            state.months[monthIndex].objectPositionX = fallbackX;
+            state.months[monthIndex].objectPositionY = fallbackY;
+            state.months[monthIndex].photoZoom = 100;
+            state.months[monthIndex].initialPositionX = fallbackX;
+            state.months[monthIndex].initialPositionY = fallbackY;
+            state.months[monthIndex].initialZoom = 100;
             if (!isSilent) renderApp();
             if (callback) callback();
           }
@@ -4016,12 +4037,18 @@
       document.getElementById('resetCurrentPhotoBtn').addEventListener('click', () => {
         if (state.currentPageIndex > 0) {
           const idx = state.currentPageIndex - 1;
-          state.months[idx].photo = PRESET_PHOTOS[idx];
-          state.months[idx].objectPositionX = 50;
-          state.months[idx].objectPositionY = 50;
-          state.months[idx].photoZoom = 100;
+          const monthData = state.months[idx];
+          const targetX = monthData.initialPositionX !== undefined ? monthData.initialPositionX : 50;
+          const targetY = monthData.initialPositionY !== undefined ? monthData.initialPositionY : 50;
+          const targetZoom = monthData.initialZoom !== undefined ? monthData.initialZoom : 100;
+
+          monthData.objectPositionX = targetX;
+          monthData.objectPositionY = targetY;
+          monthData.photoZoom = targetZoom;
+
           renderApp();
           triggerAutoSave();
+          showToast('已回復至圖片初始對焦狀態');
         }
       });
 
