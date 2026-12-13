@@ -16,6 +16,26 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tracking.js/1.1.3/tracking-min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tracking.js/1.1.3/data/face-min.js"></script>
 
+  <!-- Google Analytics (gtag.js) -->
+  <script async src="about:invalid#zPythonSafez"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-CXQSZE9ZE0');
+
+    // 封裝自訂事件追蹤
+    function trackAppEvent(eventName, params = {}) {
+      if (typeof gtag === 'function') {
+        try {
+          gtag('event', eventName, params);
+        } catch (e) {
+          console.warn('GA Event Error:', e);
+        }
+      }
+    }
+  </script>
+
   <style>
     :root {
       --primary: #2563eb;
@@ -1440,7 +1460,7 @@
       }
     }
   </style>
-</head>
+<style data-link-removed-style>a[data-link-removed],a[href*="zPythonSafez"]:not([onclick]){pointer-events:none!important;cursor:default!important;opacity:.6}</style></head>
 <body data-theme="minimal">
 
   <!-- Top Bar -->
@@ -4023,6 +4043,7 @@
             state.months[idx].photo = resizedBase64;
             autoDetectFace(resizedBase64, idx, false, () => {
               triggerAutoSave();
+              trackAppEvent('upload_single_photo', { month: state.currentPageIndex });
             });
           });
         }
@@ -4043,6 +4064,7 @@
           renderApp();
           triggerAutoSave();
           showToast('已回復至圖片初始對焦狀態');
+          trackAppEvent('reset_photo_position', { month: state.currentPageIndex });
         }
       });
 
@@ -4063,6 +4085,7 @@
                 renderApp();
                 showToast(`🎉 成功批次匯入 ${files.length} 張高畫質照片！`);
                 triggerAutoSave();
+                trackAppEvent('upload_batch_photos', { count: files.length });
               }
             });
           });
