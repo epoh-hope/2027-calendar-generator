@@ -786,16 +786,17 @@
       justify-content: flex-start;
       border-radius: 4px;
       position: relative;
-      padding: 4px 2px 2px;
+      padding: 2px 2px 2px;
       box-sizing: border-box;
       overflow: hidden;
+      gap: 1px;
     }
     .cal-day-num {
       font-size: 12px;
       font-weight: 500;
       line-height: 1.1;
       display: block;
-      margin-bottom: auto;
+      margin-bottom: 0;
     }
     .size-landscape .cal-day-num {
       font-size: 13.5px;
@@ -3198,7 +3199,9 @@
             ctx.font = `700 ${mm2px(3.4)}px ${state.fontFamily}, sans-serif`;
             ctx.fillStyle = isHolidayDay ? theme.holiday : theme.text;
             ctx.textAlign = 'center';
-            ctx.fillText(String(cell.day), centerX, cellY + rowH * 0.45);
+            // Vector PDF: 日期數字與紀念日/節假日靠上對齊
+            const dateNumY = cellY + mm2px(3.6);
+            ctx.fillText(String(cell.day), centerX, dateNumY);
 
             // Holiday or Memorial Tag
             if (cell.holiday) {
@@ -3217,7 +3220,7 @@
               while (ctx.measureText(label).width > maxTagW && label.length > 1) {
                 label = label.slice(0, -1);
               }
-              ctx.fillText(label, centerX, cellY + rowH * 0.82);
+              ctx.fillText(label, centerX, dateNumY + mm2px(2.6));
               ctx.globalAlpha = 1.0;
             }
           });
