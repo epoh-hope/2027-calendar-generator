@@ -1541,6 +1541,18 @@
       </div>
     </div>
     <div class="header-actions">
+      <!-- Auto Save Status Indicator (Top Right) -->
+      <div id="saveStatusIndicator" style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-muted); padding: 5px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: var(--radius-md);" title="系統在背景自動儲存所有操作與照片">
+        <span id="saveStatusDot" style="width: 8px; height: 8px; border-radius: 50%; background: #10b981; display: inline-block;"></span>
+        <span id="saveStatusText">已自動存檔</span>
+      </div>
+
+      <!-- Reset Project Button (with 3-second countdown confirmation) -->
+      <button class="btn btn-outline btn-sm" id="resetProjectBtn" style="color: #dc2626; border-color: rgba(220, 38, 38, 0.25);" title="重設所有自訂相片、文字與紀念日設定">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+        <span>重新開始</span>
+      </button>
+
       <!-- Batch Photo Upload Quick Button -->
       <label for="batchUploadInput" class="btn btn-outline btn-sm" title="批次上傳圖片自動依序填入 1~12 月" style="cursor: pointer;">
         <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
@@ -2178,6 +2190,28 @@
     </div>
   </div>
 
+  <!-- Reset Project Confirmation Modal (with 3-second countdown lock) -->
+  <div class="modal-backdrop" id="resetModal">
+    <div class="modal-card">
+      <div class="modal-title" style="color: #dc2626;">
+        <svg width="22" height="22" fill="none" stroke="#dc2626" stroke-width="2" viewBox="0 0 24 24"><path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+        <span>確定要重新開始嗎？</span>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 13.5px; line-height: 1.6; color: var(--ink);">
+          此動作將會<strong>清除您所有的自訂圖片、貼圖、紀念日與自訂文字</strong>，並將月曆恢復至最初的預設狀態。<br><br>
+          為防止誤觸，請稍候倒數完成以解鎖確認按鈕：
+        </p>
+      </div>
+      <div class="modal-actions" style="margin-top: 20px;">
+        <button class="btn btn-outline" id="cancelResetBtn">取消</button>
+        <button class="btn" id="confirmResetBtn" disabled style="background: #dc2626; color: white; opacity: 0.5; cursor: not-allowed; min-width: 200px;">
+          放棄所有變動，重新開始 (3s)
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- High-Fidelity CSS-Animated PDF Loading Spinner Overlay (display:none by default!) -->
   <div class="modal-backdrop" id="loadingSpinnerOverlay" style="z-index: 200; background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(5px);">
     <div style="background: white; padding: 32px; border-radius: var(--radius-lg); text-align: center; max-width: 340px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; align-items: center; gap: 16px;">
@@ -2208,7 +2242,7 @@
          ===================================================================== */
       const TOTAL_MONTH_PAGES = 12;
       const EXPORT_SCALE_FACTOR = 5.0; // Increased from 3.0 to 5.0 for pristine, ultra-sharp 450-600 DPI commercial print quality!
-      const MOBILE_MAX_IMAGE_SIDE = 2400;
+      const MOBILE_MAX_IMAGE_SIDE = 1200;
       const DEFAULT_COVER_HERO_MONTH_INDEX = 4; // May (index 4)
 
       const MONTH_NAMES_EN = [
@@ -4222,11 +4256,349 @@
         renderApp();
       });
 
+      /* =====================================================================
+         Background Auto-Save Engine (IndexedDB + LocalStorage)
+         ===================================================================== */
+      const ProjectStorage = {
+        DB_NAME: 'JKR_Calendar_DB',
+        STORE_NAME: 'project_data',
+        DB_VERSION: 1,
+
+        async openDb() {
+          return new Promise((resolve, reject) => {
+            if (!window.indexedDB) {
+              reject(new Error('IndexedDB not supported'));
+              return;
+            }
+            const req = indexedDB.open(this.DB_NAME, this.DB_VERSION);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(this.STORE_NAME)) {
+                db.createObjectStore(this.STORE_NAME);
+              }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error);
+          });
+        },
+
+        async saveProject(isSilent = true) {
+          const dot = document.getElementById('saveStatusDot');
+          const text = document.getElementById('saveStatusText');
+          if (dot) dot.style.background = '#f59e0b';
+          if (text) text.textContent = '儲存中...';
+
+          try {
+            const db = await this.openDb();
+            // Convert any blob: URLs into real Blob objects for permanent storage
+            const monthsToSave = await Promise.all(state.months.map(async (m) => {
+              let photoData = m.photo;
+              if (typeof m.photo === 'string' && m.photo.startsWith('blob:')) {
+                try {
+                  const resp = await fetch(m.photo);
+                  photoData = await resp.blob();
+                } catch (e) {
+                  photoData = m.photo;
+                }
+              }
+              return {
+                month: m.month,
+                photo: photoData,
+                quote: m.quote,
+                subtitle: m.subtitle,
+                objectPositionX: m.objectPositionX,
+                objectPositionY: m.objectPositionY,
+                photoZoom: m.photoZoom
+              };
+            }));
+
+            const stickersToSave = await Promise.all(state.stickers.map(async (s) => {
+              let srcData = s.src;
+              if (typeof s.src === 'string' && s.src.startsWith('blob:')) {
+                try {
+                  const resp = await fetch(s.src);
+                  srcData = await resp.blob();
+                } catch (e) {
+                  srcData = s.src;
+                }
+              }
+              return {
+                id: s.id,
+                src: srcData,
+                x: s.x,
+                y: s.y,
+                width: s.width,
+                rotation: s.rotation,
+                month: s.month
+              };
+            }));
+
+            const projectData = {
+              savedAt: new Date().toISOString(),
+              version: 1,
+              year: state.year,
+              hasBleed: state.hasBleed,
+              size: state.size,
+              fontFamily: state.fontFamily,
+              theme: state.theme,
+              weekStart: state.weekStart,
+              layout: state.layout,
+              cover: { ...state.cover },
+              months: monthsToSave,
+              customMemorials: [...state.customMemorials],
+              stickers: stickersToSave
+            };
+
+            await new Promise((resolve, reject) => {
+              const tx = db.transaction(this.STORE_NAME, 'readwrite');
+              const store = tx.objectStore(this.STORE_NAME);
+              const putReq = store.put(projectData, 'current_state');
+              putReq.onsuccess = () => resolve();
+              putReq.onerror = () => reject(putReq.error);
+            });
+
+            try {
+              localStorage.setItem('JKR_HAS_AUTOSAVE', 'true');
+              localStorage.setItem('JKR_LAST_SAVE_TIME', projectData.savedAt);
+            } catch (e) {}
+
+            if (dot) dot.style.background = '#10b981';
+            if (text) text.textContent = '已自動存檔';
+
+            if (!isSilent) {
+              showToast('💾 專案進度已儲存！');
+            }
+            return true;
+          } catch (err) {
+            console.error('Save error:', err);
+            if (dot) dot.style.background = '#ef4444';
+            if (text) text.textContent = '存檔失敗';
+            return false;
+          }
+        },
+
+        async loadProject(isSilent = true) {
+          try {
+            const db = await this.openDb();
+            const projectData = await new Promise((resolve, reject) => {
+              const tx = db.transaction(this.STORE_NAME, 'readonly');
+              const store = tx.objectStore(this.STORE_NAME);
+              const getReq = store.get('current_state');
+              getReq.onsuccess = () => resolve(getReq.result);
+              getReq.onerror = () => reject(getReq.error);
+            });
+
+            if (!projectData) return false;
+
+            state.year = projectData.year || 2027;
+            state.hasBleed = !!projectData.hasBleed;
+            state.size = projectData.size || 'portrait';
+            state.fontFamily = projectData.fontFamily || "'Noto Sans TC', sans-serif";
+            state.theme = projectData.theme || 'minimal';
+            state.weekStart = projectData.weekStart || 'sun';
+            state.layout = projectData.layout || 'classic';
+            if (projectData.cover) state.cover = { ...projectData.cover };
+            if (Array.isArray(projectData.customMemorials)) state.customMemorials = [...projectData.customMemorials];
+
+            state.months.forEach(m => releaseObjectUrl(m.photo));
+            state.stickers.forEach(s => releaseObjectUrl(s.src));
+
+            if (Array.isArray(projectData.months)) {
+              state.months = projectData.months.map((m, idx) => {
+                let photoUrl = PRESET_PHOTOS[idx];
+                if (m.photo instanceof Blob) {
+                  photoUrl = URL.createObjectURL(m.photo);
+                } else if (typeof m.photo === 'string') {
+                  photoUrl = m.photo;
+                }
+                return {
+                  month: m.month || (idx + 1),
+                  photo: photoUrl,
+                  quote: m.quote !== undefined ? m.quote : (DEFAULT_QUOTES[idx] || ''),
+                  subtitle: m.subtitle || (DEFAULT_SUBTITLES[idx] || ''),
+                  objectPositionX: m.objectPositionX !== undefined ? m.objectPositionX : 50,
+                  objectPositionY: m.objectPositionY !== undefined ? m.objectPositionY : 50,
+                  photoZoom: m.photoZoom || 100
+                };
+              });
+            }
+
+            if (Array.isArray(projectData.stickers)) {
+              state.stickers = projectData.stickers.map((s) => {
+                let srcUrl = '';
+                if (s.src instanceof Blob) {
+                  srcUrl = URL.createObjectURL(s.src);
+                } else if (typeof s.src === 'string') {
+                  srcUrl = s.src;
+                }
+                return {
+                  id: s.id,
+                  src: srcUrl,
+                  x: s.x,
+                  y: s.y,
+                  width: s.width,
+                  rotation: s.rotation || 0,
+                  month: s.month
+                };
+              });
+            }
+
+            updateCustomMemorialList();
+            updateMemorialDayDropdown();
+            autoFitZoom();
+            renderApp();
+
+            const dot = document.getElementById('saveStatusDot');
+            const text = document.getElementById('saveStatusText');
+            if (dot) dot.style.background = '#10b981';
+            if (text) text.textContent = '已還原進度';
+
+            if (!isSilent) {
+              showToast('📂 已成功還原上次編輯存檔！');
+            }
+            return true;
+          } catch (err) {
+            console.error('Load error:', err);
+            return false;
+          }
+        }
+      };
+
+      // Debounce Auto-Save Function
+      let autoSaveTimer = null;
+      function triggerAutoSave() {
+        const dot = document.getElementById('saveStatusDot');
+        const text = document.getElementById('saveStatusText');
+        if (dot) dot.style.background = '#f59e0b';
+        if (text) text.textContent = '變更中...';
+
+        clearTimeout(autoSaveTimer);
+        autoSaveTimer = setTimeout(() => {
+          ProjectStorage.saveProject(true);
+        }, 1200);
+      }
+
+      // Reset Project with 3-second Countdown Confirmation Guard
+      const resetModal = document.getElementById('resetModal');
+      const resetProjectBtn = document.getElementById('resetProjectBtn');
+      const cancelResetBtn = document.getElementById('cancelResetBtn');
+      const confirmResetBtn = document.getElementById('confirmResetBtn');
+      let resetCountdownTimer = null;
+
+      if (resetProjectBtn) {
+        resetProjectBtn.addEventListener('click', () => {
+          resetModal.classList.add('open');
+          let seconds = 3;
+          confirmResetBtn.disabled = true;
+          confirmResetBtn.style.opacity = '0.5';
+          confirmResetBtn.style.cursor = 'not-allowed';
+          confirmResetBtn.textContent = `放棄所有變動，重新開始 (${seconds}s)`;
+
+          clearInterval(resetCountdownTimer);
+          resetCountdownTimer = setInterval(() => {
+            seconds--;
+            if (seconds > 0) {
+              confirmResetBtn.textContent = `放棄所有變動，重新開始 (${seconds}s)`;
+            } else {
+              clearInterval(resetCountdownTimer);
+              confirmResetBtn.disabled = false;
+              confirmResetBtn.style.opacity = '1';
+              confirmResetBtn.style.cursor = 'pointer';
+              confirmResetBtn.textContent = '放棄所有變動，重新開始';
+            }
+          }, 1000);
+        });
+      }
+
+      if (cancelResetBtn) {
+        cancelResetBtn.addEventListener('click', () => {
+          clearInterval(resetCountdownTimer);
+          resetModal.classList.remove('open');
+        });
+      }
+
+      if (confirmResetBtn) {
+        confirmResetBtn.addEventListener('click', async () => {
+          clearInterval(resetCountdownTimer);
+          resetModal.classList.remove('open');
+
+          // Release all current blob URLs
+          state.months.forEach(m => releaseObjectUrl(m.photo));
+          state.stickers.forEach(s => releaseObjectUrl(s.src));
+
+          // Reset state to original defaults
+          state.year = 2027;
+          state.hasBleed = false;
+          state.size = 'portrait';
+          state.fontFamily = "'Noto Sans TC', sans-serif";
+          state.theme = 'minimal';
+          state.weekStart = 'sun';
+          state.currentPageIndex = 1;
+          state.layout = 'classic';
+          state.cover = {
+            title: '2027 MEMORIES',
+            subtitle: 'Jao Kwam Rak',
+            footer: 'DESIGNED WITH HEART · 2027 CALENDAR COLLECTION',
+            heroMonthIndex: DEFAULT_COVER_HERO_MONTH_INDEX
+          };
+          state.customMemorials = [];
+          state.stickers = [];
+          state.selectedStickerId = null;
+
+          for (let i = 0; i < TOTAL_MONTH_PAGES; i++) {
+            state.months[i] = {
+              month: i + 1,
+              photo: PRESET_PHOTOS[i],
+              quote: DEFAULT_QUOTES[i],
+              subtitle: DEFAULT_SUBTITLES[i],
+              objectPositionX: 50,
+              objectPositionY: 50,
+              photoZoom: 100
+            };
+          }
+
+          // Clear IndexedDB project storage
+          try {
+            const db = await ProjectStorage.openDb();
+            const tx = db.transaction(ProjectStorage.STORE_NAME, 'readwrite');
+            tx.objectStore(ProjectStorage.STORE_NAME).clear();
+            localStorage.removeItem('JKR_HAS_AUTOSAVE');
+            localStorage.removeItem('JKR_LAST_SAVE_TIME');
+          } catch (e) {}
+
+          updateCustomMemorialList();
+          updateMemorialDayDropdown();
+          autoFitZoom();
+          renderApp();
+
+          const dot = document.getElementById('saveStatusDot');
+          const text = document.getElementById('saveStatusText');
+          if (dot) dot.style.background = '#10b981';
+          if (text) text.textContent = '已重設';
+
+          showToast('🔄 已清除所有自訂變動，重新開始！');
+        });
+      }
+
+      // Automatically trigger background auto-save on user interactions
+      ['input', 'change'].forEach(evt => {
+        window.addEventListener(evt, (e) => {
+          if (e.target.closest('.app-sidebar') || e.target.closest('.preview-toolbar')) {
+            triggerAutoSave();
+          }
+        });
+      });
+
       // Initial system bootstrap
       updateCustomMemorialList();
       updateMemorialDayDropdown();
       autoFitZoom();
       renderApp();
+
+      // Automatically restore previous edit progress on startup if present
+      setTimeout(() => {
+        ProjectStorage.loadProject(true);
+      }, 200);
     })();
   </script>
 </body>
