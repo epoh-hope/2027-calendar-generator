@@ -1072,14 +1072,14 @@
     .cal-sheet[data-layout="split"] .sheet-cal-section {
       width: 50% !important;
       height: 100% !important;
-      padding: 16px 18px 14px !important;
+      padding: 14px 10px 10px !important;
       display: flex !important;
       flex-direction: column !important;
       justify-content: flex-start !important;
     }
     .size-portrait .cal-sheet[data-layout="split"] .sheet-cal-section,
     .size-postcard .cal-sheet[data-layout="split"] .sheet-cal-section {
-      padding: 10px 12px 8px !important;
+      padding: 10px 8px 8px !important;
     }
     .cal-sheet[data-layout="split"] .calendar-grid-wrapper {
       flex: 1 1 0 !important;
@@ -1092,30 +1092,55 @@
     .cal-sheet[data-layout="split"] .calendar-days-matrix {
       flex: 1 1 0 !important;
       min-height: 0 !important;
+      gap: 1px !important;
+    }
+    .cal-sheet[data-layout="split"] .cal-day-cell {
+      padding: 1px 0 !important;
+      overflow: visible !important;
+    }
+    .cal-sheet[data-layout="split"] .cal-day-num {
+      font-size: 11px !important;
+      line-height: 1 !important;
+    }
+    .size-portrait .cal-sheet[data-layout="split"] .cal-day-num,
+    .size-postcard .cal-sheet[data-layout="split"] .cal-day-num {
+      font-size: 9.5px !important;
     }
     .cal-sheet[data-layout="split"] .month-quote-box {
-      margin: 10px auto 8px !important;
+      margin: 6px auto 6px !important;
       border-left: none !important;
       border-top: 1.5px solid var(--theme-border);
       border-bottom: 1.5px solid var(--theme-border);
       border-radius: 0 !important;
       background: transparent !important;
       text-align: center !important;
-      max-width: 92% !important;
-      padding: 6px 8px !important;
+      max-width: 96% !important;
+      padding: 4px 6px !important;
       align-self: center !important;
       flex-shrink: 0 !important;
     }
     .cal-sheet[data-layout="split"] .month-quote-text {
       text-align: center !important;
       display: block !important;
+      font-size: 8.5px !important;
+      -webkit-line-clamp: 2 !important;
     }
     .cal-sheet[data-layout="split"] .holiday-tag,
     .cal-sheet[data-layout="split"] .memorial-tag {
       font-size: 7.5px !important;
-      transform: scale(0.9);
-      transform-origin: center top;
+      line-height: 1.05 !important;
+      white-space: normal !important;
+      word-break: break-all !important;
+      overflow: visible !important;
+      text-overflow: clip !important;
       max-width: 100% !important;
+      width: 100% !important;
+      display: -webkit-box !important;
+      -webkit-line-clamp: 2 !important;
+      -webkit-box-orient: vertical !important;
+      transform: none !important;
+      margin-top: 1px !important;
+      text-align: center !important;
     }
     
     /* Layout Full (C) */
