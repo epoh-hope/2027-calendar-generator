@@ -3454,13 +3454,16 @@
             const cellX = contentX + col * colW;
             const cellY = curY + row * rowH;
             const centerX = cellX + colW / 2;
+            
+            // Vector PDF: 統一日期數字垂直對齊的地平基準線，避免前後月份日期產生偏差
+            const dateNumY = cellY + mm2px(3.6);
 
             if (!cell.currentMonth) {
               ctx.font = `500 ${mm2px(2.8)}px ${state.fontFamily}, sans-serif`;
               ctx.fillStyle = theme.text;
               ctx.globalAlpha = 0.22;
               ctx.textAlign = 'center';
-              ctx.fillText(String(cell.day), centerX, cellY + rowH * 0.45);
+              ctx.fillText(String(cell.day), centerX, dateNumY);
               ctx.globalAlpha = 1.0;
               return;
             }
@@ -3469,8 +3472,6 @@
             ctx.font = `700 ${mm2px(3.4)}px ${state.fontFamily}, sans-serif`;
             ctx.fillStyle = isHolidayDay ? theme.holiday : theme.text;
             ctx.textAlign = 'center';
-            // Vector PDF: 日期數字與紀念日/節假日靠上對齊
-            const dateNumY = cellY + mm2px(3.6);
             ctx.fillText(String(cell.day), centerX, dateNumY);
 
             // Holiday or Memorial Tag
