@@ -1570,6 +1570,7 @@
     }
 
     /* Mobile Responsive Layout */
+        /* Mobile Responsive Layout & Nested Media Query Consolidation */
     @media screen and (max-width: 768px) {
       .app-workspace {
         display: flex !important;
@@ -1610,19 +1611,21 @@
         overflow: visible !important;
         background: var(--surface) !important;
       }
-    }
-    @media screen and (max-width: 480px) {
-      .app-header {
-        padding: 8px 12px !important;
-        flex-wrap: wrap;
-        gap: 8px;
-      }
-      .brand-titles h1 {
-        font-size: 16px !important;
-      }
-      .btn {
-        padding: 6px 12px !important;
-        font-size: 12.5px !important;
+
+      /* Nested Mobile-first Overrides for Extra-Small Screens (max-width: 480px) */
+      @media (max-width: 480px) {
+        .app-header {
+          padding: 8px 12px !important;
+          flex-wrap: wrap;
+          gap: 8px;
+        }
+        .brand-titles h1 {
+          font-size: 16px !important;
+        }
+        .btn {
+          padding: 6px 12px !important;
+          font-size: 12.5px !important;
+        }
       }
     }
   </style>
