@@ -5407,10 +5407,7 @@
               putReq.onerror = () => reject(putReq.error);
             });
 
-            try {
-              localStorage.setItem('JKR_HAS_AUTOSAVE', 'true');
-              localStorage.setItem('JKR_LAST_SAVE_TIME', projectData.savedAt);
-            } catch (e) {}
+            // 狀態已寫入單一資料源 IndexedDB，不再寫入 LocalStorage，避免雙軌儲存與狀態同步冗餘
 
             if (dot) dot.style.background = '#10b981';
             if (text) text.textContent = '已自動存檔';
