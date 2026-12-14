@@ -3706,7 +3706,7 @@
       };
 
       /* =====================================================================
-         Throttled Mouse / Touch Photo Panning
+         Throttled Mouse / Touch Photo Panning (Unified PointerEvents)
          ===================================================================== */
       let isDraggingPhoto = false;
       let photoDragStartX = 0;
@@ -3717,7 +3717,7 @@
       let activePhotoSection = null;
       let ticking = false;
 
-      function handlePhotoMouseMove(e) {
+      function handlePhotoPointerMove(e) {
         if (isDraggingPhoto && activePhotoSection) {
           const deltaX = e.clientX - photoDragStartX;
           const deltaY = e.clientY - photoDragStartY;
@@ -3743,11 +3743,7 @@
               let rawX = Math.round(photoStartOffsetX - pctX);
               let rawY = Math.round(photoStartOffsetY - pctY);
 
-              let hitBoundary = false;
-              if (rawX <= 0 || rawX >= 100 || rawY <= 0 || rawY >= 100) {
-                hitBoundary = true;
-              }
-
+              let hitBoundary = rawX <= 0 || rawX >= 100 || rawY <= 0 || rawY >= 100;
               if (hitBoundary) {
                 activePhotoSection.classList.add('boundary-hit');
               } else {
@@ -3778,11 +3774,11 @@
         }
       }
 
-      function handlePhotoMouseUp() {
+      function handlePhotoPointerUp() {
         if (isDraggingPhoto) {
           isDraggingPhoto = false;
-          document.removeEventListener('mousemove', handlePhotoMouseMove);
-          document.removeEventListener('mouseup', handlePhotoMouseUp);
+          document.removeEventListener('pointermove', handlePhotoPointerMove);
+          document.removeEventListener('pointerup', handlePhotoPointerUp);
 
           if (photoDragMoved) {
             renderApp();
@@ -3792,7 +3788,7 @@
       }
 
       /* =====================================================================
-         Sticker Gesture Engine (Refactored: Solutions A, B, C, D)
+         Sticker Gesture Engine (Unified PointerEvents)
          ===================================================================== */
       let activeGestureStickerId = null;
       let isPinched = false;
@@ -3807,10 +3803,10 @@
       let startDist = 0;
       let startAngle = 0;
 
-      // Last tap timestamp for double-tap detection (Solution D)
+      // Last tap timestamp for double-tap detection
       let lastTapTime = 0;
 
-      // Mouse drag states
+      // Drag states
       let isDraggingSticker = false;
       let dragStickerId = null;
       let dragStartRect = null;
@@ -3824,21 +3820,19 @@
       let rotateStickerId = null;
       let stickerCenterPoint = null;
 
-      // Helper function to calculate distance between two touch points (Solution B)
       function getTouchDistance(t1, t2) {
         const dx = t1.clientX - t2.clientX;
         const dy = t1.clientY - t2.clientY;
         return Math.sqrt(dx * dx + dy * dy);
       }
 
-      // Helper function to calculate angle between two touch points (Solution C)
       function getTouchAngle(t1, t2) {
         const dx = t2.clientX - t1.clientX;
         const dy = t2.clientY - t1.clientY;
         return Math.atan2(dy, dx) * (180 / Math.PI);
       }
 
-      function handleStickerRotateMouseMove(e) {
+      function handleStickerRotatePointerMove(e) {
         if (isRotatingSticker && rotateStickerId !== null && stickerCenterPoint) {
           const dx = e.clientX - stickerCenterPoint.x;
           const dy = e.clientY - stickerCenterPoint.y;
@@ -3856,16 +3850,16 @@
         }
       }
 
-      function handleStickerRotateMouseUp() {
+      function handleStickerRotatePointerUp() {
         isRotatingSticker = false;
         rotateStickerId = null;
         stickerCenterPoint = null;
-        document.removeEventListener('mousemove', handleStickerRotateMouseMove);
-        document.removeEventListener('mouseup', handleStickerRotateMouseUp);
+        document.removeEventListener('pointermove', handleStickerRotatePointerMove);
+        document.removeEventListener('pointerup', handleStickerRotatePointerUp);
         renderApp();
       }
 
-      function handleStickerResizeMouseMove(e) {
+      function handleStickerResizePointerMove(e) {
         if (isResizingSticker && resizeStickerId !== null) {
           const dx = e.clientX - initialMouseX;
           let newWidth = Math.max(30, Math.min(250, initialStickerWidth + dx));
@@ -3881,15 +3875,15 @@
         }
       }
 
-      function handleStickerResizeMouseUp() {
+      function handleStickerResizePointerUp() {
         isResizingSticker = false;
         resizeStickerId = null;
-        document.removeEventListener('mousemove', handleStickerResizeMouseMove);
-        document.removeEventListener('mouseup', handleStickerResizeMouseUp);
+        document.removeEventListener('pointermove', handleStickerResizePointerMove);
+        document.removeEventListener('pointerup', handleStickerResizePointerUp);
         renderApp();
       }
 
-      function handleStickerMouseMove(e) {
+      function handleStickerPointerMove(e) {
         if (isDraggingSticker && dragStickerId !== null && dragStartRect) {
           let xPercent = Math.max(0, Math.min(100, ((e.clientX - dragStartRect.left) / dragStartRect.width) * 100));
           let yPercent = Math.max(0, Math.min(100, ((e.clientY - dragStartRect.top) / dragStartRect.height) * 100));
@@ -3912,13 +3906,13 @@
         }
       }
 
-      function handleStickerMouseUp() {
+      function handleStickerPointerUp() {
         if (isDraggingSticker) {
           isDraggingSticker = false;
           dragStickerId = null;
           dragStartRect = null;
-          document.removeEventListener('mousemove', handleStickerMouseMove);
-          document.removeEventListener('mouseup', handleStickerMouseUp);
+          document.removeEventListener('pointermove', handleStickerPointerMove);
+          document.removeEventListener('pointerup', handleStickerPointerUp);
           renderApp();
         }
       }
@@ -4801,7 +4795,7 @@
         }
       });
 
-      DOM.stage.addEventListener('mousedown', (e) => {
+            DOM.stage.addEventListener('pointerdown', (e) => {
         // 點擊日期格子直接喚醒設定紀念日對話框
         const dayCell = e.target.closest('[data-action="click-day"]');
         if (dayCell && !e.target.closest('.sticker-container')) {
@@ -4871,8 +4865,8 @@
             photoStartOffsetX = monthData.objectPositionX;
             photoStartOffsetY = monthData.objectPositionY;
 
-            document.addEventListener('mousemove', handlePhotoMouseMove);
-            document.addEventListener('mouseup', handlePhotoMouseUp);
+            document.addEventListener('pointermove', handlePhotoPointerMove);
+            document.addEventListener('pointerup', handlePhotoPointerUp);
             return;
           }
         }
@@ -4913,8 +4907,8 @@
           };
 
           updateControlsState();
-          document.addEventListener('mousemove', handleStickerRotateMouseMove);
-          document.addEventListener('mouseup', handleStickerRotateMouseUp);
+          document.addEventListener('pointermove', handleStickerRotatePointerMove);
+          document.addEventListener('pointerup', handleStickerRotatePointerUp);
           return;
         }
 
@@ -4934,8 +4928,8 @@
           }
 
           updateControlsState();
-          document.addEventListener('mousemove', handleStickerResizeMouseMove);
-          document.addEventListener('mouseup', handleStickerResizeMouseUp);
+          document.addEventListener('pointermove', handleStickerResizePointerMove);
+          document.addEventListener('pointerup', handleStickerResizePointerUp);
           return;
         }
 
@@ -4957,8 +4951,8 @@
             activeEl.focus();
           }
 
-          document.addEventListener('mousemove', handleStickerMouseMove);
-          document.addEventListener('mouseup', handleStickerMouseUp);
+          document.addEventListener('pointermove', handleStickerPointerMove);
+          document.addEventListener('pointerup', handleStickerPointerUp);
         } else {
           if (e.target.closest('.cal-sheet') && !e.target.closest('[data-action="click-day"]') && !e.target.closest('.collage-item')) {
             if (state.selectedStickerId !== null) {
@@ -5222,6 +5216,8 @@
         touchStartX = 0;
         touchStartY = 0;
       }, { passive: true });
+
+      
 
       function updateCustomMemorialList() {
         if (state.customMemorials.length === 0) {
