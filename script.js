@@ -26,7 +26,6 @@ function trackAppEvent(eventName, params = {}) {}
     '2-8': '初三',
     '2-9': '春節補假',
     '2-10': '春節補假',
-    '2-25': '官方紀念日',
     '2-28': '228紀念日',
     '3-1': '228補假',
     '3-8': '婦女節',
@@ -37,8 +36,6 @@ function trackAppEvent(eventName, params = {}) {}
     '4-30': '勞動補假',
     '5-1': '勞動節',
     '5-9': '母親節',
-    '5-11': 'Ling 🎂',
-    '5-27': 'Orm 🎂',
     '6-9': '端午節',
     '8-8': '父親節·七夕',
     '8-16': '中元節',
@@ -54,6 +51,12 @@ function trackAppEvent(eventName, params = {}) {}
     '12-31': '元旦補假'
   };
 
+  const JKR_MEMORIALS_2027 = {
+    '2-25': '官方紀念日',
+    '5-11': 'Ling 🎂',
+    '5-27': 'Orm 🎂'
+  };
+
   const PRESET_PHOTOS = [
     'https://images.unsplash.com/photo-1517411032315-54ef2cb783bb?auto=format&fit=crop&w=1200&q=85',
     'https://images.unsplash.com/photo-1483921020237-2ff51e8e4b22?auto=format&fit=crop&w=1200&q=85',
@@ -64,7 +67,7 @@ function trackAppEvent(eventName, params = {}) {}
     'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1200&q=85',
     'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=85',
     'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1200&q=85',
-    'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=85',
+    'https://images.unsplash.com/photo-1698614468949-3d54a5f1c57d?auto=format&fit=crop&w=1200&q=85',
     'https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=1200&q=85',
     'https://images.unsplash.com/photo-1518495973542-4542c06a5843?auto=format&fit=crop&w=1200&q=85'
   ];
@@ -135,6 +138,7 @@ function trackAppEvent(eventName, params = {}) {}
   const state = {
     year: 2027,
     hasBleed: false,
+    showJkrMemorials: true,
     size: 'portrait', // 'landscape', 'portrait', 'postcard'
     fontFamily: "'Noto Sans TC', sans-serif",
     theme: 'minimal',
@@ -241,7 +245,7 @@ function trackAppEvent(eventName, params = {}) {}
   /* =====================================================================
      Calendar Calculation Helpers
      ===================================================================== */
-  function getMonthCalendarDays(year, monthZeroIndexed, weekStartSun = true, customMemorialsList = state.customMemorials) {
+  function getMonthCalendarDays(year, monthZeroIndexed, weekStartSun = true, customMemorialsList = state.customMemorials, showJkrMemorials = state.showJkrMemorials) {
     const firstDayDate = new Date(year, monthZeroIndexed, 1);
     const totalDays = new Date(year, monthZeroIndexed + 1, 0).getDate();
     
@@ -276,16 +280,23 @@ function trackAppEvent(eventName, params = {}) {}
       let isPersonalMemorial = false;
 
       if (holidayName) {
-        if (['2-25', '3-8', '3-12', '5-9', '5-11', '5-27', '8-8', '8-16', '9-28', '11-25', '12-22'].includes(holidayKey)) {
+        if (['3-8', '3-12', '5-9', '8-8', '8-16', '9-28', '11-25', '12-22'].includes(holidayKey)) {
           isPersonalMemorial = true;
         } else {
           isNationalHoliday = true;
         }
       }
 
-      if (d === 7) {
-        isPersonalMemorial = true;
-        holidayName = holidayName ? `${holidayName}·⭐` : '⭐';
+      if (showJkrMemorials !== false) {
+        const jkrName = JKR_MEMORIALS_2027[holidayKey] || null;
+        if (jkrName) {
+          isPersonalMemorial = true;
+          holidayName = holidayName ? `${holidayName}·${jkrName}` : jkrName;
+        }
+        if (d === 7) {
+          isPersonalMemorial = true;
+          holidayName = holidayName ? `${holidayName}·⭐` : '⭐';
+        }
       }
 
       const customMatch = (customMemorialsList || []).find(m => m.month === (monthZeroIndexed + 1) && m.day === d);
@@ -546,7 +557,7 @@ function trackAppEvent(eventName, params = {}) {}
 
   function updateControlsState() {
     if (state.viewMode === 'all') {
-      DOM.pageIndicator.textContent = '全冊總覽 (13 頁)';
+      DOM.pageIndicator.textContent = '全年預覽 (13 頁)';
       DOM.prevPageBtn.disabled = true;
       DOM.nextPageBtn.disabled = true;
     } else {
@@ -660,6 +671,9 @@ function trackAppEvent(eventName, params = {}) {}
 
     const bleedCheckbox = document.getElementById('bleedCheckbox');
     if (bleedCheckbox) bleedCheckbox.checked = !!state.hasBleed;
+
+    const jkrCheckbox = document.getElementById('jkrMemorialsCheckbox');
+    if (jkrCheckbox) jkrCheckbox.checked = state.showJkrMemorials !== false;
 
     const primaryColor = state.customPrimaryColor || '#2563eb';
     const bgColor = state.customBgColor || '#ffffff';
@@ -1188,7 +1202,7 @@ function trackAppEvent(eventName, params = {}) {}
       curY += weekdayH + mm2px(1.5);
 
       // Days Matrix
-      const days = getMonthCalendarDays(srcState.year, idx, isWeekStartSun, srcState.customMemorials);
+      const days = getMonthCalendarDays(srcState.year, idx, isWeekStartSun, srcState.customMemorials, srcState.showJkrMemorials !== false);
       const numRows = days.length / 7;
       const remainingH = (calY + calH - padBottom) - curY;
       const rowH = remainingH / numRows;
@@ -1343,13 +1357,33 @@ function trackAppEvent(eventName, params = {}) {}
       if (!host) return;
 
       this.updatePrintPageStyle(state.size);
+      host.className = `native-print-host size-${state.size}`;
       host.innerHTML = this.renderAllSheetsPure();
+
+      const cleanup = () => {
+        host.innerHTML = '';
+        host.className = 'native-print-host';
+        if (this._afterPrintHandler) {
+          window.removeEventListener('afterprint', this._afterPrintHandler);
+          this._afterPrintHandler = null;
+        }
+      };
+
+      if (this._afterPrintHandler) {
+        window.removeEventListener('afterprint', this._afterPrintHandler);
+        this._afterPrintHandler = null;
+      }
+
+      if ('onafterprint' in window) {
+        this._afterPrintHandler = cleanup;
+        window.addEventListener('afterprint', this._afterPrintHandler, { once: true });
+      }
 
       setTimeout(() => {
         window.print();
-        setTimeout(() => {
-          host.innerHTML = '';
-        }, 800);
+        if (!('onafterprint' in window)) {
+          setTimeout(cleanup, 1500);
+        }
       }, 150);
     },
 
@@ -1531,6 +1565,7 @@ function trackAppEvent(eventName, params = {}) {}
 
       if (photoDragMoved) {
         renderApp();
+        triggerAutoSave();
       }
       activePhotoSection = null;
     }
@@ -2044,6 +2079,7 @@ function trackAppEvent(eventName, params = {}) {}
       state.size = card.getAttribute('data-size');
       autoFitZoom();
       renderApp();
+      triggerAutoSave();
     });
   });
 
@@ -2051,6 +2087,14 @@ function trackAppEvent(eventName, params = {}) {}
     state.hasBleed = e.target.checked;
     renderApp();
   });
+
+  const jkrMemorialsCheckbox = document.getElementById('jkrMemorialsCheckbox');
+  if (jkrMemorialsCheckbox) {
+    jkrMemorialsCheckbox.addEventListener('change', (e) => {
+      state.showJkrMemorials = e.target.checked;
+      renderApp();
+    });
+  }
 
   document.getElementById('zoomInBtn').addEventListener('click', () => {
     if (state.zoomFactor < 1.8) {
@@ -2075,6 +2119,7 @@ function trackAppEvent(eventName, params = {}) {}
         state.currentPageIndex = 1;
       }
       renderApp();
+      triggerAutoSave();
     });
   });
 
@@ -2083,6 +2128,7 @@ function trackAppEvent(eventName, params = {}) {}
       card.addEventListener('click', () => {
         state.fontFamily = card.getAttribute('data-font');
         renderApp();
+        triggerAutoSave();
       });
     }
   });
@@ -2091,6 +2137,7 @@ function trackAppEvent(eventName, params = {}) {}
     chip.addEventListener('click', () => {
       state.theme = chip.getAttribute('data-theme');
       renderApp();
+      triggerAutoSave();
     });
   });
 
@@ -2126,10 +2173,12 @@ function trackAppEvent(eventName, params = {}) {}
   document.getElementById('weekStartSunBtn').addEventListener('click', () => {
     state.weekStart = 'sun';
     renderApp();
+    triggerAutoSave();
   });
   document.getElementById('weekStartMonBtn').addEventListener('click', () => {
     state.weekStart = 'mon';
     renderApp();
+    triggerAutoSave();
   });
 
   DOM.coverHeroMonthSelect.addEventListener('change', (e) => {
@@ -2181,6 +2230,7 @@ function trackAppEvent(eventName, params = {}) {}
       state.months[state.currentPageIndex - 1].quote = rand;
       DOM.monthlyQuoteInput.value = rand;
       renderApp();
+      triggerAutoSave();
     }
   });
 
@@ -2198,6 +2248,7 @@ function trackAppEvent(eventName, params = {}) {}
       state.months[state.currentPageIndex - 1].quote = '';
       DOM.monthlyQuoteInput.value = '';
       renderApp();
+      triggerAutoSave();
     }
   });
 
@@ -2364,6 +2415,7 @@ function trackAppEvent(eventName, params = {}) {}
   // Single Photo Upload
   document.getElementById('singlePhotoInput').addEventListener('change', (e) => {
     const file = e.target.files[0];
+    e.target.value = ''; // 允許重新選取同一張圖片
     if (file && state.currentPageIndex > 0) {
       const idx = state.currentPageIndex - 1;
       const maxDim = isMobileDevice() ? 1800 : 2400; // 300 DPI high-res cap
@@ -2394,37 +2446,117 @@ function trackAppEvent(eventName, params = {}) {}
     }
   });
 
+  let isBatchUploading = false;
+
+  function isSupportedImageFile(file) {
+    if (!file) return false;
+    if (file.type) return file.type.startsWith('image/');
+    return /\.(jpe?g|png|webp|gif|bmp|heic|heif|avif|svg)$/i.test(file.name || '');
+  }
+
   const batchUploadBtn = document.getElementById('batchUploadBtn');
   const batchUploadInput = document.getElementById('batchUploadInput');
   if (batchUploadBtn && batchUploadInput) {
     batchUploadBtn.addEventListener('click', () => {
+      if (isBatchUploading || isQuickPdfRunning || isExporting) {
+        showToast('⚠️ 目前正在處理照片或 PDF，請稍候...');
+        return;
+      }
       batchUploadInput.click();
     });
   }
 
-  batchUploadInput.addEventListener('change', (e) => {
-    const files = Array.from(e.target.files).slice(0, TOTAL_MONTH_PAGES);
-    e.target.value = '';
-    if (files.length === 0) return;
+  if (batchUploadInput) {
+    batchUploadInput.addEventListener('change', async (e) => {
+      const allFiles = Array.from(e.target.files || []);
+      e.target.value = '';
+      if (allFiles.length === 0) return;
 
-    let processedCount = 0;
-    const maxDim = isMobileDevice() ? 1800 : 2400;
+      if (isBatchUploading || isQuickPdfRunning || isExporting) {
+        showToast('⚠️ 目前正在處理照片或 PDF，請稍候...');
+        return;
+      }
 
-    files.forEach((file, index) => {
-      if (index >= TOTAL_MONTH_PAGES) return;
-      resizeImage(file, maxDim, (resizedBase64) => {
-        state.months[index].photo = resizedBase64;
-        autoDetectFace(resizedBase64, index, true, () => {
-          processedCount++;
-          if (processedCount === files.length) {
-            renderApp();
-            showToast(`🎉 成功批次匯入 ${files.length} 張高畫質照片！`);
-            triggerAutoSave();
+      const imageFiles = allFiles.filter(isSupportedImageFile);
+      if (imageFiles.length === 0) {
+        showToast('⚠️ 請選擇圖片檔案（PNG、JPG 或 WebP）！');
+        return;
+      }
+
+      const selectedFiles = imageFiles.slice(0, TOTAL_MONTH_PAGES);
+      const skippedNonImages = allFiles.length - imageFiles.length;
+      if (skippedNonImages > 0) {
+        showToast(`ℹ️ 已略過 ${skippedNonImages} 個非圖片檔案，開始匯入 ${selectedFiles.length} 張照片...`);
+      } else if (imageFiles.length > TOTAL_MONTH_PAGES) {
+        showToast(`ℹ️ 已選取前 ${TOTAL_MONTH_PAGES} 張照片開始批次匯入...`);
+      }
+
+      isBatchUploading = true;
+      const spinner = document.getElementById('loadingSpinnerOverlay');
+      const spinnerTitle = document.getElementById('loadingOverlayTitle');
+      const progressText = document.getElementById('loadingOverlayProgress');
+      if (spinnerTitle) spinnerTitle.textContent = '正在批次匯入照片';
+      if (spinner) {
+        spinner.style.display = 'flex';
+        spinner.classList.add('open');
+      }
+
+      let importedCount = 0;
+      let failedCount = 0;
+
+      try {
+        const maxDim = isMobileDevice() ? 1800 : 2400;
+        // 逐張壓縮與人臉對焦並立即釋放畫布記憶體，避免手機瀏覽器 OOM 閃退
+        for (let i = 0; i < selectedFiles.length; i++) {
+          if (progressText) {
+            progressText.textContent = `正在批次匯入第 ${i + 1} / ${selectedFiles.length} 張照片與人臉智慧對焦...`;
           }
-        });
-      });
+          try {
+            const resizedBase64 = await resizeImageAsync(selectedFiles[i], maxDim);
+            const focus = await detectPhotoFocusAsync(resizedBase64);
+            const prevPhoto = state.months[i].photo;
+            state.months[i].photo = resizedBase64;
+            if (prevPhoto && prevPhoto !== resizedBase64) {
+              releaseObjectUrl(prevPhoto);
+            }
+            state.months[i].objectPositionX = focus.objectPositionX;
+            state.months[i].objectPositionY = focus.objectPositionY;
+            state.months[i].photoZoom = focus.photoZoom;
+            state.months[i].initialPositionX = focus.objectPositionX;
+            state.months[i].initialPositionY = focus.objectPositionY;
+            state.months[i].initialZoom = focus.photoZoom;
+            importedCount++;
+          } catch (fileErr) {
+            console.warn(`Batch upload photo #${i + 1} failed:`, fileErr);
+            failedCount++;
+          }
+        }
+
+        if (importedCount > 0) {
+          renderApp();
+          triggerAutoSave();
+          if (failedCount > 0) {
+            showToast(`🎉 已匯入 ${importedCount} 張照片（${failedCount} 張讀取失敗已略過）`);
+          } else {
+            showToast(`🎉 成功批次匯入 ${importedCount} 張高畫質照片！`);
+          }
+        } else {
+          showToast('⚠️ 無法讀取所選照片，請確認檔案格式後再試一次！');
+        }
+      } finally {
+        if (spinnerTitle) spinnerTitle.textContent = '正在產生 PDF';
+        if (spinner) {
+          spinner.classList.remove('open');
+          setTimeout(() => {
+            if (!spinner.classList.contains('open')) {
+              spinner.style.display = 'none';
+            }
+          }, 200);
+        }
+        isBatchUploading = false;
+      }
     });
-  });
+  }
 
   /* =====================================================================
      Super Button: 1-Click Default PDF Pipeline (12 Photos -> Instant PDF)
@@ -2549,6 +2681,11 @@ function trackAppEvent(eventName, params = {}) {}
   if (closeQuickPdfReadyBtn) {
     closeQuickPdfReadyBtn.addEventListener('click', closeQuickPdfReadyModal);
   }
+  if (quickPdfReadyModal) {
+    quickPdfReadyModal.addEventListener('click', (e) => {
+      if (e.target === quickPdfReadyModal) closeQuickPdfReadyModal();
+    });
+  }
 
   function showQuickPdfReadyModal(blobUrl, filename) {
     if (!quickPdfReadyModal || !quickPdfFallbackLink) return;
@@ -2573,8 +2710,8 @@ function trackAppEvent(eventName, params = {}) {}
 
   if (quickPdfBtn) {
     quickPdfBtn.addEventListener('click', () => {
-      if (isQuickPdfRunning || isExporting) {
-        showToast('⚠️ PDF 正在產生中，請稍候...');
+      if (isBatchUploading || isQuickPdfRunning || isExporting) {
+        showToast('⚠️ 目前正在處理照片或 PDF，請稍候...');
         return;
       }
       if (quickPdfIntroModal) {
@@ -2607,12 +2744,12 @@ function trackAppEvent(eventName, params = {}) {}
 
       if (allFiles.length === 0) return;
 
-      if (isQuickPdfRunning || isExporting) {
-        showToast('⚠️ PDF 正在產生中，請稍候...');
+      if (isBatchUploading || isQuickPdfRunning || isExporting) {
+        showToast('⚠️ 目前正在處理照片或 PDF，請稍候...');
         return;
       }
 
-      const imageFiles = allFiles.filter(f => !f.type || f.type.startsWith('image/'));
+      const imageFiles = allFiles.filter(isSupportedImageFile);
       if (imageFiles.length < TOTAL_MONTH_PAGES) {
         showToast(`⚠️ 快速生成月曆需要 12 張照片（目前已選 ${imageFiles.length} 張），請重新選取 12 張照片！`);
         return;
@@ -2627,7 +2764,9 @@ function trackAppEvent(eventName, params = {}) {}
       if (quickPdfBtn) quickPdfBtn.classList.add('is-busy');
 
       const spinner = document.getElementById('loadingSpinnerOverlay');
+      const spinnerTitle = document.getElementById('loadingOverlayTitle');
       const progressText = document.getElementById('loadingOverlayProgress');
+      if (spinnerTitle) spinnerTitle.textContent = '正在產生 PDF';
       if (spinner) {
         spinner.style.display = 'flex';
         spinner.classList.add('open');
@@ -2657,6 +2796,7 @@ function trackAppEvent(eventName, params = {}) {}
         const defaultQuickState = {
           year: 2027,
           hasBleed: false,
+          showJkrMemorials: true,
           size: 'portrait',
           fontFamily: "'Noto Sans TC', sans-serif",
           theme: 'minimal',
@@ -2698,7 +2838,9 @@ function trackAppEvent(eventName, params = {}) {}
         if (spinner) {
           spinner.classList.remove('open');
           setTimeout(() => {
-            spinner.style.display = 'none';
+            if (!spinner.classList.contains('open')) {
+              spinner.style.display = 'none';
+            }
           }, 200);
         }
         if (quickPdfBtn) quickPdfBtn.classList.remove('is-busy');
@@ -2715,6 +2857,11 @@ function trackAppEvent(eventName, params = {}) {}
   document.getElementById('closeModalBtn').addEventListener('click', () => {
     pdfModal.classList.remove('open');
   });
+  if (pdfModal) {
+    pdfModal.addEventListener('click', (e) => {
+      if (e.target === pdfModal) pdfModal.classList.remove('open');
+    });
+  }
 
   document.getElementById('confirmPrintPdfBtn').addEventListener('click', () => {
     pdfModal.classList.remove('open');
@@ -2728,6 +2875,8 @@ function trackAppEvent(eventName, params = {}) {}
     btn.disabled = true;
 
     const spinner = document.getElementById('loadingSpinnerOverlay');
+    const spinnerTitle = document.getElementById('loadingOverlayTitle');
+    if (spinnerTitle) spinnerTitle.textContent = '正在產生 PDF';
     if (spinner) {
       spinner.style.display = 'flex';
       spinner.classList.add('open');
@@ -2750,7 +2899,9 @@ function trackAppEvent(eventName, params = {}) {}
       if (spinner) {
         spinner.classList.remove('open');
         setTimeout(() => {
-          spinner.style.display = 'none';
+          if (!spinner.classList.contains('open')) {
+            spinner.style.display = 'none';
+          }
         }, 200);
       }
       btn.textContent = originalText;
@@ -2957,6 +3108,11 @@ function trackAppEvent(eventName, params = {}) {}
   }
 
   if (quickModalCancelBtn) quickModalCancelBtn.addEventListener('click', closeQuickDayModal);
+  if (quickDayModal) {
+    quickDayModal.addEventListener('click', (e) => {
+      if (e.target === quickDayModal) closeQuickDayModal();
+    });
+  }
 
   if (quickModalDeleteBtn) {
     quickModalDeleteBtn.addEventListener('click', () => {
@@ -3363,6 +3519,7 @@ function trackAppEvent(eventName, params = {}) {}
 
           if (photoDragMoved) {
             renderApp();
+            triggerAutoSave();
           }
           activePhotoSection = null;
         }
@@ -3590,6 +3747,7 @@ function trackAppEvent(eventName, params = {}) {}
           version: 1,
           year: state.year,
           hasBleed: state.hasBleed,
+          showJkrMemorials: state.showJkrMemorials !== false,
           size: state.size,
           fontFamily: state.fontFamily,
           theme: state.theme,
@@ -3642,6 +3800,7 @@ function trackAppEvent(eventName, params = {}) {}
 
         state.year = projectData.year || 2027;
         state.hasBleed = !!projectData.hasBleed;
+        state.showJkrMemorials = projectData.showJkrMemorials !== undefined ? !!projectData.showJkrMemorials : true;
         state.size = projectData.size || 'portrait';
         state.fontFamily = projectData.fontFamily || "'Noto Sans TC', sans-serif";
         state.theme = projectData.theme || 'minimal';
@@ -3806,10 +3965,17 @@ function trackAppEvent(eventName, params = {}) {}
     });
   }
 
+  function closeResetModal() {
+    clearInterval(resetCountdownTimer);
+    if (resetModal) resetModal.classList.remove('open');
+  }
+
   if (cancelResetBtn) {
-    cancelResetBtn.addEventListener('click', () => {
-      clearInterval(resetCountdownTimer);
-      resetModal.classList.remove('open');
+    cancelResetBtn.addEventListener('click', closeResetModal);
+  }
+  if (resetModal) {
+    resetModal.addEventListener('click', (e) => {
+      if (e.target === resetModal) closeResetModal();
     });
   }
 
@@ -3827,6 +3993,7 @@ function trackAppEvent(eventName, params = {}) {}
 
       state.year = 2027;
       state.hasBleed = false;
+      state.showJkrMemorials = true;
       state.size = 'portrait';
       state.fontFamily = "'Noto Sans TC', sans-serif";
       state.theme = 'minimal';
@@ -3928,6 +4095,17 @@ function trackAppEvent(eventName, params = {}) {}
      Onboarding Guided Tour Engine (分步聚光燈引導教學)
      ===================================================================== */
   let currentTourStep = 0;
+  let tourRepositionTimers = [];
+  let tourScrollRafId = null;
+
+  function clearTourRepositionTimers() {
+    tourRepositionTimers.forEach(id => clearTimeout(id));
+    tourRepositionTimers = [];
+    if (tourScrollRafId !== null) {
+      cancelAnimationFrame(tourScrollRafId);
+      tourScrollRafId = null;
+    }
+  }
   const tourSteps = [
     {
       elementId: 'batchUploadBtn',
@@ -4001,10 +4179,11 @@ function trackAppEvent(eventName, params = {}) {}
     }
   }
 
-  function renderTourHighlight(targetEl, step) {
+  function positionTourHighlight(targetEl, step) {
     const rect = targetEl.getBoundingClientRect();
     const spotlight = document.getElementById('tourSpotlight');
     const tooltip = document.getElementById('tourTooltip');
+    if (!spotlight || !tooltip) return;
 
     // 調整聚光燈位置（加上些微 padding 效果更佳）
     const pad = 6;
@@ -4024,21 +4203,28 @@ function trackAppEvent(eventName, params = {}) {}
       nextBtn.textContent = '下一步 ➔';
     }
 
-    // 計算提示卡位置
-    const tooltipW = 290;
+    // 計算提示卡位置（視窗空間不足時自動上下翻轉，避免遮擋目標元件）
+    const tooltipW = tooltip.offsetWidth || Math.min(290, window.innerWidth - 32);
     const tooltipH = tooltip.offsetHeight || 120;
     const targetCenterX = rect.left + rect.width / 2;
     const targetCenterY = rect.top + rect.height / 2;
+    let effectivePos = step.position;
+    if (effectivePos === 'bottom' && rect.bottom + 12 + tooltipH > window.innerHeight - 16 && rect.top - 12 - tooltipH >= 16) {
+      effectivePos = 'top';
+    } else if (effectivePos === 'top' && rect.top - 12 - tooltipH < 16 && rect.bottom + 12 + tooltipH <= window.innerHeight - 16) {
+      effectivePos = 'bottom';
+    }
+
     let tLeft = 0;
     let tTop = 0;
 
-    if (step.position === 'bottom') {
+    if (effectivePos === 'bottom') {
       tLeft = targetCenterX - tooltipW / 2;
       tTop = rect.bottom + 12;
-    } else if (step.position === 'right') {
+    } else if (effectivePos === 'right') {
       tLeft = rect.right + 12;
       tTop = targetCenterY - tooltipH / 2;
-    } else if (step.position === 'left') {
+    } else if (effectivePos === 'left') {
       tLeft = rect.left - tooltipW - 12;
       tTop = targetCenterY - tooltipH / 2;
     } else { // top
@@ -4050,14 +4236,14 @@ function trackAppEvent(eventName, params = {}) {}
     const clampedLeft = Math.max(16, Math.min(window.innerWidth - tooltipW - 16, tLeft));
     const clampedTop = Math.max(16, Math.min(window.innerHeight - tooltipH - 16, tTop));
 
-    tooltip.setAttribute('data-pos', step.position);
+    tooltip.setAttribute('data-pos', effectivePos);
     tooltip.style.left = clampedLeft + 'px';
     tooltip.style.top = clampedTop + 'px';
 
     // 動態計算箭頭位置，使其精確垂直/水平對準目標按鈕中心
     const arrow = tooltip.querySelector('.tour-tooltip-arrow');
     if (arrow) {
-      if (step.position === 'bottom' || step.position === 'top') {
+      if (effectivePos === 'bottom' || effectivePos === 'top') {
         const arrowX = Math.max(16, Math.min(tooltipW - 24, targetCenterX - clampedLeft - 8));
         arrow.style.left = arrowX + 'px';
         arrow.style.right = 'auto';
@@ -4073,7 +4259,37 @@ function trackAppEvent(eventName, params = {}) {}
     }
   }
 
+  function renderTourHighlight(targetEl, step, allowScroll = true) {
+    clearTourRepositionTimers();
+    positionTourHighlight(targetEl, step);
+
+    // 手機版或窄視窗目標元素位於可視區外時，自動平滑捲動至畫面中央並於捲動結束後重算座標
+    if (allowScroll && !targetEl.closest('.app-header')) {
+      const rect = targetEl.getBoundingClientRect();
+      const headerEl = document.querySelector('.app-header');
+      const headerBottom = headerEl ? headerEl.getBoundingClientRect().bottom : 60;
+      const safeTop = Math.max(16, headerBottom + 12);
+      const safeBottom = window.innerHeight - 24;
+      const needsScroll = rect.top < safeTop || rect.bottom > safeBottom || rect.left < 0 || rect.right > window.innerWidth;
+
+      if (needsScroll && typeof targetEl.scrollIntoView === 'function') {
+        const expectedStep = currentTourStep;
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+        [150, 350, 600].forEach(delay => {
+          const timerId = setTimeout(() => {
+            const overlay = document.getElementById('tourOverlay');
+            if (!overlay || !overlay.classList.contains('open') || currentTourStep !== expectedStep) return;
+            const liveTarget = document.querySelector(step.targetSelector);
+            if (liveTarget) positionTourHighlight(liveTarget, step);
+          }, delay);
+          tourRepositionTimers.push(timerId);
+        });
+      }
+    }
+  }
+
   function endGuidedTour() {
+    clearTourRepositionTimers();
     const overlay = document.getElementById('tourOverlay');
     if (overlay) overlay.classList.remove('open');
     try {
@@ -4082,23 +4298,76 @@ function trackAppEvent(eventName, params = {}) {}
     showToast('🎉 新手引導教學完成！隨時歡迎開始編輯！');
   }
 
-  // 綁定教學按鈕事件
+  function handleTourViewportChange() {
+    const overlay = document.getElementById('tourOverlay');
+    if (!overlay || !overlay.classList.contains('open')) return;
+    if (tourScrollRafId !== null) return;
+    tourScrollRafId = requestAnimationFrame(() => {
+      tourScrollRafId = null;
+      const currentOverlay = document.getElementById('tourOverlay');
+      if (!currentOverlay || !currentOverlay.classList.contains('open')) return;
+      const step = tourSteps[currentTourStep];
+      if (!step) return;
+      const targetEl = document.querySelector(step.targetSelector);
+      if (targetEl) positionTourHighlight(targetEl, step);
+    });
+  }
+
+  // 綁定教學按鈕與重播按鈕事件
   document.getElementById('tourNextBtn').addEventListener('click', () => {
     showTourStep(currentTourStep + 1);
   });
   document.getElementById('tourSkipBtn').addEventListener('click', endGuidedTour);
 
-  window.addEventListener('resize', () => {
-    const overlay = document.getElementById('tourOverlay');
-    if (overlay && overlay.classList.contains('open')) {
-      showTourStep(currentTourStep);
-    }
-  });
+  const replayTourBtn = document.getElementById('replayTourBtn');
+  if (replayTourBtn) {
+    replayTourBtn.addEventListener('click', () => {
+      startGuidedTour();
+    });
+  }
+
+  window.addEventListener('resize', handleTourViewportChange);
+  window.addEventListener('scroll', handleTourViewportChange, { passive: true });
 
   /* =====================================================================
      Keyboard Shortcuts Engine (項目 10：選中貼圖時鍵盤微調與刪除)
      ===================================================================== */
   window.addEventListener('keydown', (e) => {
+    // Esc 優先關閉任何開啟中的可關閉彈窗或新手導覽（不關閉 loadingSpinnerOverlay）
+    if (e.key === 'Escape') {
+      const tourOverlayEl = document.getElementById('tourOverlay');
+      if (tourOverlayEl && tourOverlayEl.classList.contains('open')) {
+        e.preventDefault();
+        endGuidedTour();
+        return;
+      }
+      if (quickDayModal && quickDayModal.classList.contains('open')) {
+        e.preventDefault();
+        closeQuickDayModal();
+        return;
+      }
+      if (pdfModal && pdfModal.classList.contains('open')) {
+        e.preventDefault();
+        pdfModal.classList.remove('open');
+        return;
+      }
+      if (resetModal && resetModal.classList.contains('open')) {
+        e.preventDefault();
+        closeResetModal();
+        return;
+      }
+      if (quickPdfIntroModal && quickPdfIntroModal.classList.contains('open')) {
+        e.preventDefault();
+        closeQuickPdfIntroModal();
+        return;
+      }
+      if (quickPdfReadyModal && quickPdfReadyModal.classList.contains('open')) {
+        e.preventDefault();
+        closeQuickPdfReadyModal();
+        return;
+      }
+    }
+
     // 如果使用者目前正在輸入文字（如輸入語錄或自訂紀念日），不觸發貼圖快捷鍵
     const activeTag = document.activeElement ? document.activeElement.tagName : '';
     if (['INPUT', 'TEXTAREA', 'SELECT'].includes(activeTag) || (document.activeElement && document.activeElement.isContentEditable)) {
